@@ -435,7 +435,9 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **必须成对引用**：①**贯通成立且比 S3 更强**（P5c Δ 中位 +0.004419 vs S3 的 P1a +0.003232，口径不同不可直接比）；②**但信息不是靠「模型注意到管道」过去的**（P5a 块级 p = 0.3108、逐样本 p = 1.0，arm1−arm3 甚至为负）；③**通道寻址只在块级聚合上成立**（P5b 块级 p = 0.0，逐样本 p = 0.787）。
 
-**⚠️ post_hoc 读出端补测（不改裁决，改解释）**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`）。正文侧（token 级 r2_q，与 v81 的 P1a/P1b 同款口径）的读数：**内容特异 arm1−arm3 块级中位 +0.011373**（281/320 正，置换 **p = 0.0**，两方向均 p = 0.0）、**槽特异 arm1−arm2 +0.002700**（置换 **p = 0.0**，但**只在 BERT→Qwen 成立**：+0.004155, p = 0.0；Qwen→BERT +0.000788, **p = 0.1324**）、随机噪声 arm3−arm0 **−0.004986**（p = 1.0）⇒ 与 v81 同口径 P1b = −0.002455, p = 0.9521 对照，**管道在 BERT→Qwen 方向把「分不清」变成了「分得清」**。⇒ **更正**：先前「卡点在读出端」的判断**不成立**（读出端没有卡住：注意力权重对内容不敏感，但**值向量**携带内容并被读出）；**容器关与传递关管道都过了**，剩下的是 **P2′（深度对应）** 与 **P5d（非目标槽普涨）**。
+**⚠️ post_hoc 读出端补测（不改裁决，改解释）**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`）。正文侧（token 级 r2_q，与 v81 的 P1a/P1b 同款口径）的读数：**内容特异 arm1−arm3 +0.011373**（块级 +0.013611，281/320 正，置换 **p = 1e-4** = 置换下界，两方向均 p = 1e-4）、**槽特异 arm1−arm2 +0.002700**（块级 +0.003674，置换 **p = 1e-4**，但**只在 BERT→Qwen 成立**：+0.004155, p = 1e-4；Qwen→BERT +0.000788, **p = 0.1486**）、随机噪声 arm3−arm0 **−0.004986**（块级 −0.005161, p = 1.0）⇒ 与 v81 同口径 P1b = −0.002455, p = 0.9521 对照，**管道在 BERT→Qwen 方向把「分不清」变成了「分得清」**。⇒ **更正**：先前「卡点在读出端」的判断**不成立**（读出端没有卡住：注意力权重对内容不敏感，但**值向量**携带内容并被读出）；**容器关与传递关管道都过了**，剩下的是 **P2′（深度对应）** 与 **P5d（非目标槽普涨）**。⚠️ 读数口径：上表给的是**观测级中位**（观测 = 块 × 5 种子，与 `results/metrics.json` 的 `median_delta` 同口径），括号里是 64 块的**块级中位**；置换 p 一律带 **1e-4 下界**（Phipson–Smyth 平滑）。
+
+**⚠️ post_hoc 分方向诊断**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_bydirection.json`（脚本 `bydirection_diag.py`）—— P5c / P5d / arm0 基线 / 同层 vs 跨层的**分方向**读数；其 ALL 行与正式判据**逐位一致**（P5c +0.004419 / P5d +0.001921 / 同层 +0.000399 vs 跨层 +0.004495）。
 
 **⚠️ post_hoc 载体性质诊断**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_carrier.json`（脚本 `carrier_probe.py`）。共享对齐空间是 **256 维线性子空间**（v62 `measure.projections()` = 随机正交投影），载体 `Δ = (a_s @ P_Aᵀ) @ P_B` 是**线性**映射，注入端唯一的非线性是**逐样本范数归一化**（只改幅度、不改方向）；实测 BERT→Qwen 方向**等距**（范数比 1.000000、成对夹角差 7.586e-08），Qwen→BERT 方向范数比 **0.531143**（幅度被压、方差保留 0.282257、`r2_project` 中位 0.282114，与 v81 `ceiling_diag.json` 的 0.288 同口径）。⇒ **失败不能归因于「空间是线性的」**：「换非线性」不解决可分性、「扩维度」只补幅度 ⇒ 这两条不再是下一步候选。
 
@@ -461,7 +463,7 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 | **P3① 守门** | 960 注入臂行 | 0.0620 ~ 0.2926，违例 0 | min **0.061291** / max **0.171513**，违例 **0** | ✅ |
 
 **机理诊断（`post_hoc_only`，`results/diag_mvo_readout.json`）**：
-- **双向槽特异全通**：正文侧 `arm1−arm2` 在 **Qwen→BERT（+0.039456，160/160 正，p = 0.0）** 与 **BERT→Qwen（+0.016549，158/160 正，p = 0.0）** 双向全部成立（解决了 v82 在 Qwen→BERT 上 p = 0.1324 的单向失效）。
+- **双向槽特异全通**：正文侧 `arm1−arm2` 在 **Qwen→BERT（+0.039456，160/160 正，p = 0.0）** 与 **BERT→Qwen（+0.016549，158/160 正，p = 0.0）** 双向全部成立（解决了 v82 在 Qwen→BERT 上 p = 0.1486 的单向失效）。
 - **Qwen L0 的 GQA `M_vo^(0)` 谱瓶颈**：Qwen 第 0 层因 GQA（2 KV 头 × 64 = 128 维）有效秩仅 128（768 维零空间），且 Frobenius 范数仅 **0.2862**（比 BERT L0 的 12.2703 小 **42.9 倍**、比 Qwen L23 的 18.6372 小 **65.1 倍**），定量解释了单点第 0 层注入下 `BERT→Qwen (0, 0)` 块受物理带宽节流的原因。
 
 ### 4.16 v84.0：全历史固有缺陷审计与 `hetero_moe v5.0` 范式转向（裁决 `REMEDIATION_PASS`）
@@ -473,15 +475,14 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 - **真实下游防泄漏门禁双 `PASS`（含全部单专家无融合消融闭环）**：建立统一门禁 `DownstreamEvalGate`（严格三集零重叠 + 零参数基线 + 全单底座与单专家无融合消融基线 + 阴性对照 + 序列级 Bootstrap 95% CI），在 64 锚点预训练先验下游分类（`v5 0.9111` vs `v4_2exp 0.5889` / `single_trainable 0.4778` / `single_frozen 0.2611`）与 8 形态变体序列 LM PPL（`v5 4.259` vs `best_single 8.054` / `single_trainable 15.347`, `-47.1%`）均 `PASS`。
 - **治理与文档对齐**：`check_self_containment.py` 补齐动态加载全扫描（75/75，历史动态加载 21 处公开登记），`validate_generations.py` 补齐非治理子域/内嵌 `.venv`/膨胀包审计（78 包 0 错），同步修复 `v62/train_v2.py`、`v65/extract_snli_ve_v65.py`、`reconstruct.tex`、`README.md` 与 `research/README.md`。
 
-### 4.17 v85.0：真预训练异构底座 (`Qwen2.5-0.5B` + `BERT-L4`) 与真实 `AG_News` 语料下游防泄漏门禁合龙（`hetero_moe v5.1`，裁决 `TRUE_MODEL_DOWNSTREAM_GATE_PASS`）
+### 4.17 v85.0：真预训练异构底座 (`Qwen2.5-0.5B` + `BERT-L4`) 的 `AG_News` 分类与潜在下一状态预测门禁（`hetero_moe v5.1`，裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`）
 
-在 `v84` 完成方法论审计与 `hetero_moe v5.0` 修复后，针对 `v84` 仍使用人造 64 锚点高斯合成表征替代真预训练模型、以及主线 `v77–v83` 真模型长期停留在层边界残差探针而未通过 `DownstreamEvalGate` 的断层，在 [`research/weight_fusion/v85_true_model_downstream_gate/`](../research/weight_fusion/v85_true_model_downstream_gate/) 完成真模型、真语料、`hetero_moe v5.1` 与幻脑线去坍缩算子的全面合龙：
+在 `v84` 完成方法论审计与 `hetero_moe v5.0` 修复后，v85 将评测推进到真实 Qwen2.5-0.5B + BERT-L4 与真实 AG_News，并修正前三项口径：Top-1 真稀疏路由、custom 专家权重量化、文档簇 Bootstrap 与潜在状态目标 mask。
 
-- **`hetero_moe v5.1` 核心包五项工程升级**：① `ExpertSpec(internal_lora=True)` 将低秩适应器直接深入 `HeteroExpert` 内部非线性子层（`_SwiGLUBase` 的 `w_gate/w_up/w_down`、`_GELUMLPBase` 的 `fc1/fc2` 及自定义模块内部全部 `nn.Linear`）；② `HeteroFusionLayer` 向量化活跃 token 计数预筛；③ 训练期容量截断直通算子 `CapacityRouterSTE` (`train_capacity_factor`)；④ `quant_target` (`"activation" | "weight" | "both" | "none"`) 权重+激活双端 INT4 `FakeQuantSTE`；⑤ 可微 `TensorParallelSwiGLU` 列/行并行算子与 `HeteroTrainer.begin_phase(2)` 无损保留 Phase 1 Adam 一阶/二阶动量状态。
-- **主线与幻脑线（`research/brain_domains/`）数学同构算子 `DeCollapsedLocalInterface`**：针对主线 `Qwen2.5-0.5B` L3–L20 的 Massive Activations（`L3 max=844.0`, `L4 max=1696.0` vs `BERT L3 max=11.66`，相差 `72.4×`，跨样本常数方向一致性 `0.9971`）与幻脑线 `exp102–106` 的跨样本常数方向坍缩（`consistency = 0.9905`）及宿主范数失配（`76.4 vs 0.1`），实现分脑区局部瓶颈模块 + 正交公模剥离 + 二阶重中心化 + 宿主目标范数 RMS 锁相，将常数一致性压至 `< 0.03` 并锁定幅值比 `1.0000`。
-- **双真实下游任务通过 `DownstreamEvalGate`（零合成锚点、零人工域 ID、零位置索引）**：
-  - **Exp 1（真实 `AG_News` 新闻分类，文档级零重叠 64/26/38 篇、384 视角，`dof/sample = 0.417 ≤ 1.0`）**：直接融合未去常数的 `naive_unnormalized_massive_qwen_bert` 仅 `0.5175` (`CE = 2.0751`)；经训练集去常数锁相、任务锚定安全秩对齐与内生跨层/跨窗口余弦自洽度路由后，`hetero_moe v5.1` 达 **`0.7193`** (`CE = 0.6978`)，显著击败 `bert_l4_frozen_probe` (`0.5439`)、`bert_l4_single_internal_lora_nofusion` (`0.5439`)、`qwen_05b_frozen_probe` (`0.5877`)、`qwen_05b_single_internal_lora_nofusion` (`0.5965`, `+12.28pp`) 与最强基线 `static_unrouted_equal_average` (`0.6140`, **`+10.53pp`**, 95% CI `[+0.0088, +0.1930]`, `p = 0.0195`; CE 95% CI `[+0.0768, +0.3001]`, `p = 0.0`) ⇒ **`PASS`**。
-  - **Exp 2（真实 `AG_News` 因果前缀序列语言建模，文档级 64/26/38×16 token，`dof/sample = 0.250 ≤ 1.0`）**：`hetero_moe v5.1` 达 **`NLL = 2.4475` (`PPL = 11.559`)**，显著优于 `bert_l4_causal_prefix_probe` (`PPL = 14.189`)、`bert_l4_single_internal_lora_lm` (`13.898`)、`static_unrouted_equal_avg_lm` (`13.428`)、`qwen_05b_causal_prefix_probe` (`13.297`) 与最强单底座 `qwen_05b_single_internal_lora_lm` (`PPL = 12.937`, **`-10.65%`**, 序列级 95% CI `[+0.0761, +0.1468]`, `p = 0.0`) ⇒ **`PASS`**。
+- **Exp 1（真实分类，文档级 64/26/38 篇、384 视角）**：`v5.1=0.7018`，高于最强静态基线 `static_unrouted_equal_average=0.6140`（`+8.77pp`），但 38 个测试文档簇的准确率 95% CI 为 `[0.0000,0.1754]`，下界不为正；CE CI `[+0.0574,+0.3118]` ⇒ **FAIL**。
+- **Exp 2（16 类潜在下一状态预测，非词表级 LM PPL）**：`NLL=2.4551`、`perplexity=11.6478`，优于最强单底座 `12.7528`（`-8.67%`），文档级 95% CI `[+0.0540,+0.1303]` ⇒ **PASS**。
+- **Exp 3（工程审计）**：内部子层 LoRA、Top-K 容量预算、custom 权重量化（最大差异 `2.84e-4`）、TP 等价性、Adam 动量保留与 `DeCollapsedLocalInterface`（一致性 `0.0374<0.05`、幅值比 `1.0000`）全部通过。
+- **产物治理**：canonical `results/metrics.json` 与详细结果 `results/v85_true_model_downstream_gate.json` 内容一致；总裁决按三个分实验实际结果计算，不硬编码 PASS。
 
 ---
 
@@ -493,7 +494,7 @@ v63–v74 这 12 代原本以裸文件堆在 v62 的目录里，没有一个成�
 |---|---|
 | 已登记世代包 | **79**（`tools/validate_generations.py --require-leakage-audit` → 错误 0，含治理范围审计） |
 | v63–v74 每代交付物 | `SPEC.md` + `MANIFEST.json` + `results/metrics.json` + `tests/test_package.py`；另配仓库级薄转发层 `tests/test_v<N>_*.py` 与 `docs/V<N>_0_*.md` |
-| 权威测试断言数 | **84**（v63–v74）+ **11**（v76）+ **12**（v77）+ **13**（v78）+ **13**（v79）+ **18**（v80）+ **21**（v81）+ **15**（v82）+ **10**（v83）+ **10**（v84）+ **10**（v85）= 217（均本地 CPU 通过） |
+| 权威测试断言数 | **84**（v63–v74）+ **11**（v76）+ **12**（v77）+ **13**（v78）+ **13**（v79）+ **18**（v80）+ **21**（v81）+ **15**（v82）+ **10**（v83）+ **10**（v84）+ **12**（v85）= 219（均本地 CPU 通过） |
 | 静态+动态自包含 | `tools/check_self_containment.py --strict` → 76/76 ✓（公开登记 21 处历史动态加载） |
 
 补登记过程中查出并已处置的三处真实断层：

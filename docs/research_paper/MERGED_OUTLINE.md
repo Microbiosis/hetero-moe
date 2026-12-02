@@ -1,8 +1,8 @@
 # 合并稿大纲 — Heterogeneous Reconstruction
 
-> 状态：待确认（2026-10-11）
+> 状态：已定稿（2026-12-02）—— venue 已定为 **arXiv 预印本**（2026-10-26 决定，见第 6 节）
 > 合并来源：`microfusion.tex`（+`microfusion_zh.tex`）与 `paper.tex`
-> 产物：新文件 `reconstruct.tex` / `reconstruct_zh.tex`（原两篇保留不动，可回滚）
+> 产物：新文件 `reconstruct.tex` / `reconstruct_arxiv.tex` / `reconstruct_zh.tex` / `reconstruct_tmlr.tex`（原两篇保留不动，可回滚）
 
 ## 0. 统一中心论点
 
@@ -17,7 +17,7 @@
 
 - 英文：*Reconstructing Frozen Heterogeneous Pretrained Models: Sublayer Fusion, Coordinated Routing, and Chimera Distillation*
 - 中文：*重构冻结的异构预训练模型：子层融合、协调式路由与嵌合蒸馏*
-- 版式：沿用 `neurips_2025.sty`（投稿稿式）；合并后篇幅显著增长，需决定目标venue（见第 6 节待决项）
+- 版式：`reconstruct.tex` 沿用 `neurips_2025.sty`；**venue 已定：arXiv 预印本**（2026-10-26 决定，见第 6 节）。arXiv 正式稿 `reconstruct_arxiv.tex` 用 TMLR 模板的 `[preprint]` 选项，投稿包由 `tools/make_arxiv_package.py` 从单一真源生成；TMLR/JMLR 版式 `reconstruct_tmlr.tex` 保留备用
 
 ## 2. 章节结构
 
@@ -51,15 +51,17 @@
 - 5.4 评估纪律（为什么全部学生评估改用留出输入）
 
 ### 6 Experiments
-- 6.1 Setup and honest scope（430 测试；CPU 沙箱）
-- 6.2 子层融合增益与路径分解 — v6/v7 + **v46（通路主张样本外成立 +82.7%/+70.6%）**
+- 6.1 Setup and honest scope（79 个已登记世代包；当时的 41 包套件最后一次全绿实测为 430/430（2026-10-11）；CPU 沙箱）
+- 6.2 子层融合增益与路径分解 — v6/v7 + **v46（通路主张样本外成立 +82.7%/+70.6%；后被投影空间审计限定，见 6.4）**
 - **6.3 规模异构融合：一个大底座 + 多个小底座 — v33/v34/v35（+26.7%→+26.5%、+6.4%→+6.5%、v35 −11.1%）** ⚠️ **2026-10-12 补入**
-- 6.4 对齐器阶梯与天花板 — v10/v13/v14/v15 + **v41 容量对照（阶梯成立，主发现）**
-- 6.5 中枢模式：in-sample 与样本外 — v22 + **v43（+44.5%→+4.0%）** + **v44（router-norm 双口径最优，主表不成立）**
-- 6.6 语料规模边界未在样本外确立 — v29 + **v45**
-- 6.7 tanh 饱和失效模式与两种修复 — v29 诊断 + **v47 修正（修复恢复梯度流，但对融合 MSE 无差别）**
-- 6.8 嵌合蒸馏：表观裕度、泄漏分解与多教师 — v16/v18/v21/v32/v42 + **v40 分派归因**
-- 6.9 任务级评估：一条边界 — v23 VQA（双读法）
+- **6.4 投影空间是承载性的：规模、非线性与条件化 — 投影空间审计：attention 通路优势与规模异构融合边际均被判为冻结随机共享空间的伪像（中文稿 2026-12-02 补译为逐节对应，标签 54/54 对齐）**
+- 6.5 对齐器阶梯与天花板 — v10/v13/v14/v15 + **v41 容量对照（阶梯成立，主发现）**
+- 6.6 中枢模式：in-sample 与样本外 — v22 + **v43（+44.5%→+4.0%）** + **v44（router-norm 双口径最优，主表不成立）**
+- 6.7 语料规模边界未在样本外确立 — v29 + **v45**
+- 6.8 tanh 饱和失效模式与两种修复 — v29 诊断 + **v47 修正（修复恢复梯度流，但对融合 MSE 无差别）**
+- 6.9 嵌合蒸馏：表观裕度、泄漏分解与多教师 — v16/v18/v21/v32/v42 + **v40 分派归因**
+- 6.10 任务级评估：一条边界 — v23 VQA（双读法）
+- 6.11 样本外纪律：什么存活、什么不存活 — v44–v47 三协议审计（`tab:oos`）
 
 ### 7 Discussion
 - 7.1 四条设计原则（标注为领域性启发法）
@@ -74,6 +76,8 @@
 - A 超参数表（沿用 microfusion）
 - B 证明（沿用 paper.tex 附录，三条定理）
 - C 样本外审计协议（v47 口径汇总表）
+- **D 跨模型信息流线：十代证伪链（v75–v83）** — **2026-12-02 补入，正文级一节**（`sec:crossmodel`）：v75 权重级机制层关闭 → v79 `ALIGN_SOURCE_NOT_FOUND` → v80 `S2_OPERATOR_READY`（λ\*=0.03）→ v81 `S3_FAIL` → v82 `S4PIPE_FAIL` → v83 `S4AP_FAIL`（5/6）；含 `tab:crossmodel` 十代汇总表与四段证伪叙事（读出端事后更正、载体线性诊断）；四稿结论段各加一句呼应
+- **E v84–v85 体系审计与真模型门禁复核**（`app:v84`）：v5.0/v5.1 修复五项结构性缺陷；真实预训练异构底座（Qwen2.5-0.5B-Instruct + BERT-L4）在真实 `AG_News` 上修正路由/量化/统计口径后，分类门禁 FAIL、16 类潜在下一状态预测 PASS、工程审计 PASS
 
 ## 3. 关键内容改写（相对原文的实质变动）
 
@@ -86,8 +90,10 @@
 | 5 | microfusion §5.3 多教师 | 补 v40：加权三教师退回是**形式伤害**而非增益；教师侧 13% headroom 传不到学生 |
 | 6 | 全文 C1–C4 | 删除标签式复述，改具名发现（对齐器天花板 / 门控稀疏路由 / G1–G5 / 嵌合蒸馏 / 样本外纪律） |
 | 7 | 测试口径 | ✅ 已完成：全文统一 430（消除 383）——README:99、PAPER_README:156、response_letter_draft 4 处 273 已全部改为 430 |
-| 8 | 版本/实验计数 | ✅ 已完成：测试数统一 430；合并稿 `reconstruct.tex:73` / `reconstruct_zh.tex:75` 的「47 轮工程世代」改为「41 个版本化工程世代」。47 是 v 编号上限，1–47 中实际缺 v1/2/3/4/6/11/14，实存 41 个版本包目录（40 个唯一 v 编号，v5 有 v5_alpha 与 v5_1 两个包）。`response_letter_draft` 的「36 v-numbered experiments」按 40（唯一 v 编号）表述，与此处的 41（版本包数）是两个不同口径，各按自身断言的语义取值 |
+| 8 | 版本/实验计数 | ✅ 已完成（2026-12-02 复核）：世代数由「41 个版本化工程世代」改为「**79 个已登记世代包**」——`tools/validate_generations.py` 实测 79 包 / 错误 0 / 警告 0，v 编号跨 v5–v85（78 个唯一编号，v5 拆 v5_alpha 与 v5_1），与 `docs/MAINLINE_ROUTE.md` §5 同口径。旧的 41 是 v1–v47 口径（47 是当时 v 编号上限，1–47 中缺 v1/2/3/4/6/11/14，实存 41 个版本包目录 / 40 个唯一 v 编号），论文补入 v75–v85 后已过期，故四稿摘要一并改为 79。**测试数 430 保留但标注口径**：那是 41 包套件在 2026-10-11 的实测值（`docs/EVOLUTION.md`、`run.sh` 帮助文本）；79 包套件未在 Linux 环境重测，故正文中一律写成「当时的 41 包套件最后一次全绿实测为 430/430（2026-10-11）」。`response_letter_draft` 是已弃用的 NeurIPS 投稿件，其 430 / 40 v-numbered 口径冻结在 2026-10-12 快照，不再维护 |
 | 9 | **§6.3 + `tab:oos`** | **补入规模异构实验**：摘要与引言两处声称「scale-heterogeneous fusion gain 样本外存活」，但合并稿 v33/v34/v35 出现 0 次、无任何规模异构实验——**无支撑的头条主张**。现已补一节（v33 +26.7%→+26.5%、v34 +6.4%→+6.5%、v35 −11.1% 三口径同向）并把该行写进 `tab:oos`。§6.3 之后的子节编号顺移 +1 |
+| 11 | **中文稿补齐为逐节对应翻译** | ✅ 2026-12-02：中文稿此前缺整个投影空间审计节（`sec:projection-space`），且摘要/引言/贡献/融合/规模异构表/讨论共 7 处仍写审计前的「存活」结论，与英文稿相反 —— 已补译该整节（8 段，含全部数值）、改写 7 处结论、把 `tab:scale-hetero` 的 v33 判定改为「保留，但见 §projection-space」。改后标签 **54/54 与英文稿一一对应**、节数 33/33、0 错误、0 未定义引用、0 新增 overfull；中文稿 25 页 → **28 页** |
+| 10 | **正文新增 D/E 两节 + 四稿摘要口径** | ✅ 2026-12-02：补入跨模型信息流线十代证伪链（正文级一节 `sec:crossmodel` + `tab:crossmodel`）与 v84–v85 审计（`app:v84`）；英文 / arXiv / 中文 / TMLR **四稿同改**，结论段各加一句呼应，摘要口径同步（世代数 79、补跨模型线与真模型结论句）；中文稿 24 处字面 `**` 加粗改为 `\emph{}` |
 
 ## 4. 暂不纳入（保留为后续工作或姊妹产物）
 
@@ -97,11 +103,31 @@
 
 ## 5. 交付
 
-- `reconstruct.tex` → `reconstruct.pdf`（xelatex/pdflatex）
-- `reconstruct_zh.tex` → `reconstruct_zh.pdf`（xelatex + ctex）
-- 合并后的 `reconstruct.bib`（microfusion 37 条 + paper.tex 10 条，去重）
+- `reconstruct.tex` → `reconstruct.pdf`（pdflatex，27 页）
+- `reconstruct_arxiv.tex` → `reconstruct_arxiv.pdf`（**arXiv 正式稿**：TMLR 模板 `[preprint]`，正文与 `reconstruct.tex` 逐字一致、仅模板层不同，27 页）
+- `reconstruct_zh.tex` → `reconstruct_zh.pdf`（xelatex + ctex，28 页；2026-12-02 补入 §6.4 投影空间审计整节，标签与英文稿 54/54 对齐）
+- `reconstruct_tmlr.tex` → `reconstruct_tmlr.pdf`（TMLR/JMLR 备用版式，27 页）
+- `docs/research_paper/arxiv/` + `arxiv_package.tar.gz`（**arXiv 上传物**，10 个文件 / 0.28 MB，由 `tools/make_arxiv_package.py` 从单一真源生成）
+- 合并后的 `reconstruct.bib`（microfusion 37 条 + paper.tex 10 条，去重，43 条）
+
+### 5.1 四稿同步纪律
+
+- `reconstruct.tex` ≡ `reconstruct_arxiv.tex` ≡ `reconstruct_zh.tex` ≡ `reconstruct_tmlr.tex`：**任何正文改动必须四稿同改**
+- arXiv 投稿包**不由手改**：`tools/make_arxiv_package.py` 从 `reconstruct_arxiv.tex` 单源复制 `main.tex`，在干净目录跑 `pdflatex → bibtex → pdflatex ×2`，回写 `main.bbl` / `main.pdf`，再打 tar.gz
+- 改完各稿编译并核对：**0 错误 / 0 未定义引用与文献 / 0 新增 overfull**（旧稿既有的 overfull 保留不动）
+
+### 5.2 编译命令（本机 MiKTeX；`latexmk` 缺 perl 不可用，直接调引擎）
+
+```powershell
+$env:TEXINPUTS = "E:\hetero-moe\docs\research_paper;"
+pdflatex -interaction=nonstopmode -output-directory=E:\hetero-moe\docs\research_paper E:\hetero-moe\docs\research_paper\reconstruct.tex
+pdflatex -interaction=nonstopmode -output-directory=E:\hetero-moe\docs\research_paper E:\hetero-moe\docs\research_paper\reconstruct_arxiv.tex
+xelatex  -interaction=nonstopmode -output-directory=E:\hetero-moe\docs\research_paper E:\hetero-moe\docs\research_paper\reconstruct_zh.tex
+python tools\make_arxiv_package.py   # 重打 arXiv 包（干净目录试编译）
+```
 
 ## 6. 待决项
 
-1. **目标 venue**：合并后远超 NeurIPS 9 页正文限制。是投期刊（长文），还是把审计细节全部下沉附录以压到会议篇幅？
-2. 新文件名是否用 `reconstruct.*`（可改）。
+1. ~~**目标 venue**~~ → **已决定并已执行（2026-10-26）**：**arXiv 预印本**，不做会议/期刊正式投稿。理由：合并稿远超 NeurIPS 9 页正文限制。arXiv 版用 TMLR 模板的 `[preprint]` 选项（`reconstruct_arxiv.tex`），表单与上传包见 `ARXIV_SUBMISSION.md`；TMLR/JMLR 版式保留备用（`reconstruct_tmlr.tex`），以后若要投随时可用。**本项已从待决项转为已落正本的决策。**
+2. ~~新文件名是否用 `reconstruct.*`~~ → **已定**：`reconstruct.*`（英文 / arXiv / 中文 / TMLR 四份），不再改名。
+3. **仍待办（唯一阻塞项）**：arXiv 表单的作者真名 / 单位 / 邮箱待填，且需要用户的 arXiv 账号完成最后上传（见 `ARXIV_SUBMISSION.md` §3 与 §5）。

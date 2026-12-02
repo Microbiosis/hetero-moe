@@ -73,8 +73,10 @@ class DeCollapsedLocalInterface(nn.Module):
         nn.init.orthogonal_(self.slot_residual_proj.weight)
 
         self.register_buffer("ema_mean", torch.zeros(1, self.n_tokens, self.d_tok))
-        self.register_buffer("ema_spread", torch.ones(1, self.n_tokens, 1))
         self.register_buffer("ema_initialized", torch.tensor(False, dtype=torch.bool))
+        common_rank = min(self.common_mode_rank, self.d_tok)
+        self.register_buffer("common_basis", torch.zeros(common_rank, self.d_tok))
+        self.register_buffer("common_basis_initialized", torch.tensor(False, dtype=torch.bool))
 
     def _encode_regions(self, z: torch.Tensor) -> torch.Tensor:
         B = z.shape[0]
@@ -95,39 +97,59 @@ class DeCollapsedLocalInterface(nn.Module):
         target_token_norm: Optional[float] = None,
         host_tokens: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, Dict[str, float]]:
-        B, K, _ = raw_tokens.shape
-        if B >= 2:
-            batch_mean = raw_tokens.mean(dim=0, keepdim=True)
-            dev = raw_tokens - batch_mean
-            if self.training:
+        B, K, D = raw_tokens.shape
+        if self.training:
+            if B >= 2:
+                batch_mean = raw_tokens.mean(dim=0, keepdim=True)
+                dev = raw_tokens - batch_mean
                 with torch.no_grad():
                     if not bool(self.ema_initialized.item()):
                         self.ema_mean.copy_(batch_mean)
                         self.ema_initialized.fill_(True)
                     else:
                         self.ema_mean.lerp_(batch_mean, self.ema_momentum)
+            else:
+                dev = raw_tokens
         else:
+            # eval 不使用当前 batch 统计；未拟合时退回初始 EMA 缓冲区，保证单样本推理与 batch 无关。
             dev = raw_tokens - self.ema_mean
 
-        if self.common_mode_rank > 0 and B >= 4 and K >= 2:
-            slot_common = dev.mean(dim=1, keepdim=True)
-            dev = dev - 0.35 * (slot_common - slot_common.mean(dim=0, keepdim=True))
+        if self.common_mode_rank > 0 and K >= 2:
+            if self.training and B >= 2:
+                with torch.no_grad():
+                    slot_common = dev.mean(dim=1)
+                    centered = slot_common - slot_common.mean(dim=0, keepdim=True)
+                    _, _, vh = torch.linalg.svd(centered, full_matrices=False)
+                    rank = self.common_basis.shape[0]
+                    basis = vh[:rank]
+                    if basis.shape[0] < rank:
+                        basis = F.pad(basis, (0, 0, 0, rank - basis.shape[0]))
+                    self.common_basis.copy_(basis)
+                    self.common_basis_initialized.fill_(True)
+            if bool(self.common_basis_initialized.item()):
+                slot_common = dev.mean(dim=1, keepdim=True)
+                dev = dev - (slot_common @ self.common_basis.t()) @ self.common_basis
 
         tok_norms = dev.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-        if B >= 2 and self.training:
-            with torch.no_grad():
-                self.ema_spread.lerp_(tok_norms.mean(dim=0, keepdim=True), self.ema_momentum)
-
         unit_tok = dev / tok_norms
-        if B >= 2:
+        if self.training and B >= 2:
             unit_tok = unit_tok - unit_tok.mean(dim=0, keepdim=True)
             unit_tok = unit_tok / unit_tok.norm(dim=-1, keepdim=True).clamp(min=1e-8)
+
         if host_tokens is not None:
-            tgt_norm = float(host_tokens.detach().norm(dim=-1).median().item())
+            host_norms = host_tokens.detach().norm(dim=-1)
+            per_sample = host_norms.median(dim=-1).values if host_norms.ndim > 1 else host_norms
+            if per_sample.numel() == B:
+                tgt_norm = per_sample.reshape(B, 1, 1).to(device=raw_tokens.device, dtype=raw_tokens.dtype)
+            else:
+                tgt_norm = per_sample.median().reshape(1, 1, 1).to(device=raw_tokens.device, dtype=raw_tokens.dtype)
+            tgt_norm_diag = float(tgt_norm.median().item())
         elif target_token_norm is not None:
-            tgt_norm = float(target_token_norm)
+            tgt_norm = torch.as_tensor(target_token_norm, device=raw_tokens.device, dtype=raw_tokens.dtype).reshape(1, 1, 1)
+            tgt_norm_diag = float(target_token_norm)
         else:
-            tgt_norm = self.default_target_norm
+            tgt_norm = torch.as_tensor(self.default_target_norm, device=raw_tokens.device, dtype=raw_tokens.dtype).reshape(1, 1, 1)
+            tgt_norm_diag = self.default_target_norm
 
         gain = 1.0 + self.gain_bound * torch.tanh(self.slot_gain_raw[:, :K, :])
         locked_tokens = unit_tok * (tgt_norm * gain)
@@ -139,12 +161,12 @@ class DeCollapsedLocalInterface(nn.Module):
                 (mu_after.norm(dim=-1) / norm_after.mean(dim=0).clamp(min=1e-8)).mean().item()
             )
             median_norm_after = float(norm_after.median().item())
-            amp_ratio = float(median_norm_after / max(tgt_norm, 1e-8))
+            amp_ratio = float(median_norm_after / max(tgt_norm_diag, 1e-8))
 
         diag = {
             "consistency_after": consistency_after,
             "token_norm_median": median_norm_after,
-            "target_norm": tgt_norm,
+            "target_norm": tgt_norm_diag,
             "amplitude_ratio": amp_ratio,
         }
         return locked_tokens, diag

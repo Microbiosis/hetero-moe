@@ -1,5 +1,12 @@
 # NeurIPS Response Letter — Draft
 
+> 🚨 **【已归档 · 不再维护】DEPRECATED — 2026-12-02**
+> 本件是为**已放弃的 NeurIPS 投稿**起草的回复信草稿。venue 已于 2026-10-26 定为 **arXiv 预印本**（不做会议/期刊投稿），
+> 故本件不再使用；文首的旧标题 *Heterogeneous Micro-Fusion: … at the Feed-Forward Sublayer* 也已被合并稿标题取代。
+> 其中的数字口径（430 个单元与集成测试、40 个 v-numbered 实验、29/29 跨线独立）冻结在 **2026-10-12** 快照，
+> 现行口径见 `docs/MAINLINE_ROUTE.md` §5 与 `docs/research_paper/MERGED_OUTLINE.md`。
+> **现状入口**：`reconstruct.tex` / `reconstruct_arxiv.tex`（当前稿）、`PAPER_README.md`（文件清单）、`ARXIV_SUBMISSION.md`（arXiv 表单与上传包）。
+
 > **Status**: Draft response letter for `Heterogeneous Micro-Fusion: Reconstructing Frozen Pretrained Models at the Feed-Forward Sublayer`. The paper has not yet been submitted; this draft anticipates the reviewer comments most likely to arise given the paper's positioning, and prepares point-by-point responses for each. Pre-submission reviewers (4 rounds) have already addressed most predictable concerns; this document collects them in the standard NeurIPS response format.
 
 ---

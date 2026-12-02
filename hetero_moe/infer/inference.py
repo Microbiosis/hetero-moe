@@ -13,6 +13,7 @@ import time
 from typing import Callable, Dict, List, Optional, Sequence
 
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 
 from ..core.fusion import HeteroFusionLayer
@@ -30,12 +31,20 @@ class InferenceRunner:
     ):
         assert capacity_factor > 0, "capacity_factor 必须为正"
         self.layers = list(layers)
+        for layer in self.layers:
+            layer.eval()
         self.capacity_factor = float(capacity_factor)
         self.lm_head = lm_head
+        if isinstance(self.lm_head, nn.Module):
+            self.lm_head.eval()
 
     @torch.no_grad()
     def forward(self, x: torch.Tensor):
         """单次推理前向, 返回 (logits, per_layer_stats)。"""
+        for layer in self.layers:
+            layer.eval()
+        if isinstance(self.lm_head, nn.Module):
+            self.lm_head.eval()
         y = x
         stats: List[Dict] = []
         for layer in self.layers:

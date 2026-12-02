@@ -25,6 +25,7 @@ from ..core.losses import balance_loss, lm_loss, z_loss
 LR_ROUTER = 1e-4     # §4.3: W_router
 LR_ADAPTER = 1e-2    # §4.2/§4.3: γ_m, β_m, 异构投影适配器
 LR_ALPHA = 1e-3      # §4.2/§4.3: α_m, 低秩向量门控, 内部子层 LoRA/解冻参数
+LR_HEAD = 1e-3       # 可训练 LM head / 任务头
 
 
 def _dedup_trainable(params: Sequence[nn.Parameter]) -> List[nn.Parameter]:
@@ -37,7 +38,11 @@ def _dedup_trainable(params: Sequence[nn.Parameter]) -> List[nn.Parameter]:
     return out
 
 
-def build_param_groups(layers: Sequence[HeteroFusionLayer], phase: int) -> List[Dict]:
+def build_param_groups(
+    layers: Sequence[HeteroFusionLayer],
+    phase: int,
+    lm_head: Optional[nn.Module] = None,
+) -> List[Dict]:
     """构造优化器参数组 (§4.2 / §4.3 / v5.1)。
 
     phase=1: 不含 W_router (§4.2 冻结)；适配器用 1e-2，门控/LoRA 用 1e-3。
@@ -54,6 +59,11 @@ def build_param_groups(layers: Sequence[HeteroFusionLayer], phase: int) -> List[
         groups.append({"params": adapters, "lr": LR_ADAPTER, "group_role": "adapter"})
     if gates_lora:
         groups.append({"params": gates_lora, "lr": LR_ALPHA, "group_role": "gate_lora"})
+    if isinstance(lm_head, nn.Module):
+        reserved = {id(p) for group in groups for p in group["params"]}
+        head_params = [p for p in _dedup_trainable(list(lm_head.parameters())) if id(p) not in reserved]
+        if head_params:
+            groups.append({"params": head_params, "lr": LR_HEAD, "group_role": "head"})
     return groups
 
 
@@ -70,6 +80,10 @@ class HeteroTrainer:
         objective: str = "lm",
     ):
         self.layers = list(layers)
+        if not self.layers:
+            raise ValueError("HeteroTrainer 至少需要一层 HeteroFusionLayer")
+        if objective not in ("lm", "mse"):
+            raise ValueError(f"未知 objective={objective!r}，支持 'lm' 或 'mse'")
         self.lm_head = lm_head
         self.lam_balance = float(lam_balance)
         self.lam_z = float(lam_z)
@@ -96,7 +110,7 @@ class HeteroTrainer:
             self._cur_lam_z = self.lam_z
 
         if self.optimizer is None or not preserve_optimizer_state:
-            self.optimizer = torch.optim.AdamW(build_param_groups(self.layers, phase))
+            self.optimizer = torch.optim.AdamW(build_param_groups(self.layers, phase, self.lm_head))
             return
 
         # v5.1: 保留已有 Adam 动量状态 (exp_avg / exp_avg_sq)，增量同步 W_router 参数组
@@ -141,7 +155,10 @@ class HeteroTrainer:
         alpha_cat = torch.stack([zo[1] for zo in layer_outs], dim=0)
         ahat_cat = torch.stack([zo[2] for zo in layer_outs], dim=0)
 
-        l_bal = sum(balance_loss(alpha_cat[i], ahat_cat[i], self.top_k) for i in range(len(layer_outs)))
+        l_bal = sum(
+            balance_loss(alpha_cat[i], ahat_cat[i], self.layers[i].top_k)
+            for i in range(len(layer_outs))
+        )
         l_z = sum(z_loss(z_cat[i]) for i in range(len(layer_outs)))
         total = l_primary + self._cur_lam1 * l_bal + self._cur_lam_z * l_z
         return {"total": total, "lm": l_primary, "balance": l_bal, "z": l_z}

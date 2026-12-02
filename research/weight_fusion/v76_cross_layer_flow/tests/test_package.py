@@ -57,9 +57,11 @@ def _src():
         return f.read()
 
 
-def _sha256(path):
+def _sha256(path, crlf: bool = False):
     with open(path, "rb") as f:
-        b = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        b = f.read().replace(b"\r\n", b"\n")
+        if crlf:
+            b = b.replace(b"\n", b"\r\n")
         return hashlib.sha256(b).hexdigest()
 
 
@@ -103,7 +105,7 @@ def test_live_source_sha256_matches_snapshot():
     assert os.path.exists(V75_G2), "找不到 v75 g2_conjugation.py: %s" % V75_G2
     assert os.path.exists(V62_MEASURE), "找不到 v62 measure.py: %s" % V62_MEASURE
     g2 = _sha256(V75_G2)
-    ms = _sha256(V62_MEASURE)
+    ms = _sha256(V62_MEASURE, crlf=True)
     assert g2 == p["v75_g2_sha256"], "v75 g2 sha256 不一致: 实测 %s, 快照 %s" % (g2, p["v75_g2_sha256"])
     assert ms == p["v62_measure_sha256"], "v62 measure sha256 不一致: 实测 %s, 快照 %s" % (ms, p["v62_measure_sha256"])
     assert _m()["C2_provenance"]["v62_measure_sha256"] == ms

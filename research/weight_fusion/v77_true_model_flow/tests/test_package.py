@@ -59,9 +59,11 @@ def _src():
         return f.read()
 
 
-def _sha256(path):
+def _sha256(path, crlf: bool = False):
     with open(path, "rb") as f:
-        b = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        b = f.read().replace(b"\r\n", b"\n")
+        if crlf:
+            b = b.replace(b"\n", b"\r\n")
         return hashlib.sha256(b).hexdigest()
 
 
@@ -212,7 +214,7 @@ def test_provenance_sha256_matches_live_files():
     assert os.path.exists(V62_MEASURE), "找不到 v62 measure.py: %s" % V62_MEASURE
     assert os.path.exists(V75_G2), "找不到 v75 g2_conjugation.py: %s" % V75_G2
     assert os.path.exists(V76_A1), "找不到 v76 a1_forward.py: %s" % V76_A1
-    live = {"v62_measure": _sha256(V62_MEASURE),
+    live = {"v62_measure": _sha256(V62_MEASURE, crlf=True),
             "v75_g2": _sha256(V75_G2),
             "v76_a1_forward": _sha256(V76_A1)}
     for key, actual in live.items():

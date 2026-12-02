@@ -415,12 +415,12 @@ def test_results_numbers_are_recorded():
 # ---------------------------------------------------------------- 15
 def test_posthoc_diagnostics_are_separated_from_verdict():
     """15. 两份 post_hoc 诊断 (读出端 / 载体性质) 必须存在、标注 post_hoc_only, 且**不进入裁决**"""
-    for name in ("diag_readout.json", "diag_carrier.json"):
+    for name in ("diag_readout.json", "diag_carrier.json", "diag_bydirection.json"):
         p = os.path.join(_pkg, "results", name)
         assert os.path.exists(p), "缺 post_hoc 诊断产物: %s" % name
         d = _load(p)
         assert "post_hoc_only" in d.get("role", ""), "%s 必须标注 post_hoc_only" % name
-    for f in ("carrier_probe.py", "readout_diag.py"):
+    for f in ("carrier_probe.py", "readout_diag.py", "bydirection_diag.py"):
         assert os.path.exists(os.path.join(_pkg, f)), "缺诊断脚本 (产物须可复现): %s" % f
     m = _m()
     assert set(m["criteria"]) == {"P5a", "P5b", "P5c", "P5d", "P2_prime", "P3_1",

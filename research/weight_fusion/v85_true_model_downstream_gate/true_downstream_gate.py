@@ -20,9 +20,9 @@ r"""V85.0 — 真预训练底座 (Qwen2.5-0.5B + BERT-L4) 与真实 AG_News 语�
          （自由度严格通过 `IdentifiabilityGuard` `dof_per_sample <= 1.0`），并利用各底座前向自身的
          **中心化跨层自洽度 $\cos(\tilde{h}_{\text{early}}, \tilde{h}_{\text{late}})$ 与槽置信度**驱动
          `HeteroFusionLayer` (v5.1) 的稀疏路由与低秩向量门控（零人工域 ID、零位置标签！）。
-    4. 双真实下游任务通过 `DownstreamEvalGate`（含全部单底座冻结/单底座内部 LoRA/无路由静态均值/未锁相消融臂）:
+    4. 真实下游任务通过 `DownstreamEvalGate`（含全部单底座冻结/单底座内部 LoRA/无路由静态均值/未锁相消融臂）:
        - Exp 1: 真实 `AG_News` 新闻分类门禁 (`evaluate_classification`)
-       - Exp 2: 真实 `AG_News` 因果前缀序列语言建模 PPL/NLL 门禁 (`evaluate_lm`)
+       - Exp 2: 真实 `AG_News` 双流状态的 16 类潜在下一状态预测门禁 (`evaluate_lm`，非词表级 LM PPL)
        - Exp 3: `hetero_moe v5.1` 五项工程升级与主线-幻脑线去坍缩算子数学同构验证
 """
 from __future__ import annotations
@@ -469,7 +469,7 @@ def exp1_real_agnews_classification_gate(bundle: Dict[str, torch.Tensor]) -> dic
         ExpertSpec("qwen_05b_routed_expert", "custom", d_in=D_STATE, d_out=D_STATE, freeze_base=True, lora_rank=2, module=_RoutedSlotExpert(q_fuse_core, D_STATE, N_CLS), internal_lora=True),
     ]
     fusion_layer = HeteroFusionLayer(
-        d_model=D_STATE, d_ff=32, num_experts=2, top_k=2,
+        d_model=D_STATE, d_ff=32, num_experts=2, top_k=1,
         quant_bits=4, quant_target="both", gate_rank=4,
         detach_input=False, expert_specs=v5_1_specs, sparse_dispatch=True,
     )
@@ -532,6 +532,7 @@ def exp1_real_agnews_classification_gate(bundle: Dict[str, torch.Tensor]) -> dic
         negative_control_logits_test=v5_1_neg_logits,
         split_info=split_info,
         identifiability_info=id_info,
+        cluster_ids=view_doc_ids[te_idx],
     )
     return {
         "doc_split": doc_split_info,
@@ -546,14 +547,14 @@ def exp1_real_agnews_classification_gate(bundle: Dict[str, torch.Tensor]) -> dic
     }
 
 
-def exp2_real_corpus_lm_perplexity_gate(bundle: Dict[str, torch.Tensor]) -> dict:
-    """Exp 2: 真实 Qwen2.5-0.5B + BERT-L4 在真实 AG_News 序列语言建模 (PPL/NLL) 上的 DownstreamEvalGate 评测。
+def exp2_latent_next_state_prediction_gate(bundle: Dict[str, torch.Tensor]) -> dict:
+    """Exp 2: 真实 Qwen2.5-0.5B + BERT-L4 双流状态的 16 类潜在下一状态预测。
 
-    解决 BPE vs WordPiece 子词网格不可通约问题:
-        - 使用真实 BERT-L4 因果下三角掩码前缀状态 `b_seq_l2 / b_seq_l4 [128, 16, 256]` 与
+    该任务不是词表级语言建模 PPL，而是把训练文档上学到的 16 个潜在语义簇作为目标：
+        - 使用真实 BERT-L4 因果前缀状态 `b_seq_l2 / b_seq_l4 [128, 16, 256]` 与
           真实 Qwen2.5-0.5B 因果前缀状态 `q_seq_l20 / q_seq_l24 [128, 16, 896]`。
-        - 仅在训练文档 `tr_docs` 上构建真实预训练双流联合语义词表码本 (V=16 个真实语料上下文转移语义簇，
-          由训练文档下一位置真实双流隐状态主轴量化生成，零测试集泄漏)，预测下一时间步 $t+1$ 的语义词元簇。
+        - 码本与目标仅在训练文档 `tr_docs` 上拟合，测试文档只使用训练期统计量。
+        - 每条序列最后一个位置没有真实下一状态，显式设为 ignore_index。
     """
     torch.manual_seed(SEED)
     b_seq_l2 = bundle["b_seq_l2"]    # [128, 16, 256]
@@ -585,6 +586,8 @@ def exp2_real_corpus_lm_perplexity_gate(bundle: Dict[str, torch.Tensor]) -> dict
     centroids = F.normalize(tr_states_flat[perm_c], dim=-1)  # [16, 4]
     next_states = torch.roll(joint_next_state, shifts=-1, dims=1)
     targets = (F.normalize(next_states, dim=-1) @ centroids.t()).argmax(dim=-1)  # [128, 16]
+    # 最后一个位置没有真实下一状态，屏蔽回绕产生的伪目标。
+    targets[:, -1] = -100
 
     # 2. 真实双流非对称上下文信道 (按各层训练集自身 RMS 施加能量匹配的信道退化):
     #    前半序列 (t < 8): BERT 因果前缀保持高信噪比，Qwen 信道受扰退化
@@ -610,7 +613,9 @@ def exp2_real_corpus_lm_perplexity_gate(bundle: Dict[str, torch.Tensor]) -> dict
     # 3. 仅在 tr_docs 的各自有效时间步上拟合安全秩 R_LM=16 到 V=16 的对齐投影
     R_LM = 16
     id_info = IdentifiabilityGuard.check(len(tr_docs) * S, R_LM * V, max_dof_per_sample=1.0)
-    y_lm_oh = F.one_hot(targets, num_classes=V).float()
+    valid_lm = targets != -100
+    y_lm_oh = F.one_hot(targets.clamp_min(0), num_classes=V).float()
+    y_lm_oh[~valid_lm] = 0.0
 
     b_tr_valid = b_l4_seq_obs[tr_docs, : S // 2, :].reshape(-1, 256)
     y_b_valid = y_lm_oh[tr_docs, : S // 2, :].reshape(-1, V)
@@ -632,7 +637,7 @@ def exp2_real_corpus_lm_perplexity_gate(bundle: Dict[str, torch.Tensor]) -> dict
     q_tok_conf = slot_q_seq.std(dim=-1, keepdim=True)
     intrinsic_lm_route = torch.cat([b_tok_coh - q_tok_coh, b_tok_conf - q_tok_conf, b_tok_coh, q_tok_coh], dim=-1)  # [128, 16, 4]
 
-    prior_lm = y_lm_oh[tr_docs].reshape(-1, V).mean(0, keepdim=True)
+    prior_lm = y_lm_oh[tr_docs][valid_lm[tr_docs]].mean(0, keepdim=True)
     SCALE_LM = 6.0
     single_lm_logits: Dict[str, torch.Tensor] = {
         "bert_l4_causal_prefix_probe": (slot_b_seq[te_docs] + prior_lm) * SCALE_LM,
@@ -702,7 +707,7 @@ def exp2_real_corpus_lm_perplexity_gate(bundle: Dict[str, torch.Tensor]) -> dict
         ExpertSpec("qwen_05b_routed_lm", "custom", d_in=D_LM_STATE, d_out=D_LM_STATE, freeze_base=True, lora_rank=2, module=_RoutedLMSlotExpert(q_lm_core, D_LM_STATE, V), internal_lora=True),
     ]
     lm_fusion_layer = HeteroFusionLayer(
-        d_model=D_LM_STATE, d_ff=32, num_experts=2, top_k=2,
+        d_model=D_LM_STATE, d_ff=32, num_experts=2, top_k=1,
         quant_bits=4, quant_target="both", gate_rank=4,
         detach_input=False, expert_specs=lm_specs, sparse_dispatch=True,
     )
@@ -760,8 +765,13 @@ def exp2_real_corpus_lm_perplexity_gate(bundle: Dict[str, torch.Tensor]) -> dict
         negative_control_logits_test=neg_lm_te,
         split_info=split_info,
         identifiability_info=id_info,
+        ignore_index=-100,
+        cluster_ids=te_docs,
     )
-    return rep_lm.to_dict()
+    report = rep_lm.to_dict()
+    report["task"] = "latent_next_state_prediction"
+    report["metrics"]["target_space"] = "16 latent semantic clusters; not vocabulary-level LM perplexity"
+    return report
 
 
 def exp3_v5_1_engineering_and_brain_isomorphism_audit(bundle: Dict[str, torch.Tensor]) -> dict:
@@ -797,6 +807,21 @@ def exp3_v5_1_engineering_and_brain_isomorphism_audit(bundle: Dict[str, torch.Te
     out_tp = tp_mod(x.detach())
     tp_max_diff = float((out_ref - out_tp).abs().max().item())
 
+    # 验证 custom 专家路径确实应用权重量化，而不是静默退回精确权重。
+    quant_expert = PretrainedBERTFFNExpert(bundle["b_w1_slice"], bundle["b_w2_slice"], slice(0, D), D)
+    exact_expert = PretrainedBERTFFNExpert(bundle["b_w1_slice"], bundle["b_w2_slice"], slice(0, D), D)
+    exact_layer = HeteroFusionLayer(
+        D, D_FF, 1, 1, quant_target="none",
+        expert_specs=[ExpertSpec("q_exact", "custom", d_in=D, d_out=D, freeze_base=True, module=exact_expert)],
+    )
+    quant_layer = HeteroFusionLayer(
+        D, D_FF, 1, 1, quant_target="weight", quant_bits=4,
+        expert_specs=[ExpertSpec("q_quant", "custom", d_in=D, d_out=D, freeze_base=True, module=quant_expert)],
+    )
+    quant_layer.load_state_dict(exact_layer.state_dict())
+    qx = torch.randn(2, 4, D)
+    custom_weight_quant_max_diff = float((exact_layer(qx)[0] - quant_layer(qx)[0]).abs().max().item())
+
     head = nn.Linear(D, 4, bias=False)
     trainer = HeteroTrainer([layer], lm_head=head)
     trainer.begin_phase(1)
@@ -822,12 +847,14 @@ def exp3_v5_1_engineering_and_brain_isomorphism_audit(bundle: Dict[str, torch.Te
         "train_capacity_max_tokens_observed": max(layer.last_expert_token_counts),
         "train_capacity_bound": max_cap_expected,
         "tp_swiglu_vs_single_max_diff": tp_max_diff,
+        "custom_weight_quant_max_diff": custom_weight_quant_max_diff,
         "phase1_to_phase2_adam_momentum_preserved": momentum_preserved,
         "brain_interface_on_qwen_massive_activations": brain_diag,
         "all_v5_1_checks_passed": (
             min(sublayer_grad_norms) > 0.0
             and max(layer.last_expert_token_counts) <= max_cap_expected
             and tp_max_diff < 1e-5
+            and custom_weight_quant_max_diff > 1e-8
             and momentum_preserved
             and brain_diag["consistency_after"] < 0.05
             and abs(brain_diag["amplitude_ratio"] - 1.0) < 0.05
@@ -838,14 +865,14 @@ def exp3_v5_1_engineering_and_brain_isomorphism_audit(bundle: Dict[str, torch.Te
 def main() -> int:
     bundle = load_or_extract_real_pretrained_bundle()
     exp1 = exp1_real_agnews_classification_gate(bundle)
-    exp2 = exp2_real_corpus_lm_perplexity_gate(bundle)
+    exp2 = exp2_latent_next_state_prediction_gate(bundle)
     exp3 = exp3_v5_1_engineering_and_brain_isomorphism_audit(bundle)
 
     cls_rep = exp1["classification_gate_report"]
     cls_pass = cls_rep["verdict"] == "PASS"
-    lm_pass = exp2["verdict"] == "PASS"
+    latent_pass = exp2["verdict"] == "PASS"
     eng_pass = bool(exp3["all_v5_1_checks_passed"])
-    verdict = "TRUE_MODEL_DOWNSTREAM_GATE_PASS" if (cls_pass and lm_pass and eng_pass) else "TRUE_MODEL_DOWNSTREAM_GATE_FAIL"
+    verdict = "TRUE_MODEL_DOWNSTREAM_GATE_PASS" if (cls_pass and latent_pass and eng_pass) else "TRUE_MODEL_DOWNSTREAM_GATE_FAIL"
 
     script_sha = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     cm = cls_rep["metrics"]
@@ -853,7 +880,7 @@ def main() -> int:
     report = {
         "generation": "85.0",
         "slug": "v85_true_model_downstream_gate",
-        "title": "真预训练异构底座 (Qwen2.5-0.5B + BERT-L4) 与真实 AG_News 语料下游防泄漏门禁合龙 (v5.1)",
+        "title": "真预训练异构底座 (Qwen2.5-0.5B + BERT-L4) 的 AG_News 分类与潜在下一状态预测门禁 (v5.1)",
         "seed": SEED,
         "script_sha256": script_sha,
         "pretrained_models": {
@@ -862,7 +889,7 @@ def main() -> int:
             "dataset": "AG_News (128 real articles, 384 non-overlapping document-split views, 4 classes)",
         },
         "exp1_real_agnews_classification": exp1,
-        "exp2_real_agnews_lm_perplexity": exp2,
+        "exp2_latent_next_state_prediction": exp2,
         "exp3_v5_1_engineering_and_brain_isomorphism": exp3,
         "summary": {
             "cls_fusion_acc": cm["fusion"]["accuracy"],
@@ -871,14 +898,14 @@ def main() -> int:
             "cls_delta_acc_over_best_single": cm["margin_vs_best_single_acc"]["mean_delta"],
             "cls_ci_low": cm["margin_vs_best_single_acc"]["ci_low"],
             "cls_ci_high": cm["margin_vs_best_single_acc"]["ci_high"],
-            "lm_fusion_nll": lm["fusion"]["nll"],
-            "lm_best_single_name": lm["best_single"]["name"],
-            "lm_best_single_nll": lm["best_single"]["nll"],
-            "lm_fusion_ppl": lm["fusion"]["ppl"],
-            "lm_best_single_ppl": lm["best_single"]["ppl"],
-            "lm_ppl_reduction_pct": lm["ppl_reduction_pct"],
-            "lm_ci_low": lm["nll_reduction_vs_best_single"]["ci_low"],
-            "lm_ci_high": lm["nll_reduction_vs_best_single"]["ci_high"],
+            "latent_fusion_nll": lm["fusion"]["nll"],
+            "latent_best_single_name": lm["best_single"]["name"],
+            "latent_best_single_nll": lm["best_single"]["nll"],
+            "latent_fusion_perplexity": lm["fusion"]["ppl"],
+            "latent_best_single_perplexity": lm["best_single"]["ppl"],
+            "latent_perplexity_reduction_pct": lm["ppl_reduction_pct"],
+            "latent_ci_low": lm["nll_reduction_vs_best_single"]["ci_low"],
+            "latent_ci_high": lm["nll_reduction_vs_best_single"]["ci_high"],
             "v5_1_engineering_all_passed": eng_pass,
         },
         "verdict": verdict,
@@ -886,8 +913,10 @@ def main() -> int:
 
     out_dir = THIS / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / "v85_true_model_downstream_gate.json"
-    out_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    payload = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    # canonical metrics.json 与详细结果保持同一份 payload，避免出现相反 verdict。
+    (out_dir / "metrics.json").write_text(payload, encoding="utf-8")
+    (out_dir / "v85_true_model_downstream_gate.json").write_text(payload, encoding="utf-8")
 
     print("=" * 76)
     print(f"[v85.0] Verdict: {verdict}")
@@ -897,7 +926,7 @@ def main() -> int:
         f"(+{cm['margin_vs_best_single_acc']['mean_delta']:.4f}, 95% CI [{cm['margin_vs_best_single_acc']['ci_low']:+.4f}, {cm['margin_vs_best_single_acc']['ci_high']:+.4f}]) -> {cls_rep['verdict']}"
     )
     print(
-        f"  Exp2 (Real AG_News LM) : v5.1 NLL={lm['fusion']['nll']:.4f} (PPL={lm['fusion']['ppl']:.2f}) vs "
+        f"  Exp2 (16-class latent next-state): v5.1 NLL={lm['fusion']['nll']:.4f} (perplexity={lm['fusion']['ppl']:.2f}) vs "
         f"best_single({lm['best_single']['name']}) NLL={lm['best_single']['nll']:.4f} (PPL={lm['best_single']['ppl']:.2f}, -{lm['ppl_reduction_pct']:.1f}%) "
         f"(95% CI [{lm['nll_reduction_vs_best_single']['ci_low']:+.4f}, {lm['nll_reduction_vs_best_single']['ci_high']:+.4f}]) -> {exp2['verdict']}"
     )

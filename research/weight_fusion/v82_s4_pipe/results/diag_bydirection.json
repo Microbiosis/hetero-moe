@@ -1,0 +1,105 @@
+{
+  "role": "post_hoc_only —— **分方向诊断**, 不参与 S4-P 任何裁决, 不推翻任何阈值",
+  "question": "P5c / P5d / P2′ 的分方向读数 (哪个方向更强 / arm0 基线多高 / 同层 vs 跨层)",
+  "definitions": {
+    "block": "(方向, 源层, 读出层); 观测 = 块 × 5 个 nuisance 种子",
+    "P5c_delta": "r2_q(arm1_slot_Q) − r2_q(arm0_pipe_zero)",
+    "P5d_delta": "r2_o(arm1_slot_Q) − r2_o(arm0_pipe_zero)",
+    "arm0_baseline_r2_q": "arm0_pipe_zero 的正文 token 级 r2_q (绝对值; 不是穿透量)",
+    "P2_prime_groups": "同层组 = 源层 == 读出层 的块; 跨层组 = 其余块; 统计量 = 块级中位"
+  },
+  "source": "results/blocks.jsonl (与正式跑批同一份 checkpoint)",
+  "directions": {
+    "Qwen->BERT": {
+      "n_blocks": 32,
+      "P5c_r2q_delta": {
+        "n_obs": 160,
+        "n_blocks": 32,
+        "median_obs_delta": 0.002450730584356575,
+        "n_positive_obs": 104,
+        "median_block_delta": 0.0025024824512442922,
+        "mean_block_delta": 0.0026932261409160635
+      },
+      "P5d_r2o_delta": {
+        "n_obs": 160,
+        "n_blocks": 32,
+        "median_obs_delta": 0.0006581576274586887,
+        "n_positive_obs": 107,
+        "median_block_delta": 0.0004751427332603253,
+        "mean_block_delta": 0.0008813550186537907
+      },
+      "arm0_baseline_r2_q": {
+        "n_obs": 160,
+        "median": 0.15911186918623704,
+        "max": 0.370717667155155
+      },
+      "P2_prime": {
+        "n_same_layer": 4,
+        "n_cross_layer": 28,
+        "median_same_layer": -0.0021808621071776058,
+        "median_cross_layer": 0.0029032631165119005
+      }
+    },
+    "BERT->Qwen": {
+      "n_blocks": 32,
+      "P5c_r2q_delta": {
+        "n_obs": 160,
+        "n_blocks": 32,
+        "median_obs_delta": 0.007730537089745915,
+        "n_positive_obs": 132,
+        "median_block_delta": 0.009124472514242643,
+        "mean_block_delta": 0.012615692443663354
+      },
+      "P5d_r2o_delta": {
+        "n_obs": 160,
+        "n_blocks": 32,
+        "median_obs_delta": 0.0034595857529499674,
+        "n_positive_obs": 143,
+        "median_block_delta": 0.0036862424154632256,
+        "mean_block_delta": 0.004236723170958131
+      },
+      "arm0_baseline_r2_q": {
+        "n_obs": 160,
+        "median": 0.024200991990797838,
+        "max": 0.09454298716953768
+      },
+      "P2_prime": {
+        "n_same_layer": 4,
+        "n_cross_layer": 28,
+        "median_same_layer": 0.004045427050438755,
+        "median_cross_layer": 0.010937512368913715
+      }
+    },
+    "ALL": {
+      "n_blocks": 64,
+      "P5c_r2q_delta": {
+        "n_obs": 320,
+        "n_blocks": 64,
+        "median_obs_delta": 0.004418947341955859,
+        "n_positive_obs": 236,
+        "median_block_delta": 0.0042722274719930176,
+        "mean_block_delta": 0.007654459292289709
+      },
+      "P5d_r2o_delta": {
+        "n_obs": 320,
+        "n_blocks": 64,
+        "median_obs_delta": 0.00192068991258032,
+        "n_positive_obs": 250,
+        "median_block_delta": 0.0020443619535304713,
+        "mean_block_delta": 0.0025590390948059608
+      },
+      "arm0_baseline_r2_q": {
+        "n_obs": 320,
+        "median": 0.07463920272464353,
+        "max": 0.370717667155155
+      },
+      "P2_prime": {
+        "n_same_layer": 8,
+        "n_cross_layer": 56,
+        "median_same_layer": 0.00039902205757941234,
+        "median_cross_layer": 0.004494877950698251
+      }
+    }
+  },
+  "note": "本文件只做分方向诊断; S4-P 的判据 (P5a/P5b/P5c/P5d/P2′/P3①) 与阈值一字未动."
+}

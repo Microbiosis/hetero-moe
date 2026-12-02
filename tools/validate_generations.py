@@ -173,7 +173,46 @@ def check_generation(pkg: Path, allow_missing: bool,
             warnings.append(
                 f"[ARTIFACT-UNTRACKED] artifacts.{k} -> {rel} 尚未 git add, 提交后才随仓库分发")
 
-    # --- 5) 版本号与目录名一致性 ---
+    # --- 5) 结果产物一致性 ---
+    # canonical metrics.json 与 MANIFEST 指向的详细结果不得出现相反 verdict 或不同源码哈希。
+    metrics_path = pkg / "results" / "metrics.json"
+    result_rel = art.get("results")
+    detailed_rel = art.get("detailed_results")
+    candidates = []
+    if result_rel:
+        candidates.append(pkg / result_rel)
+    if detailed_rel:
+        candidates.append(pkg / detailed_rel)
+    if metrics_path.exists():
+        candidates.append(metrics_path)
+    unique_results = []
+    seen_paths = set()
+    for cand in candidates:
+        key = str(cand.resolve())
+        if key in seen_paths or not cand.exists():
+            continue
+        seen_paths.add(key)
+        try:
+            unique_results.append((cand, json.loads(cand.read_text(encoding="utf-8"))))
+        except (json.JSONDecodeError, OSError) as e:
+            errors.append(f"[INVALID-RESULT-JSON] {cand.relative_to(pkg)}: {e}")
+    if len(unique_results) >= 2:
+        verdicts = {str(data.get("verdict")) for _, data in unique_results if data.get("verdict") is not None}
+        if len(verdicts) > 1:
+            errors.append(f"[RESULT-VERDICT-MISMATCH] {sorted(verdicts)}")
+        hashes = set()
+        for _, data in unique_results:
+            value = data.get("script_sha256")
+            if value is None and isinstance(data.get("provenance_sha256"), dict):
+                vals = [v for v in data["provenance_sha256"].values() if isinstance(v, str)]
+                if len(vals) == 1:
+                    value = vals[0]
+            if value is not None:
+                hashes.add(value)
+        if len(hashes) > 1:
+            errors.append("[RESULT-SOURCE-HASH-MISMATCH] 同一世代的结果文件记录了不同源码哈希")
+
+    # --- 6) 版本号与目录名一致性 ---
     pkgname = pkg.name
     if man.get("package") and man["package"] != pkgname:
         errors.append(f"[NAME-MISMATCH] MANIFEST.package={man['package']!r} != 目录 {pkgname!r}")
