@@ -59,9 +59,11 @@ def _src():
         return f.read()
 
 
-def _sha256(path):
+def _sha256(path, crlf: bool = False):
     with open(path, "rb") as f:
-        b = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        b = f.read().replace(b"\r\n", b"\n")
+        if crlf:
+            b = b.replace(b"\n", b"\r\n")
         return hashlib.sha256(b).hexdigest()
 
 

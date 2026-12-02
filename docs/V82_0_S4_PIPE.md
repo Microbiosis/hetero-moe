@@ -17,6 +17,7 @@
 | 跑前探针（post_hoc_only，不参与裁决） | `research/weight_fusion/v82_s4_pipe/pipe_probe*.py` + `pipe_probe2.json` / `pipe_probe3.json` |
 | 读出端补测（post_hoc_only，**不改裁决**） | `research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`） |
 | 载体性质诊断（post_hoc_only） | `research/weight_fusion/v82_s4_pipe/results/diag_carrier.json`（脚本 `carrier_probe.py`） |
+| 分方向诊断（post_hoc_only） | `research/weight_fusion/v82_s4_pipe/results/diag_bydirection.json`（脚本 `bydirection_diag.py`） |
 
 ## 机制（预登记，正本见 `SPEC.md` §2）
 
@@ -50,7 +51,7 @@
 | **P2′ 深度语义** | 64 文本块 | 同层 **+0.000399** vs 跨层 **+0.004495**，p = **0.9351** | ❌ |
 | **P3① 守门** | 960 注入臂行 | 末层扰动 min **0.062012** / max **0.292561**，越界 **0** | ✅ |
 
-**必须成对引用**：①**贯通成立且比 S3 更强**（P5c Δ 中位 +0.004419 vs S3 的 P1a +0.003232，口径不同不可直接比）；②**但信息不是靠「模型注意到管道」过去的**（P5a 块级 p = 0.3108、逐样本 p = 1.0，arm1−arm3 甚至为负）；③**通道寻址只在块级聚合上成立**（P5b 块级 p = 0.0，逐样本 p = 0.787）。 ④**⚠️ 读出端补测推翻了「卡在读出端」**（post_hoc_only，裁决不变）：正文侧内容特异 arm1−arm3 块级中位 **+0.011373**（281/320 正，p = 0.0）、槽特异 arm1−arm2 **+0.002700**（p = 0.0，**仅 BERT→Qwen 成立**）⇒ **容器关与传递关都过了**，剩下的是 **P2′ 深度对应** 与 **P5d 非目标槽普涨**（详见 `SPEC.md` §4.4）。
+**必须成对引用**：①**贯通成立且比 S3 更强**（P5c Δ 中位 +0.004419 vs S3 的 P1a +0.003232，口径不同不可直接比）；②**但信息不是靠「模型注意到管道」过去的**（P5a 块级 p = 0.3108、逐样本 p = 1.0，arm1−arm3 甚至为负）；③**通道寻址只在块级聚合上成立**（P5b 块级 p = 0.0，逐样本 p = 0.787）。 ④**⚠️ 读出端补测推翻了「卡在读出端」**（post_hoc_only，裁决不变）：正文侧内容特异 arm1−arm3 中位 **+0.011373**（281/320 正，块级 +0.013611，p = 1e-4 = 置换下界）、槽特异 arm1−arm2 **+0.002700**（块级 +0.003674，p = 1e-4，**仅 BERT→Qwen 成立**：+0.004155；Qwen→BERT +0.000788, p = 0.1486）⇒ **容器关与传递关都过了**，剩下的是 **P2′ 深度对应** 与 **P5d 非目标槽普涨**（详见 `SPEC.md` §4.4）。
 
 ## 引用本代必须带上
 

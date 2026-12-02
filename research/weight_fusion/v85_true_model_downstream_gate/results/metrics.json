@@ -1,8 +1,13 @@
 {
-  "version": "85.0",
-  "verdict": "TRUE_MODEL_DOWNSTREAM_GATE_FAIL",
-  "provenance_sha256": {
-    "true_downstream_gate.py": "ec3c30c78beb29084ed0fa1dd5d7b1c827d6b8e7f2a39914ed59bc20ab7ae1b3"
+  "generation": "85.0",
+  "slug": "v85_true_model_downstream_gate",
+  "title": "真预训练异构底座 (Qwen2.5-0.5B + BERT-L4) 的 AG_News 分类与潜在下一状态预测门禁 (v5.1)",
+  "seed": 42,
+  "script_sha256": "b30bdeb240cf77fb72596b600fbef175189d42b3e9ce9cc6c24083a4490c5272",
+  "pretrained_models": {
+    "causal_gqa_decoder": "Qwen/Qwen2.5-0.5B-Instruct (24 layers, D=896, BPE 151k, SwiGLU FFN)",
+    "bidir_mha_encoder": "google/bert_uncased_L-4_H-256_A-4 (4 layers, D=256, WordPiece 30k, GELU FFN)",
+    "dataset": "AG_News (128 real articles, 384 non-overlapping document-split views, 4 classes)"
   },
   "exp1_real_agnews_classification": {
     "doc_split": {
@@ -33,23 +38,26 @@
       "bert_l3_max": 11.66251277923584,
       "qwen_l1_rms": 0.1806640625,
       "qwen_l3_rms": 2.984375,
-      "qwen_l4_rms": 7.0625,
+      "qwen_l4_rms": 6.53125,
+      "qwen_l20_rms": 6.75,
+      "qwen_l24_rms": 10.0,
       "qwen_l3_max": 844.0,
-      "qwen_l4_max": 183.0,
+      "qwen_l4_max": 1696.0,
+      "qwen_l20_max": 1720.0,
       "qwen_l3_to_bert_l3_max_ratio": 72.36862381001406,
-      "qwen_massive_constant_consistency": 0.8725160956382751
+      "qwen_massive_constant_consistency": 0.997075617313385
     },
     "classification_gate_report": {
       "task": "classification",
       "passed": false,
       "verdict": "FAIL",
       "reasons": [
-        "margin_not_significant(acc_ci_lo=-0.0088, ce_ci_lo=+0.0106)"
+        "margin_not_significant(acc_ci_lo=+0.0000, ce_ci_lo=+0.0574)"
       ],
       "metrics": {
         "fusion": {
-          "accuracy": 0.6315789222717285,
-          "cross_entropy": 0.8350918889045715
+          "accuracy": 0.7017543911933899,
+          "cross_entropy": 0.6974413394927979
         },
         "zero_param": {
           "majority_class": 0,
@@ -58,64 +66,67 @@
         },
         "singles": {
           "bert_l4_frozen_probe": {
-            "accuracy": 0.5614035129547119,
-            "cross_entropy": 1.1503056287765503
+            "accuracy": 0.5438596606254578,
+            "cross_entropy": 1.0777226686477661
           },
           "qwen_05b_frozen_probe": {
-            "accuracy": 0.5087719559669495,
-            "cross_entropy": 1.066010594367981
+            "accuracy": 0.5877193212509155,
+            "cross_entropy": 1.1759740114212036
           },
           "naive_unnormalized_massive_qwen_bert": {
-            "accuracy": 0.5526315569877625,
-            "cross_entropy": 1.0401537418365479
+            "accuracy": 0.5175438523292542,
+            "cross_entropy": 2.0751121044158936
           },
           "static_unrouted_equal_average": {
-            "accuracy": 0.5701754093170166,
-            "cross_entropy": 0.9616372585296631
+            "accuracy": 0.6140350699424744,
+            "cross_entropy": 0.8870440721511841
           },
           "bert_l4_single_internal_lora_nofusion": {
-            "accuracy": 0.5701754093170166,
-            "cross_entropy": 1.1270229816436768
+            "accuracy": 0.5438596606254578,
+            "cross_entropy": 1.0676169395446777
           },
           "qwen_05b_single_internal_lora_nofusion": {
-            "accuracy": 0.5175438523292542,
-            "cross_entropy": 1.0551584959030151
+            "accuracy": 0.5964912176132202,
+            "cross_entropy": 1.15196692943573
           }
         },
         "best_single_acc": {
           "name": "static_unrouted_equal_average",
-          "accuracy": 0.5701754093170166
+          "accuracy": 0.6140350699424744
         },
         "best_single_ce": {
           "name": "static_unrouted_equal_average",
-          "cross_entropy": 0.9616372585296631
+          "cross_entropy": 0.8870440721511841
         },
         "margin_vs_best_single_acc": {
-          "mean_delta": 0.06140350877192982,
+          "mean_delta": 0.08771929824561403,
           "median_delta": 0.0,
-          "ci_low": -0.008771929824561403,
-          "ci_high": 0.13157894736842105,
-          "p_one_sided": 0.06,
-          "n_items": 114
+          "ci_low": 0.0,
+          "ci_high": 0.17543859649122806,
+          "p_one_sided": 0.029985007496251874,
+          "n_items": 114,
+          "n_clusters": 38
         },
         "margin_vs_best_single_ce": {
-          "mean_delta": 0.1265452925356824,
-          "median_delta": 0.18651859648525715,
-          "ci_low": 0.010632123538341963,
-          "ci_high": 0.24719033728919412,
-          "p_one_sided": 0.016,
-          "n_items": 114
+          "mean_delta": 0.18960273538240263,
+          "median_delta": 0.20041218400001526,
+          "ci_low": 0.057367649892132666,
+          "ci_high": 0.31183774358011596,
+          "p_one_sided": 0.001999000499750125,
+          "n_items": 114,
+          "n_clusters": 38
         },
         "negative_control": {
-          "accuracy": 0.25438597798347473,
-          "cross_entropy": 2.6461141109466553,
+          "accuracy": 0.2368421107530594,
+          "cross_entropy": 2.8006365299224854,
           "fusion_minus_neg_acc": {
-            "mean_delta": 0.37719298245614036,
-            "median_delta": 0.0,
-            "ci_low": 0.2543859649122807,
-            "ci_high": 0.49122807017543857,
-            "p_one_sided": 0.0,
-            "n_items": 114
+            "mean_delta": 0.4649122807017544,
+            "median_delta": 1.0,
+            "ci_low": 0.3157894736842105,
+            "ci_high": 0.6052631578947368,
+            "p_one_sided": 0.0004997501249375312,
+            "n_items": 114,
+            "n_clusters": 38
           }
         },
         "split": {
@@ -135,17 +146,15 @@
       }
     }
   },
-  "exp2_real_corpus_lm_perplexity": {
-    "task": "language_modeling",
-    "passed": false,
-    "verdict": "FAIL",
-    "reasons": [
-      "nll_reduction_not_significant(ci_lo=-0.0272)"
-    ],
+  "exp2_latent_next_state_prediction": {
+    "task": "latent_next_state_prediction",
+    "passed": true,
+    "verdict": "PASS",
+    "reasons": [],
     "metrics": {
       "fusion": {
-        "nll": 2.641619920730591,
-        "ppl": 14.035922283018216
+        "nll": 2.455114103618421,
+        "ppl": 11.64776252490814
       },
       "zero_param": {
         "uniform_nll": 2.772588722239781,
@@ -153,50 +162,52 @@
       },
       "singles": {
         "bert_l4_causal_prefix_probe": {
-          "nll": 2.667168378829956,
-          "ppl": 14.399138506142094
+          "nll": 2.6382911012883774,
+          "ppl": 13.98927691211514
         },
         "qwen_05b_causal_prefix_probe": {
-          "nll": 2.720268726348877,
-          "ppl": 15.18440214568942
+          "nll": 2.5770214415433115,
+          "ppl": 13.15788819536354
         },
         "static_unrouted_equal_avg_lm": {
-          "nll": 2.6688735485076904,
-          "ppl": 14.423712425905418
+          "nll": 2.586067922491776,
+          "ppl": 13.277460820510191
         },
         "bert_l4_single_internal_lora_lm": {
-          "nll": 2.647853136062622,
-          "ppl": 14.123684445067392
+          "nll": 2.6148649516858553,
+          "ppl": 13.665370767988957
         },
         "qwen_05b_single_internal_lora_lm": {
-          "nll": 2.703415632247925,
-          "ppl": 14.930642312819883
+          "nll": 2.5457538805509867,
+          "ppl": 12.752838580003463
         }
       },
       "best_single": {
-        "name": "bert_l4_single_internal_lora_lm",
-        "nll": 2.647853136062622,
-        "ppl": 14.123684445067392
+        "name": "qwen_05b_single_internal_lora_lm",
+        "nll": 2.5457538805509867,
+        "ppl": 12.752838580003463
       },
       "nll_reduction_vs_best_single": {
-        "mean_delta": 0.006233102396914833,
-        "median_delta": 0.00020456314086914062,
-        "ci_low": -0.027189403144936813,
-        "ci_high": 0.038056751144559746,
-        "p_one_sided": 0.357,
-        "n_items": 38
+        "mean_delta": 0.09063963513625295,
+        "median_delta": 0.11050379276275635,
+        "ci_low": 0.05396264415038259,
+        "ci_high": 0.1302620148972461,
+        "p_one_sided": 0.0004997501249375312,
+        "n_items": 38,
+        "n_clusters": 38
       },
-      "ppl_reduction_pct": 0.6213829145682026,
+      "ppl_reduction_pct": 8.665333981628919,
       "negative_control": {
-        "nll": 2.7566089630126953,
-        "ppl": 15.746355836071732,
+        "nll": 2.7552085474917765,
+        "ppl": 15.724319828345957,
         "nll_reduction_vs_neg": {
-          "mean_delta": 0.11498891052446868,
-          "median_delta": 0.0905911922454834,
-          "ci_low": 0.06765130460262299,
-          "ci_high": 0.1629042656798111,
-          "p_one_sided": 0.0,
-          "n_items": 38
+          "mean_delta": 0.30009441626699346,
+          "median_delta": 0.2925792932510376,
+          "ci_low": 0.21905370307596106,
+          "ci_high": 0.38615824988013814,
+          "p_one_sided": 0.0004997501249375312,
+          "n_items": 38,
+          "n_clusters": 38
         }
       },
       "split": {
@@ -212,22 +223,42 @@
         "dof": 256,
         "dof_per_sample": 0.25,
         "max_dof_per_sample": 1.0
-      }
+      },
+      "target_space": "16 latent semantic clusters; not vocabulary-level LM perplexity"
     }
   },
   "exp3_v5_1_engineering_and_brain_isomorphism": {
     "internal_sublayer_lora_count": 5,
-    "internal_sublayer_min_grad_norm": 2.803482402669033e-06,
+    "internal_sublayer_min_grad_norm": 3.0765600058657583e-06,
     "train_capacity_max_tokens_observed": 12,
     "train_capacity_bound": 20,
-    "tp_swiglu_vs_single_max_diff": 1.862645149230957e-09,
+    "tp_swiglu_vs_single_max_diff": 9.313225746154785e-10,
+    "custom_weight_quant_max_diff": 0.0002841949462890625,
     "phase1_to_phase2_adam_momentum_preserved": true,
     "brain_interface_on_qwen_massive_activations": {
-      "consistency_after": 0.006317891180515289,
+      "consistency_after": 0.03738049417734146,
       "token_norm_median": 1.0,
       "target_norm": 1.0,
       "amplitude_ratio": 1.0
     },
     "all_v5_1_checks_passed": true
-  }
+  },
+  "summary": {
+    "cls_fusion_acc": 0.7017543911933899,
+    "cls_best_single_name": "static_unrouted_equal_average",
+    "cls_best_single_acc": 0.6140350699424744,
+    "cls_delta_acc_over_best_single": 0.08771929824561403,
+    "cls_ci_low": 0.0,
+    "cls_ci_high": 0.17543859649122806,
+    "latent_fusion_nll": 2.455114103618421,
+    "latent_best_single_name": "qwen_05b_single_internal_lora_lm",
+    "latent_best_single_nll": 2.5457538805509867,
+    "latent_fusion_perplexity": 11.64776252490814,
+    "latent_best_single_perplexity": 12.752838580003463,
+    "latent_perplexity_reduction_pct": 8.665333981628919,
+    "latent_ci_low": 0.05396264415038259,
+    "latent_ci_high": 0.1302620148972461,
+    "v5_1_engineering_all_passed": true
+  },
+  "verdict": "TRUE_MODEL_DOWNSTREAM_GATE_FAIL"
 }

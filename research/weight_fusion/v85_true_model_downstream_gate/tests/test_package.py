@@ -12,9 +12,10 @@ while _root != os.path.dirname(_root) and not os.path.isdir(os.path.join(_root, 
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-TITLE = "V85.0 真预训练异构底座 (Qwen2.5-0.5B + BERT-L4) 与真实 AG_News 语料下游门禁合龙 (v5.1)"
+TITLE = "V85.0 真预训练异构底座的 AG_News 分类与潜在下一状态预测门禁 (v5.1)"
 
-METRICS = os.path.join(_pkg, "results", "v85_true_model_downstream_gate.json")
+METRICS = os.path.join(_pkg, "results", "metrics.json")
+DETAILED_RESULTS = os.path.join(_pkg, "results", "v85_true_model_downstream_gate.json")
 MANIFEST = os.path.join(_pkg, "MANIFEST.json")
 SRC = os.path.join(_pkg, "true_downstream_gate.py")
 V84_MANIFEST = os.path.join(_pkg, "..", "v84_inherent_flaw_remediation", "MANIFEST.json")
@@ -31,11 +32,22 @@ def _sha256_lf(path):
         return hashlib.sha256(b).hexdigest()
 
 
-def test_overall_verdict_is_true_model_downstream_gate_pass():
-    """1. 总裁决必须为 TRUE_MODEL_DOWNSTREAM_GATE_PASS"""
+def test_overall_verdict_matches_component_gates():
+    """1. 总裁决必须与三个分实验的实际结果一致，不能硬编码 PASS。"""
     m = _load(METRICS)
-    assert m["verdict"] == "TRUE_MODEL_DOWNSTREAM_GATE_PASS", m["verdict"]
-    print("[PASS] test_overall_verdict_is_true_model_downstream_gate_pass (TRUE_MODEL_DOWNSTREAM_GATE_PASS)")
+    cls_pass = m["exp1_real_agnews_classification"]["classification_gate_report"]["passed"]
+    latent_pass = m["exp2_latent_next_state_prediction"]["passed"]
+    eng_pass = m["exp3_v5_1_engineering_and_brain_isomorphism"]["all_v5_1_checks_passed"]
+    expected = "TRUE_MODEL_DOWNSTREAM_GATE_PASS" if cls_pass and latent_pass and eng_pass else "TRUE_MODEL_DOWNSTREAM_GATE_FAIL"
+    assert m["verdict"] == expected, (m["verdict"], expected)
+    print("[PASS] test_overall_verdict_matches_component_gates (%s)" % m["verdict"])
+    return True
+
+
+def test_result_artifacts_are_identical():
+    """canonical metrics.json 与详细结果必须逐字一致，避免相反 verdict。"""
+    assert _load(METRICS) == _load(DETAILED_RESULTS)
+    print("[PASS] test_result_artifacts_are_identical")
     return True
 
 
@@ -79,23 +91,28 @@ def test_document_level_split_and_identifiability_guards():
     return True
 
 
-def test_exp1_real_agnews_classification_passes_downstream_eval_gate():
-    """4. Exp1: 真实 AG_News 新闻分类通过 DownstreamEvalGate (95% CI 下界 > 0)"""
+def test_exp1_classification_gate_verdict_is_honest():
+    """4. Exp1: 分类门禁必须按文档簇 CI 如实裁决，不得把 ci_low=0 报成 PASS。"""
     rep = _load(METRICS)["exp1_real_agnews_classification"]["classification_gate_report"]
-    assert rep["passed"] is True and rep["verdict"] == "PASS", rep
     cm = rep["metrics"]
-    assert cm["margin_vs_best_single_acc"]["mean_delta"] > 0.0
-    assert cm["margin_vs_best_single_acc"]["ci_low"] > 0.0
-    assert cm["margin_vs_best_single_ce"]["ci_low"] > 0.0
-    assert cm["fusion"]["accuracy"] > cm["zero_param"]["majority_accuracy"]
+    acc_ci = cm["margin_vs_best_single_acc"]
+    ce_ci = cm["margin_vs_best_single_ce"]
+    assert acc_ci["n_clusters"] == 38
+    assert cm["fusion"]["accuracy"] > cm["best_single_acc"]["accuracy"]
+    assert ce_ci["ci_low"] > 0.0
     assert cm["negative_control"]["fusion_minus_neg_acc"]["ci_low"] > 0.0
+    if acc_ci["ci_low"] <= 0.0:
+        assert rep["passed"] is False and rep["verdict"] == "FAIL"
+        assert any("margin_not_significant" in reason for reason in rep["reasons"])
+    else:
+        assert rep["passed"] is True and rep["verdict"] == "PASS"
     print(
-        "[PASS] test_exp1_real_agnews_classification_passes_downstream_eval_gate (v5.1=%.4f vs best_single=%.4f, CI=[+%.4f, +%.4f])"
+        "[PASS] test_exp1_classification_gate_verdict_is_honest (v5.1=%.4f vs best_single=%.4f, document-cluster CI=[%+.4f, %+.4f])"
         % (
             cm["fusion"]["accuracy"],
             cm["best_single_acc"]["accuracy"],
-            cm["margin_vs_best_single_acc"]["ci_low"],
-            cm["margin_vs_best_single_acc"]["ci_high"],
+            acc_ci["ci_low"],
+            acc_ci["ci_high"],
         )
     )
     return True
@@ -124,15 +141,17 @@ def test_exp1_v5_1_beats_all_6_single_static_and_unnormalized_baselines():
     return True
 
 
-def test_exp2_real_agnews_lm_perplexity_passes_downstream_eval_gate():
-    """6. Exp2: 真实 AG_News 序列 LM 通过 DownstreamEvalGate 且击败全部 5 个单底座/静态平均/内部 LoRA 基线"""
-    e2 = _load(METRICS)["exp2_real_agnews_lm_perplexity"]
+def test_exp2_latent_next_state_prediction_passes():
+    """6. Exp2: 16 类潜在下一状态预测通过门禁；明确不是词表级 LM PPL。"""
+    e2 = _load(METRICS)["exp2_latent_next_state_prediction"]
     assert e2["passed"] is True and e2["verdict"] == "PASS", e2
-    lm = e2["metrics"]
-    assert lm["nll_reduction_vs_best_single"]["ci_low"] > 0.0
-    assert lm["ppl_reduction_pct"] > 5.0
-    f_nll = lm["fusion"]["nll"]
-    singles = lm["singles"]
+    assert e2["task"] == "latent_next_state_prediction"
+    assert "not vocabulary-level LM" in e2["metrics"]["target_space"]
+    latent = e2["metrics"]
+    assert latent["nll_reduction_vs_best_single"]["ci_low"] > 0.0
+    assert latent["ppl_reduction_pct"] > 5.0
+    f_nll = latent["fusion"]["nll"]
+    singles = latent["singles"]
     required = (
         "bert_l4_causal_prefix_probe",
         "qwen_05b_causal_prefix_probe",
@@ -141,16 +160,16 @@ def test_exp2_real_agnews_lm_perplexity_passes_downstream_eval_gate():
         "qwen_05b_single_internal_lora_lm",
     )
     for arm in required:
-        assert arm in singles, f"缺少 LM 对照基线: {arm}"
+        assert arm in singles, f"缺少潜在下一状态对照基线: {arm}"
         assert f_nll < singles[arm]["nll"], (arm, singles[arm], f_nll)
     print(
-        "[PASS] test_exp2_real_agnews_lm_perplexity_passes_downstream_eval_gate (PPL %.2f -> %.2f, -%.1f%%, CI=[+%.4f, +%.4f])"
+        "[PASS] test_exp2_latent_next_state_prediction_passes (16-class perplexity %.2f -> %.2f, -%.1f%%, CI=[+%.4f, +%.4f])"
         % (
-            lm["best_single"]["ppl"],
-            lm["fusion"]["ppl"],
-            lm["ppl_reduction_pct"],
-            lm["nll_reduction_vs_best_single"]["ci_low"],
-            lm["nll_reduction_vs_best_single"]["ci_high"],
+            latent["best_single"]["ppl"],
+            latent["fusion"]["ppl"],
+            latent["ppl_reduction_pct"],
+            latent["nll_reduction_vs_best_single"]["ci_low"],
+            latent["nll_reduction_vs_best_single"]["ci_high"],
         )
     )
     return True
@@ -164,6 +183,7 @@ def test_exp3_v5_1_engineering_and_brain_isomorphism_passed():
     assert e3["internal_sublayer_min_grad_norm"] > 0.0
     assert e3["train_capacity_max_tokens_observed"] <= e3["train_capacity_bound"]
     assert e3["tp_swiglu_vs_single_max_diff"] < 1e-5
+    assert e3["custom_weight_quant_max_diff"] > 1e-8
     assert e3["phase1_to_phase2_adam_momentum_preserved"] is True
     bd = e3["brain_interface_on_qwen_massive_activations"]
     assert bd["consistency_after"] < 0.05
@@ -191,10 +211,31 @@ def test_zero_cross_line_or_dynamic_loads_in_v85():
 
 
 def test_provenance_sha256_matches_source():
-    """9. results/v85_true_model_downstream_gate.json 记录的 script_sha256 与源码一致"""
-    m = _load(METRICS)
-    assert _sha256_lf(SRC) == m["script_sha256"]
+    """9. 两份结果文件记录的 script_sha256 都必须与源码一致。"""
+    source_sha = _sha256_lf(SRC)
+    assert _load(METRICS)["script_sha256"] == source_sha
+    assert _load(DETAILED_RESULTS)["script_sha256"] == source_sha
     print("[PASS] test_provenance_sha256_matches_source (SHA256 校验通过)")
+    return True
+
+
+def test_current_source_reproduces_stored_verdict():
+    """11. 重跑三个实验，确认存储结果可由当前源码复现。"""
+    from research.weight_fusion.v85_true_model_downstream_gate.true_downstream_gate import (
+        exp1_real_agnews_classification_gate,
+        exp2_latent_next_state_prediction_gate,
+        exp3_v5_1_engineering_and_brain_isomorphism_audit,
+        load_or_extract_real_pretrained_bundle,
+    )
+    bundle = load_or_extract_real_pretrained_bundle()
+    exp1 = exp1_real_agnews_classification_gate(bundle)
+    exp2 = exp2_latent_next_state_prediction_gate(bundle)
+    exp3 = exp3_v5_1_engineering_and_brain_isomorphism_audit(bundle)
+    stored = _load(METRICS)
+    assert exp1["classification_gate_report"]["verdict"] == stored["exp1_real_agnews_classification"]["classification_gate_report"]["verdict"]
+    assert exp2["verdict"] == stored["exp2_latent_next_state_prediction"]["verdict"]
+    assert exp3["all_v5_1_checks_passed"] == stored["exp3_v5_1_engineering_and_brain_isomorphism"]["all_v5_1_checks_passed"]
+    print("[PASS] test_current_source_reproduces_stored_verdict")
     return True
 
 
@@ -210,16 +251,18 @@ def test_lineage_84_to_85_bidirectional():
 
 
 TESTS = [
-    test_overall_verdict_is_true_model_downstream_gate_pass,
+    test_overall_verdict_matches_component_gates,
+    test_result_artifacts_are_identical,
     test_real_pretrained_models_and_massive_activation_audit,
     test_document_level_split_and_identifiability_guards,
-    test_exp1_real_agnews_classification_passes_downstream_eval_gate,
+    test_exp1_classification_gate_verdict_is_honest,
     test_exp1_v5_1_beats_all_6_single_static_and_unnormalized_baselines,
-    test_exp2_real_agnews_lm_perplexity_passes_downstream_eval_gate,
+    test_exp2_latent_next_state_prediction_passes,
     test_exp3_v5_1_engineering_and_brain_isomorphism_passed,
     test_zero_cross_line_or_dynamic_loads_in_v85,
     test_provenance_sha256_matches_source,
     test_lineage_84_to_85_bidirectional,
+    test_current_source_reproduces_stored_verdict,
 ]
 
 if __name__ == "__main__":

@@ -248,6 +248,11 @@ class HeteroExpert(nn.Module):
         # 可选原生空间 LoRA 分支（包含深入非线性子层的 sublayer_loras 与外围残差 lora）
         self.sublayer_loras: Optional[nn.ModuleDict] = None
         self._custom_linear_keys: List[Tuple[str, nn.Linear]] = []
+        if spec.arch == "custom":
+            for nm, mod in self.base.named_modules():
+                if isinstance(mod, nn.Linear):
+                    key = nm.replace(".", "__") if nm else "root_linear"
+                    self._custom_linear_keys.append((key, mod))
         if spec.lora_rank > 0:
             self.lora: Optional[LoRALinearAdapter] = LoRALinearAdapter(
                 self.d_in, self.d_out, rank=spec.lora_rank, alpha=spec.lora_alpha
@@ -277,7 +282,6 @@ class HeteroExpert(nn.Module):
                         if isinstance(mod, nn.Linear):
                             key = nm.replace(".", "__") if nm else "root_linear"
                             sub_dict[key] = LoRALinearAdapter(mod.in_features, mod.out_features, r, a)
-                            self._custom_linear_keys.append((key, mod))
                     if sub_dict:
                         self.sublayer_loras = nn.ModuleDict(sub_dict)
         else:
@@ -318,19 +322,25 @@ class HeteroExpert(nn.Module):
                 quant_group_size=quant_group_size,
             )
         else:
-            # custom 模块: 通过瞬时 forward hook 将内部子层 LoRA 注入到每个 nn.Linear 子模块
+            # custom 模块: 用瞬时 forward hook 同时应用权重量化与内部子层 LoRA。
+            # hook 重算 nn.Linear 输出，避免静默忽略 quant_weight_bits。
             handles = []
-            if self.sublayer_loras is not None and self._custom_linear_keys:
+            quant_weight = quant_weight_bits > 0 and quant_weight_bits < 16
+            if self._custom_linear_keys and (quant_weight or self.sublayer_loras is not None):
                 for key, lin_mod in self._custom_linear_keys:
-                    adapter = self.sublayer_loras[key]
+                    adapter = self.sublayer_loras[key] if self.sublayer_loras is not None else None
 
-                    def _make_hook(adp: nn.Module):
+                    def _make_hook(mod: nn.Linear, adp: Optional[nn.Module]):
                         def _hook(_mod: nn.Module, inp: Tuple[torch.Tensor, ...], out: torch.Tensor) -> torch.Tensor:
-                            return out + adp(inp[0])
+                            weight = _maybe_quant_weight(mod.weight, quant_weight_bits, quant_group_size)
+                            hooked = F.linear(inp[0], weight, mod.bias)
+                            if adp is not None:
+                                hooked = hooked + adp(inp[0])
+                            return hooked
 
                         return _hook
 
-                    handles.append(lin_mod.register_forward_hook(_make_hook(adapter)))
+                    handles.append(lin_mod.register_forward_hook(_make_hook(lin_mod, adapter)))
             try:
                 y = self.base(h)
             finally:

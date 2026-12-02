@@ -62,9 +62,13 @@ def _src():
         return f.read()
 
 
-def _sha256(path):
+def _sha256(path, crlf: bool = False, raw: bool = False):
     with open(path, "rb") as f:
-        b = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        b = f.read()
+        if not raw:
+            b = b.replace(b"\r\n", b"\n")
+            if crlf:
+                b = b.replace(b"\n", b"\r\n")
         return hashlib.sha256(b).hexdigest()
 
 
@@ -190,7 +194,7 @@ def test_artifact_is_labelled_as_posthoc_product():
     m = _m()
     assert os.path.exists(MAPS), "找不到产物: %s" % MAPS
     assert m["n_align_maps"] == 64, "映射张量数变了: %s" % m["n_align_maps"]
-    live = _sha256(MAPS)
+    live = _sha256(MAPS, raw=True)
     assert live == m["align_maps_sha256"], (
         "align_maps.pt 的 sha256 不一致: 实测 %s, 快照 %s" % (live, m["align_maps_sha256"]))
     import torch
@@ -223,7 +227,7 @@ def test_provenance_sha256_matches_live_files():
     p = _m()["protocol"]["provenance_sha256"]
     for path, key in ((V78_SRC, "v78_preflight"), (V75_SRC, "v75_g2"), (V62_MEASURE, "v62_measure")):
         assert os.path.exists(path), "找不到复用件: %s" % path
-        live = _sha256(path)
+        live = _sha256(path, crlf=(key == "v62_measure"))
         assert live == p[key], "%s sha256 不一致: 实测 %s, 快照 %s" % (key, live, p[key])
     print("[PASS] test_provenance_sha256_matches_live_files (三份复用件 sha256 全部一致)")
     return True

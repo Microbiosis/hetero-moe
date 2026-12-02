@@ -30,6 +30,12 @@ class FakeQuantSTE(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, x, bits: int = 4, group_size: int = 128):
+        if not isinstance(bits, int) or not 2 <= bits <= 16:
+            raise ValueError(f"bits 必须为 [2, 16] 的整数，实际 bits={bits!r}")
+        if group_size is not None and (not isinstance(group_size, int) or group_size <= 0):
+            raise ValueError(f"group_size 必须为正整数或 None，实际 group_size={group_size!r}")
+        if x.ndim < 1:
+            raise ValueError(f"x 至少需要一维，实际 shape={tuple(x.shape)}")
         qmax = 2 ** (bits - 1) - 1  # 对称量化，正区间上界
 
         # ---- per-row 路径（规范 §7 原型行为，group_size=None 或 >= D 时触发）----

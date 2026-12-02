@@ -249,7 +249,13 @@ def test_v5_downstream_eval_gate_catches_leakage_and_underdetermination():
     strong_single[torch.arange(100), y] = 3.0
     weak_fusion = torch.zeros(100, 2)
     rep = DownstreamEvalGate(n_boot=200, seed=0).evaluate_classification(
-        y_true_test=y, fusion_logits_test=weak_fusion, single_logits_test={"s0": strong_single}
+        y_true_test=y,
+        fusion_logits_test=weak_fusion,
+        single_logits_test={"s0": strong_single},
+        y_train_for_majority=y,
+        negative_control_logits_test=strong_single,
+        split_info={"ok": True},
+        identifiability_info={"ok": True},
     )
     assert rep.passed is False and len(rep.reasons) >= 1
 
@@ -388,9 +394,9 @@ def test_v5_1_internal_lora_weight_quant_train_capacity_tp_and_momentum_preserva
 
     x = torch.randn(4, 8, D, requires_grad=True)
     y, _, ah = lyr(x)
-    # (c) 验证 train_capacity_factor=1.25 生效: 每个专家接纳 token 数 <= int(1.25 * 32 / 3) = 13
+    # (c) 容量预算必须计入 Top-K 总需求: int(1.25 * 32 * 2 / 3) = 26
     for cnt in lyr.last_expert_token_counts:
-        assert cnt <= int(1.25 * 32 / 3)
+        assert cnt <= int(1.25 * 32 * lyr.top_k / 3)
     y.pow(2).mean().backward()
     for exp in lyr.experts:
         for adp in exp.sublayer_loras.values():

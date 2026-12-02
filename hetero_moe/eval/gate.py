@@ -69,7 +69,8 @@ class SplitGuard:
         n_tr = max(1, int(round(n_total * train_frac)))
         n_va = max(1, int(round(n_total * val_frac)))
         if n_tr + n_va >= n_total:
-            n_va = max(1, n_total - n_tr - 1)
+            n_tr = max(1, n_total - 2)
+            n_va = 1
         tr = perm[:n_tr]
         va = perm[n_tr : n_tr + n_va]
         te = perm[n_tr + n_va :]
@@ -118,22 +119,43 @@ def paired_bootstrap_ci(
     alpha: float = 0.05,
     seed: int = 0,
     higher_is_better: bool = True,
+    cluster_ids: Optional[np.ndarray] = None,
 ) -> Dict[str, float]:
-    """对逐样本指标差值做配对 Bootstrap 95% 置信区间与单侧 p 值。
+    """对逐样本或逐簇指标差值做配对 Bootstrap 置信区间与单侧 p 值。
 
-    返回增量的方向统一为: 正值 = fusion 优于 baseline。
+    返回增量的方向统一为: 正值 = fusion 优于 baseline。传入 cluster_ids 时按簇重采样，
+    避免同一文档/序列展开的多个视角被误当作独立样本。
     """
     fv = np.asarray(fusion_values, dtype=np.float64).reshape(-1)
     bv = np.asarray(baseline_values, dtype=np.float64).reshape(-1)
-    assert fv.shape == bv.shape and fv.size > 0, f"形状不匹配: {fv.shape} vs {bv.shape}"
+    if fv.shape != bv.shape or fv.size == 0:
+        raise ValueError(f"形状不匹配或为空: {fv.shape} vs {bv.shape}")
+    if n_boot < 1 or not 0.0 < alpha < 1.0:
+        raise ValueError("n_boot 必须为正且 alpha 必须在 (0, 1) 内")
     diff = (fv - bv) if higher_is_better else (bv - fv)
     n = diff.size
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, n, size=(int(n_boot), n))
-    boot_means = diff[idx].mean(axis=1)
+
+    if cluster_ids is None:
+        idx = rng.integers(0, n, size=(int(n_boot), n))
+        boot_means = diff[idx].mean(axis=1)
+        n_clusters = n
+    else:
+        clusters = np.asarray(cluster_ids).reshape(-1)
+        if clusters.size != n:
+            raise ValueError(f"cluster_ids 长度 {clusters.size} 与样本数 {n} 不一致")
+        _, inverse = np.unique(clusters, return_inverse=True)
+        n_clusters = int(inverse.max()) + 1
+        sums = np.zeros(n_clusters, dtype=np.float64)
+        counts = np.zeros(n_clusters, dtype=np.float64)
+        np.add.at(sums, inverse, diff)
+        np.add.at(counts, inverse, 1.0)
+        idx = rng.integers(0, n_clusters, size=(int(n_boot), n_clusters))
+        boot_means = sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
+
     lo = float(np.quantile(boot_means, alpha / 2.0))
     hi = float(np.quantile(boot_means, 1.0 - alpha / 2.0))
-    p_one_sided = float(np.mean(boot_means <= 0.0))
+    p_one_sided = float((np.sum(boot_means <= 0.0) + 1) / (int(n_boot) + 1))
     return {
         "mean_delta": float(diff.mean()),
         "median_delta": float(np.median(diff)),
@@ -141,6 +163,7 @@ def paired_bootstrap_ci(
         "ci_high": hi,
         "p_one_sided": p_one_sided,
         "n_items": int(n),
+        "n_clusters": int(n_clusters),
     }
 
 
@@ -183,14 +206,17 @@ class DownstreamEvalGate:
         y_true_test: torch.Tensor,
         fusion_logits_test: torch.Tensor,
         single_logits_test: Dict[str, torch.Tensor],
-        y_train_for_majority: Optional[torch.Tensor] = None,
-        negative_control_logits_test: Optional[torch.Tensor] = None,
-        split_info: Optional[Dict[str, Any]] = None,
-        identifiability_info: Optional[Dict[str, Any]] = None,
+        y_train_for_majority: torch.Tensor,
+        negative_control_logits_test: torch.Tensor,
+        split_info: Dict[str, Any],
+        identifiability_info: Dict[str, Any],
+        cluster_ids: Optional[np.ndarray] = None,
     ) -> GateReport:
         """在严格 held-out test 上裁决融合分类模型是否显著击败所有单底座与阴性对照。"""
         if not single_logits_test:
             raise ValueError("必须提供至少一个单底座/单专家基线 single_logits_test")
+        if split_info is None or identifiability_info is None:
+            raise ValueError("split_info 与 identifiability_info 均为必填")
 
         y = y_true_test.detach().cpu().long().reshape(-1)
         f_logits = fusion_logits_test.detach().cpu().float()
@@ -203,8 +229,10 @@ class DownstreamEvalGate:
         f_acc = float(f_correct.mean())
         f_ce = float(f_nll.mean())
 
-        # 1. 零参数多数类基线（仅用训练集统计众数，避免窥探测试标签分布）
-        ref_y = y_train_for_majority.detach().cpu().long().reshape(-1) if y_train_for_majority is not None else y
+        # 1. 零参数多数类基线（必须仅用训练集统计众数，避免窥探测试标签分布）
+        if y_train_for_majority is None or negative_control_logits_test is None:
+            raise ValueError("训练标签基线、阴性对照、split 与 identifiability 信息均为必填")
+        ref_y = y_train_for_majority.detach().cpu().long().reshape(-1)
         maj_cls = int(torch.bincount(ref_y, minlength=n_cls).argmax().item())
         maj_acc = float((y == maj_cls).float().mean().item())
         uniform_ce = float(math.log(max(2, n_cls)))
@@ -228,28 +256,29 @@ class DownstreamEvalGate:
 
         # 3. 与最强单底座的配对 Bootstrap
         acc_boot = paired_bootstrap_ci(
-            f_correct, best_acc_correct, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed, higher_is_better=True
+            f_correct, best_acc_correct, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed,
+            higher_is_better=True, cluster_ids=cluster_ids,
         )
         ce_boot = paired_bootstrap_ci(
-            f_nll, best_ce_nll, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed + 1, higher_is_better=False
+            f_nll, best_ce_nll, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed + 1,
+            higher_is_better=False, cluster_ids=cluster_ids,
         )
 
-        # 4. 阴性对照（随机权重 / 置换特征）
-        neg_summary = None
-        beats_neg = True
-        if negative_control_logits_test is not None:
-            nl = negative_control_logits_test.detach().cpu().float()
-            nc = (nl.argmax(dim=-1) == y).float().numpy()
-            nnll = F.cross_entropy(nl, y, reduction="none").numpy()
-            neg_boot = paired_bootstrap_ci(
-                f_correct, nc, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed + 2, higher_is_better=True
-            )
-            neg_summary = {
-                "accuracy": float(nc.mean()),
-                "cross_entropy": float(nnll.mean()),
-                "fusion_minus_neg_acc": neg_boot,
-            }
-            beats_neg = (f_acc > float(nc.mean())) and (neg_boot["ci_low"] > 0.0)
+        # 4. 阴性对照（随机权重 / 置换特征），强制提供
+        nl = negative_control_logits_test.detach().cpu().float()
+        assert nl.shape == f_logits.shape, f"阴性对照形状 {nl.shape} != {f_logits.shape}"
+        nc = (nl.argmax(dim=-1) == y).float().numpy()
+        nnll = F.cross_entropy(nl, y, reduction="none").numpy()
+        neg_boot = paired_bootstrap_ci(
+            f_correct, nc, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed + 2,
+            higher_is_better=True, cluster_ids=cluster_ids,
+        )
+        neg_summary = {
+            "accuracy": float(nc.mean()),
+            "cross_entropy": float(nnll.mean()),
+            "fusion_minus_neg_acc": neg_boot,
+        }
+        beats_neg = (f_acc > float(nc.mean())) and (neg_boot["ci_low"] > 0.0)
 
         reasons: List[str] = []
         if split_info is not None and not split_info.get("ok", False):
@@ -290,26 +319,53 @@ class DownstreamEvalGate:
         targets_test: torch.Tensor,
         fusion_logits_test: torch.Tensor,
         single_logits_test: Dict[str, torch.Tensor],
-        negative_control_logits_test: Optional[torch.Tensor] = None,
-        split_info: Optional[Dict[str, Any]] = None,
-        identifiability_info: Optional[Dict[str, Any]] = None,
+        negative_control_logits_test: torch.Tensor,
+        split_info: Dict[str, Any],
+        identifiability_info: Dict[str, Any],
+        ignore_index: int = -100,
+        cluster_ids: Optional[np.ndarray] = None,
     ) -> GateReport:
         """在严格 held-out 序列测试集上裁决融合 LM 的 NLL/PPL 是否显著优于所有单底座。"""
         if not single_logits_test:
             raise ValueError("必须提供至少一个单底座基线 single_logits_test")
+        if negative_control_logits_test is None:
+            raise ValueError("阴性对照为必填项")
+        if split_info is None or identifiability_info is None:
+            raise ValueError("split_info 与 identifiability_info 均为必填")
 
         tgt_raw = targets_test.detach().cpu().long()
-        n_seq = int(tgt_raw.shape[0]) if tgt_raw.ndim >= 2 else int(tgt_raw.numel())
+        targets_were_1d = tgt_raw.ndim == 1
+        if targets_were_1d:
+            tgt_raw = tgt_raw.unsqueeze(0)
+        if tgt_raw.ndim != 2:
+            raise ValueError(f"targets_test 必须为 [S] 或 [N, S]，实际 shape={tuple(tgt_raw.shape)}")
+        n_seq, seq_len = tgt_raw.shape
         tgt = tgt_raw.reshape(-1)
-        f_log = fusion_logits_test.detach().cpu().float()
-        V = int(f_log.shape[-1])
-        f_log_flat = f_log.reshape(-1, V)
-        assert f_log_flat.shape[0] == tgt.shape[0]
+        valid = tgt != ignore_index
+        if not bool(valid.any()):
+            raise ValueError("targets_test 中没有有效 token")
 
-        f_nll_tok = F.cross_entropy(f_log_flat, tgt, reduction="none").numpy()
-        # 在独立序列级 (每条序列求平均 NLL) 上执行配对 Bootstrap，避免序列内 token 自相关虚增样本量
-        f_nll_seq = f_nll_tok.reshape(n_seq, -1).mean(axis=1)
-        f_nll = float(f_nll_tok.mean())
+        f_log = fusion_logits_test.detach().cpu().float()
+        if targets_were_1d and f_log.ndim == 2:
+            f_log = f_log.unsqueeze(0)
+        V = int(f_log.shape[-1])
+        if tuple(f_log.shape[:-1]) != tuple(tgt_raw.shape):
+            raise ValueError(f"fusion_logits 形状 {tuple(f_log.shape)} 与 targets {tuple(tgt_raw.shape)} 不一致")
+
+        def _nll_stats(logits: torch.Tensor):
+            logits = logits.detach().cpu().float()
+            if targets_were_1d and logits.ndim == 2:
+                logits = logits.unsqueeze(0)
+            flat = logits.reshape(-1, V)
+            nll_tok = F.cross_entropy(flat, tgt, ignore_index=ignore_index, reduction="none")
+            nll_tok = torch.where(valid, nll_tok, torch.zeros_like(nll_tok))
+            seq_sum = nll_tok.reshape(n_seq, seq_len).sum(dim=1)
+            seq_count = valid.reshape(n_seq, seq_len).sum(dim=1)
+            seq_mean = seq_sum / seq_count.clamp(min=1)
+            token_mean = float(seq_sum.sum().item() / valid.sum().item())
+            return token_mean, seq_mean.numpy(), (seq_count > 0).numpy()
+
+        f_nll, f_nll_seq, f_seq_valid = _nll_stats(f_log)
         f_ppl = float(math.exp(min(50.0, f_nll)))
         uniform_nll = float(math.log(max(2, V)))
         uniform_ppl = float(V)
@@ -317,35 +373,34 @@ class DownstreamEvalGate:
         singles_summary: Dict[str, Dict[str, float]] = {}
         best_name, best_nll_val, best_nll_seq = None, float("inf"), None
         for name, s_log in single_logits_test.items():
-            sl_flat = s_log.detach().cpu().float().reshape(-1, V)
-            snll_tok = F.cross_entropy(sl_flat, tgt, reduction="none").numpy()
-            snll_seq = snll_tok.reshape(n_seq, -1).mean(axis=1)
-            snll = float(snll_tok.mean())
+            snll, snll_seq, _ = _nll_stats(s_log)
             sppl = float(math.exp(min(50.0, snll)))
             singles_summary[name] = {"nll": snll, "ppl": sppl}
             if snll < best_nll_val:
                 best_nll_val, best_name, best_nll_seq = snll, name, snll_seq
 
+        boot_clusters = None
+        if cluster_ids is not None:
+            cluster_arr = np.asarray(cluster_ids).reshape(-1)
+            if cluster_arr.size != n_seq:
+                raise ValueError("cluster_ids 必须与序列数一致")
+            boot_clusters = cluster_arr[f_seq_valid]
         nll_boot = paired_bootstrap_ci(
-            f_nll_seq, best_nll_seq, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed, higher_is_better=False
+            f_nll_seq[f_seq_valid], best_nll_seq[f_seq_valid], n_boot=self.n_boot,
+            alpha=self.alpha, seed=self.seed, higher_is_better=False, cluster_ids=boot_clusters,
         )
 
-        neg_summary = None
-        beats_neg = True
-        if negative_control_logits_test is not None:
-            nl_flat = negative_control_logits_test.detach().cpu().float().reshape(-1, V)
-            nnll_tok = F.cross_entropy(nl_flat, tgt, reduction="none").numpy()
-            nnll_seq = nnll_tok.reshape(n_seq, -1).mean(axis=1)
-            nnll = float(nnll_tok.mean())
-            neg_boot = paired_bootstrap_ci(
-                f_nll_seq, nnll_seq, n_boot=self.n_boot, alpha=self.alpha, seed=self.seed + 1, higher_is_better=False
-            )
-            neg_summary = {
-                "nll": nnll,
-                "ppl": float(math.exp(min(50.0, nnll))),
-                "nll_reduction_vs_neg": neg_boot,
-            }
-            beats_neg = (f_nll < nnll) and (neg_boot["ci_low"] > 0.0)
+        nnll, nnll_seq, _ = _nll_stats(negative_control_logits_test)
+        neg_boot = paired_bootstrap_ci(
+            f_nll_seq[f_seq_valid], nnll_seq[f_seq_valid], n_boot=self.n_boot,
+            alpha=self.alpha, seed=self.seed + 1, higher_is_better=False, cluster_ids=boot_clusters,
+        )
+        neg_summary = {
+            "nll": nnll,
+            "ppl": float(math.exp(min(50.0, nnll))),
+            "nll_reduction_vs_neg": neg_boot,
+        }
+        beats_neg = (f_nll < nnll) and (neg_boot["ci_low"] > 0.0)
 
         reasons: List[str] = []
         if split_info is not None and not split_info.get("ok", False):

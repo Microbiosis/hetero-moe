@@ -73,9 +73,11 @@ def _src():
         return f.read()
 
 
-def _sha256(path):
+def _sha256(path, crlf: bool = False):
     with open(path, "rb") as f:
-        b = f.read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        b = f.read().replace(b"\r\n", b"\n")
+        if crlf:
+            b = b.replace(b"\n", b"\r\n")
         return hashlib.sha256(b).hexdigest()
 
 
@@ -274,7 +276,7 @@ def test_provenance_sha256_matches_live_files():
                       (V80_SRC, "v80_s2_operator"),
                       (SRC, "v81_s3_flow")):
         assert os.path.exists(path), "找不到复用件: %s" % path
-        live = _sha256(path)
+        live = _sha256(path, crlf=(key == "v62_measure"))
         assert live == p[key], "%s sha256 不一致: 实测 %s, 快照 %s" % (key, live, p[key])
     print("[PASS] test_provenance_sha256_matches_live_files (六份复用件 sha256 全部一致)")
     return True

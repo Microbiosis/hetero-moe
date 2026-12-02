@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# 异构 Mixture-of-Experts (Hetero-MoE) v4.0 — 操作入口 (持久化后的统一命令面板)
+# 异构 Mixture-of-Experts (Hetero-MoE) v5.1 — 操作入口 (持久化后的统一命令面板)
 # 用法: bash run.sh <command>
 # ============================================================================
 set -euo pipefail
@@ -50,17 +50,42 @@ PYEOFCHK
         total=0; pass=0; nfail=0; nfiles=0; faillist=""
         for t in tests/test_*.py; do
             nfiles=$((nfiles+1))
-            out=$(python3 "$t" 2>&1 | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning" || true)
-            n=$(echo "$out" | grep -c "\[PASS\]" || true)
-            rc_line=$(echo "$out" | grep -E "^\[FAIL\]|合计:" | tail -1 || true)
+            if out=$(python3 "$t" 2>&1); then
+                rc=0
+            else
+                rc=$?
+            fi
+            filtered=$(printf '%s\n' "$out" | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning" || true)
+            n=$(printf '%s\n' "$filtered" | grep -c "\[PASS\]" || true)
+            rc_line=$(printf '%s\n' "$filtered" | grep -E "^\[FAIL\]|合计:" | tail -1 || true)
+            # pytest 风格文件没有脚本 main：直接执行会 rc=0 但不打印 [PASS]。
+            # 这种情况下自动回退到 pytest，避免把真实通过误判为失败。
+            if [ "$rc" -eq 0 ] && [ "$n" -eq 0 ]; then
+                if pytest_out=$(python3 -m pytest "$t" -q 2>&1); then
+                    pytest_rc=0
+                else
+                    pytest_rc=$?
+                fi
+                pytest_n=$(printf '%s\n' "$pytest_out" | grep -oE '[0-9]+ passed' | head -1 | cut -d' ' -f1 || true)
+                if [ "$pytest_rc" -eq 0 ] && [ -n "$pytest_n" ] && [ "$pytest_n" -gt 0 ]; then
+                    filtered="$pytest_out"
+                    n="$pytest_n"
+                    rc=0
+                    rc_line=$(printf '%s\n' "$filtered" | grep -E '^\[FAIL\]|合计:|passed' | tail -1 || true)
+                fi
+            fi
             # 零通过时把输出末尾一并带出来: 这类失败常是 import 崩了或被 OOM 杀掉,
             # 不留痕迹就只剩"无输出/无 PASS 标记", 分不清是代码坏了还是环境问题。
-            out_tail=$(echo "$out" | grep -v '^[[:space:]]*$' | tail -2 | tr '\n' ' ' || true)
+            out_tail=$(printf '%s\n' "$filtered" | grep -v '^[[:space:]]*$' | tail -2 | tr '\n' ' ' || true)
             total=$((total+n)); pass=$((pass+n))
-            if [ "$n" -eq 0 ]; then
+            failed=0
+            [ "$rc" -ne 0 ] && failed=1
+            [ "$n" -eq 0 ] && failed=1
+            printf '%s\n' "$filtered" | grep -q '\[FAIL\]' && failed=1
+            if [ "$failed" -ne 0 ]; then
                 nfail=$((nfail+1))
                 faillist="$faillist $(basename "$t")"
-                echo "  $(basename $t): 0 PASS  ✗ ${rc_line:-无 [FAIL]/合计 行}"
+                echo "  $(basename $t): $n PASS, rc=$rc  ✗ ${rc_line:-无 [FAIL]/合计 行}"
                 if [ -n "$out_tail" ]; then echo "      末尾输出: $out_tail"; fi
             else
                 echo "  $(basename $t): $n PASS"
@@ -68,14 +93,35 @@ PYEOFCHK
         done
         echo "  ----------------------------"
         if [ "$nfail" -gt 0 ]; then
-            echo "  零通过文件 ($nfail):$faillist"
+            echo "  失败文件 ($nfail):$faillist"
         fi
         # 判定只看 nfail: pass 与 total 同步自增、恒相等, 早前的 `pass -eq total`
         # 比较是死逻辑。且零通过文件会整体从比值里消失 —— 失败时照样显示 100%
         # (实测出现过 `合计: 319/319 ✗ HAS FAILURE`), 只扫比值就会误判为绿。
         if [ "$nfail" -eq 0 ]; then status="✓ ALL GREEN"; else status="✗ HAS FAILURE"; fi
-        echo "  合计: $pass/$total $status  ($nfiles 个测试文件, $nfail 个零通过)"
+        echo "  合计: $pass/$total $status  ($nfiles 个测试文件, $nfail 个失败)"
         [ "$nfail" -eq 0 ]
+        ;;
+    core)
+        # v5.1 核心 + 评测 + 审计回归 (66 项)
+        python3 -m pytest \
+            tests/test_audit_regressions.py \
+            tests/test_eval_gate_regressions.py \
+            tests/test_fusion.py tests/test_router.py tests/test_quant.py \
+            tests/test_losses.py tests/test_train_infer.py \
+            tests/test_v5_core_remediation.py tests/test_brain_domains_core.py -q
+        ;;
+    v84)
+        # v84 全历史固有缺陷修复权威测试 (10 项)
+        python3 tests/test_v84_inherent_flaw_remediation.py
+        ;;
+    v85)
+        # v85 真模型分类 + 潜在下一状态 + 工程审计权威测试 (12 项)
+        python3 tests/test_v85_true_model_downstream_gate.py
+        ;;
+    eval-gate)
+        # 防泄漏下游门禁端到端自检
+        python3 tools/eval_gate.py --self-check
         ;;
     v5)
         # v5.0-α §7 验收 (含 span + rerank, 18 项)
@@ -193,21 +239,21 @@ PYEOFCHK
         # §7 原型逐字节基线 (可追溯性锚点)
         python3 examples/verify_spec_prototype.py 2>&1 | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning"
         ;;
-    e2e)
-        # §8.1-8.3 端到端仿真 (run_e2e_simulation.py)
-        python3 examples/run_e2e_simulation.py 2>&1 | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning"
-        ;;
     smoke)
         # 最小冒烟: 验证包可全局 import + 依赖正常
         python3 -c "import torch, numpy, hetero_moe as hf; print('torch', torch.__version__, '| numpy', numpy.__version__, '| hetero_moe', hf.__version__)"
         ;;
     importcheck)
-        # 验证持久化: 从任意目录 import
-        cd /tmp && python3 -c "import hetero_moe; print('全局 import OK from /tmp:', hetero_moe.__version__)"
+        # 验证持久化: 从临时目录 import，避免依赖仓库工作目录
+        tmp_dir="$(mktemp -d)"
+        (cd "$tmp_dir" && python3 -c "import hetero_moe; print('全局 import OK from temp dir:', hetero_moe.__version__)")
+        rmdir "$tmp_dir" 2>/dev/null || true
         ;;
     generations)
         # L2 交付自包含: 每代自带 MANIFEST/SPEC/results/tests
-        python3 tools/validate_generations.py "$@" 2>&1 | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning"
+        python3 tools/validate_generations.py "$@" 2>&1 \
+            | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning"
+        exit "${PIPESTATUS[0]}"
         ;;
     selfcontain)
         # L1 import 自包含 (包能否单独 import, 有无未声明跨线引用)
@@ -244,11 +290,24 @@ PYEOFCHK
         ;;
     *)
         cat <<EOF
-异构微观融合系统 v4.0 — 命令面板
+异构 Mixture-of-Experts (Hetero-MoE) v5.1 — 命令面板
 用法: bash run.sh <command>
 
+当前入口:
   setup       一键重建环境 (幂等, rootfs 重置后执行此命令即可恢复)
-  test        全套 V&V 测试 (v4.0/v5_alpha + v7-v47, 41 个版本包, 实测 430/430, 52 个测试文件)
+  test        全套 V&V 测试 (95 个测试文件，自动识别脚本 / pytest 风格并严格检查退出码)
+  core        v5.1 核心 / 评测 / 审计回归 (66 项)
+  v84         v84 固有缺陷修复权威测试 (10 项)
+  v85         v85 真模型分类 + 潜在下一状态 + 工程审计 (12 项)
+  eval-gate   防泄漏下游门禁端到端自检
+  smoke       最小冒烟测试 (验证依赖 + 包版本)
+  importcheck 从临时目录验证全局 import
+  generations L2 交付自包含 (79 世代包 + 治理范围审计)
+  selfcontain L1 import 自包含 (--strict)
+  verify      验收组合: test + selfcontain + generations
+  clean       清理 __pycache__
+
+历史实验入口:
   v5          v5.0-α §7 验收 (含 span + rerank)
   hprime      H' 粒度匹配原理验证 (可复现)
   rerank      Rerank span 融合端到端
@@ -266,12 +325,6 @@ PYEOFCHK
   v39add      V39.0 γ2 add 模式 (复现 v38 旧加性框架, 对照用)
   e2e         §8.1-8.3 端到端仿真
   baseline    §7 原型逐字节基线
-  smoke       最小冒烟测试 (验证依赖+包)
-  importcheck 验证全局 import (持久化生效性)
-  generations L2 交付自包含 (每代自带 MANIFEST/SPEC/results/tests)
-  selfcontain L1 import 自包含 (包能否单独 import, 有无未声明跨线依赖)
-  verify      验收组合: 测试 + L1 + L2 自包含
-  clean       清理 __pycache__
 EOF
         ;;
 esac

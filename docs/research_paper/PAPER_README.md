@@ -5,11 +5,11 @@
 > **Authors:** Anonymous (with AI-assisted drafting and pre-submission review)
 >
 > **Target venue:** **arXiv 预印本** (2026-10-26 决定) — 不做会议/期刊正式投稿, 以 arXiv 公开。
-> 合并后 23(英)/ 24(中)页远超 NeurIPS 9 页正文限制, 故不做会议投稿; arXiv 版用 TMLR 模板的
+> 合并后 27(英)/ 25(中)页远超 NeurIPS 9 页正文限制, 故不做会议投稿; arXiv 版用 TMLR 模板的
 > `[preprint]` 选项 (显示作者、去掉 TMLR 字样), 见 `reconstruct_arxiv.tex` 与 `ARXIV_SUBMISSION.md`。
 > TMLR/JMLR 版式仍保留 (`reconstruct_tmlr.tex`), 以后若要投随时可用。
 >
-> **Status:** 合并稿已成型(2026-10-11 由 `microfusion` + `paper` 合并重构);2026-10-12 补入 §6.3 规模异构实验并消除一处无支撑主张。中英文 PDF 均编译通过。
+> **Status:** 合并稿已成型(2026-10-11 由 `microfusion` + `paper` 合并重构);2026-10-12 补入 §6.3 规模异构实验并消除一处无支撑主张。2026-11-22 补入 v84/v85 审计附录(`app:v84`:v5.0/v5.1 修复 + 真实预训练异构底座门控)。**2026-12-02 补入 `sec:crossmodel` 一节**——跨模型信息流线 v75–v83 十代证伪链(正文级一节 + `tab:crossmodel`)。**2026-12-03 修正 v85 路由/量化/统计口径并重写结论**：分类门禁 FAIL、16 类潜在下一状态预测 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`；四稿(英 / arXiv / 中文 / TMLR)已同步重编译:`reconstruct.pdf` 27 页 / `reconstruct_arxiv.pdf` 27 页 / `reconstruct_zh.pdf` 28 页 / `reconstruct_tmlr.pdf` 27 页,arXiv 包干净目录试编译通过。venue 已定为 arXiv 预印本,投稿包与表单见 `ARXIV_SUBMISSION.md`。
 
 > 🚨 **2026-10-12 记录的一处自查**:合并稿曾在摘要与引言声称「scale-heterogeneous fusion gain 样本外存活」,
 > 而正文 v33/v34/v35 出现 0 次、无任何规模异构实验。已补 §6.3 + `tab:scale-hetero` +
@@ -25,12 +25,18 @@ This README is the entry point for everything paper-related under `<repo>/docs/r
 
 | File | Role | Status |
 |---|---|---|
-| [`reconstruct.tex`](./reconstruct.tex) | 英文 LaTeX 源 | 726 行,0 编译错误 |
-| [`reconstruct_zh.tex`](./reconstruct_zh.tex) | 中文 LaTeX 源 | 715 行,0 编译错误,中英术语对齐 |
+| [`reconstruct.tex`](./reconstruct.tex) | 英文 LaTeX 源 | 869 行,0 编译错误 |
+| [`reconstruct_arxiv.tex`](./reconstruct_arxiv.tex) | **arXiv 正式稿**源(TMLR `[preprint]`) | 878 行,正文与英文稿逐字一致、仅模板层不同,0 编译错误 |
+| [`reconstruct_zh.tex`](./reconstruct_zh.tex) | 中文 LaTeX 源 | 797 行,0 编译错误,中英术语对齐 |
+| [`reconstruct_tmlr.tex`](./reconstruct_tmlr.tex) | TMLR/JMLR 备用版式源 | 875 行,0 编译错误 |
 | [`reconstruct.bib`](./reconstruct.bib) | BibTeX | **43 条**(microfusion 37 + paper 10 去重) |
-| [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 448 KB,**23 页** |
-| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | 816 KB,**24 页** |
-| [`MERGED_OUTLINE.md`](./MERGED_OUTLINE.md) | 合并大纲 | 合并来源、章节结构、关键改动表 |
+| [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 607 KB,**27 页** |
+| [`reconstruct_arxiv.pdf`](./reconstruct_arxiv.pdf) | arXiv 版 PDF | 886 KB,**27 页** |
+| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | 1796 KB,**28 页** |
+| [`reconstruct_tmlr.pdf`](./reconstruct_tmlr.pdf) | TMLR 备用版式 PDF | 882 KB,**27 页** |
+| [`arxiv/`](./arxiv/) + [`arxiv_package.tar.gz`](./arxiv_package.tar.gz) | **arXiv 投稿包**(上传这个) | 10 个文件,0.28 MB,干净目录试编译通过(27 页) |
+| [`ARXIV_SUBMISSION.md`](./ARXIV_SUBMISSION.md) | arXiv 表单清单 | Title / Abstract / Categories / License;作者真名待填 |
+| [`MERGED_OUTLINE.md`](./MERGED_OUTLINE.md) | 合并大纲 | 合并来源、章节结构、关键改动表、venue 决策 |
 
 ### 1.2 已废弃稿(仅作历史留档,**请勿引用**)
 
@@ -156,7 +162,7 @@ bash run.sh v7a         # Cross-architecture
 bash run.sh v9_gate_layer  # Gate-style routing (C1)
 bash run.sh v33         # 4-mode alignment ladder (C2)
 bash run.sh v37         # Cross-sublayer routing (C4)
-bash run.sh test        # 430 unit and integration tests
+bash run.sh test        # 全部已登记世代包的单元与集成测试(79 包;41 包套件 2026-10-11 实测 430/430)
 ```
 
 Each `bash run.sh v{N}` command runs one v-experiment with 5 seeds.
@@ -168,7 +174,7 @@ cd <repo>
 python3 tools/check_self_containment.py
 ```
 
-This script enforces the 29/29 cross-research-line independence rule; no research line may import from another research line except through `research/_primitives/`.
+This script enforces the cross-research-line independence rule (**76/76** as of 2026-12-02, `--strict`): no research line may import from another research line except through `research/_primitives/` (static reuse) or a registered, SHA256-locked historical dynamic load (21 registered cases).
 
 ### 6.3 Model weights
 
@@ -218,7 +224,7 @@ The disclosure is also stated in §AI-assistance disclosure of the paper itself.
 ```
 
 ⚠️ **2026-10-12**:条目已随合并稿改标题 —— 旧标题 *Heterogeneous Micro-Fusion: … at the
-Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 arXiv 预印本**(不做会议/期刊投稿; NeurIPS 9 页装不下 23/24 页)。
+Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 arXiv 预印本**(不做会议/期刊投稿; NeurIPS 9 页装不下 27/25 页)。
 
 ---
 
@@ -228,13 +234,20 @@ Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 ar
 docs/research_paper/
 ├── PAPER_README.md                 (this file)
 │
-├── reconstruct.tex                 ★ 当前英文源, 726 行
-├── reconstruct_zh.tex              ★ 当前中文源, 715 行
+├── reconstruct.tex                 ★ 当前英文源, 869 行
+├── reconstruct_arxiv.tex           ★ arXiv 正式稿源, 878 行(TMLR [preprint])
+├── reconstruct_zh.tex              ★ 当前中文源, 797 行
+├── reconstruct_tmlr.tex            TMLR/JMLR 备用版式源, 875 行
 ├── reconstruct.bib                 ★ BibTeX, 43 条
-├── reconstruct.pdf                 ★ 英文 PDF, 448 KB, 23 页
-├── reconstruct_zh.pdf              ★ 中文 PDF, 816 KB, 24 页
+├── reconstruct.pdf                 ★ 英文 PDF, 607 KB, 27 页
+├── reconstruct_arxiv.pdf           ★ arXiv 版 PDF, 885 KB, 27 页
+├── reconstruct_zh.pdf              ★ 中文 PDF, 1794 KB, 28 页
+├── reconstruct_tmlr.pdf            TMLR 备用版式 PDF, 882 KB, 27 页
 ├── reconstruct.aux/.out/.log       构建产物
-├── MERGED_OUTLINE.md               合并大纲: 来源、章节结构、关键改动表
+├── arxiv/                          ★ arXiv 投稿包展开形态(main.tex / main.bbl / main.pdf / figs)
+├── arxiv_package.tar.gz            ★ arXiv 上传物, 10 个文件, 0.28 MB
+├── ARXIV_SUBMISSION.md             arXiv 表单清单(标题/摘要/分类/许可证;作者待填)
+├── MERGED_OUTLINE.md               合并大纲: 来源、章节结构、关键改动表、venue 决策
 │
 ├── microfusion.tex / _zh.tex       已废弃(顶部有 DEPRECATED 横幅)
 ├── paper.tex                       已废弃(顶部有 DEPRECATED 横幅)
@@ -257,7 +270,7 @@ docs/research_paper/
 ├── build/  figs/  figs_zh/         构建产物与静态图
 ```
 
-★ = 当前论文事实以这五个文件为准。
+★ = 当前论文事实以这些文件为准(英文 / arXiv / 中文三稿 + bib + 大纲)。
 
 ---
 
@@ -269,4 +282,4 @@ For questions about a specific research line, see the per-line README at `<repo>
 
 ---
 
-*Last updated: 2026-09-20. This README will be updated as the paper progresses through submission and review.*
+*Last updated: 2026-12-02 (venue 落正本 + `sec:crossmodel` 一节补入 + 四稿重编译). This README will be updated as the paper progresses through submission and review.*
