@@ -123,6 +123,14 @@ PYEOFCHK
         # 防泄漏下游门禁端到端自检
         python3 tools/eval_gate.py --self-check
         ;;
+    status)
+        # 从机器可读来源重建唯一状态入口
+        python3 tools/current_status.py --write
+        ;;
+    doccheck)
+        # 检查版本、裁决、指标、测试数、页数与命令口径
+        python3 tools/check_doc_consistency.py
+        ;;
     v5)
         # v5.0-α §7 验收 (含 span + rerank, 18 项)
         python3 examples/run_v5_alpha_verification.py 2>&1 | grep -v -i "warning\|numpy: No\|functional_tensor\|_conversion\|UserWarning"
@@ -269,20 +277,18 @@ PYEOFCHK
         exit "${PIPESTATUS[0]}"
         ;;
     verify)
-        # 验收组合: 测试 + L1 import 自包含 + L2 交付自包含
-        #
-        # 2026-10-11: 去掉 `|| echo "(L1 存在跨线引用, 见上)"`。那句吞掉退出码,
-        # 使 verify 无论 L1 是否失败都"通过" —— 与 selfcontain 缺 --strict 叠加,
-        # 构成**双重假绿**。三步全过才算过, 任一步失败即非零退出。
-        echo "=== 1/3 全量测试 ==="
+        # 验收组合: 文档口径 + 全量测试 + L1 import 自包含 + L2 交付自包含
+        echo "=== 1/4 文档口径一致性 ==="
+        bash run.sh doccheck || { echo "✗ 文档口径不一致"; exit 1; }
+        echo "=== 2/4 全量测试 ==="
         bash run.sh test || { echo "✗ 全量测试失败"; exit 1; }
-        echo "=== 2/3 L1 import 自包含 (--strict) ==="
+        echo "=== 3/4 L1 import 自包含 (--strict) ==="
         bash run.sh selfcontain || { echo "✗ L1 存在未声明跨线引用"; exit 1; }
-        echo "=== 3/3 L2 交付自包含 ==="
+        echo "=== 4/4 L2 交付自包含 ==="
         python3 tools/validate_generations.py 2>&1 | tail -4
         rc=${PIPESTATUS[0]}
         [ "$rc" -eq 0 ] || { echo "✗ L2 校验失败"; exit "$rc"; }
-        echo "=== verify 三步全部通过 ==="
+        echo "=== verify 四步全部通过 ==="
         ;;
     clean)
         find . -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
@@ -295,16 +301,18 @@ PYEOFCHK
 
 当前入口:
   setup       一键重建环境 (幂等, rootfs 重置后执行此命令即可恢复)
-  test        全套 V&V 测试 (95 个测试文件，自动识别脚本 / pytest 风格并严格检查退出码)
+  test        全套 V&V 测试 (96 个测试文件，自动识别脚本 / pytest 风格并严格检查退出码)
   core        v5.1 核心 / 评测 / 审计回归 (66 项)
   v84         v84 固有缺陷修复权威测试 (10 项)
   v85         v85 真模型分类 + 潜在下一状态 + 工程审计 (12 项)
   eval-gate   防泄漏下游门禁端到端自检
+  status      重建 docs/CURRENT_STATUS.md 唯一状态入口
+  doccheck    文档口径一致性检查 (版本/裁决/指标/页数/命令)
   smoke       最小冒烟测试 (验证依赖 + 包版本)
   importcheck 从临时目录验证全局 import
   generations L2 交付自包含 (79 世代包 + 治理范围审计)
   selfcontain L1 import 自包含 (--strict)
-  verify      验收组合: test + selfcontain + generations
+  verify      验收组合: doccheck + test + selfcontain + generations
   clean       清理 __pycache__
 
 历史实验入口:

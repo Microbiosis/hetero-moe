@@ -3,7 +3,7 @@
   "slug": "v85_true_model_downstream_gate",
   "title": "真预训练异构底座 (Qwen2.5-0.5B + BERT-L4) 的 AG_News 分类与潜在下一状态预测门禁 (v5.1)",
   "seed": 42,
-  "script_sha256": "b30bdeb240cf77fb72596b600fbef175189d42b3e9ce9cc6c24083a4490c5272",
+  "script_sha256": "532e3a501faf3c2f9e7dbabf5599a28fcb1fac25b6620df14592bb979c1e7b85",
   "pretrained_models": {
     "causal_gqa_decoder": "Qwen/Qwen2.5-0.5B-Instruct (24 layers, D=896, BPE 151k, SwiGLU FFN)",
     "bidir_mha_encoder": "google/bert_uncased_L-4_H-256_A-4 (4 layers, D=256, WordPiece 30k, GELU FFN)",
@@ -154,7 +154,7 @@
     "metrics": {
       "fusion": {
         "nll": 2.455114103618421,
-        "ppl": 11.64776252490814
+        "perplexity": 11.64776252490814
       },
       "zero_param": {
         "uniform_nll": 2.772588722239781,
@@ -163,29 +163,29 @@
       "singles": {
         "bert_l4_causal_prefix_probe": {
           "nll": 2.6382911012883774,
-          "ppl": 13.98927691211514
+          "perplexity": 13.98927691211514
         },
         "qwen_05b_causal_prefix_probe": {
           "nll": 2.5770214415433115,
-          "ppl": 13.15788819536354
+          "perplexity": 13.15788819536354
         },
         "static_unrouted_equal_avg_lm": {
           "nll": 2.586067922491776,
-          "ppl": 13.277460820510191
+          "perplexity": 13.277460820510191
         },
         "bert_l4_single_internal_lora_lm": {
           "nll": 2.6148649516858553,
-          "ppl": 13.665370767988957
+          "perplexity": 13.665370767988957
         },
         "qwen_05b_single_internal_lora_lm": {
           "nll": 2.5457538805509867,
-          "ppl": 12.752838580003463
+          "perplexity": 12.752838580003463
         }
       },
       "best_single": {
         "name": "qwen_05b_single_internal_lora_lm",
         "nll": 2.5457538805509867,
-        "ppl": 12.752838580003463
+        "perplexity": 12.752838580003463
       },
       "nll_reduction_vs_best_single": {
         "mean_delta": 0.09063963513625295,
@@ -196,10 +196,10 @@
         "n_items": 38,
         "n_clusters": 38
       },
-      "ppl_reduction_pct": 8.665333981628919,
+      "perplexity_reduction_pct": 8.665333981628919,
       "negative_control": {
         "nll": 2.7552085474917765,
-        "ppl": 15.724319828345957,
+        "perplexity": 15.724319828345957,
         "nll_reduction_vs_neg": {
           "mean_delta": 0.30009441626699346,
           "median_delta": 0.2925792932510376,

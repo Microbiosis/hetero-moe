@@ -1,4 +1,4 @@
-"""V85.0 — 真预训练异构底座 (Qwen2.5-0.5B + BERT-L4) 与真实 AG_News 语料下游防泄漏门禁合龙 权威测试 (10 项)。"""
+"""V85.0 — 真预训练异构底座的 AG_News 分类与潜在下一状态预测门禁权威测试 (12 项)。"""
 import hashlib
 import json
 import os
@@ -149,7 +149,8 @@ def test_exp2_latent_next_state_prediction_passes():
     assert "not vocabulary-level LM" in e2["metrics"]["target_space"]
     latent = e2["metrics"]
     assert latent["nll_reduction_vs_best_single"]["ci_low"] > 0.0
-    assert latent["ppl_reduction_pct"] > 5.0
+    assert latent["perplexity_reduction_pct"] > 5.0
+    assert not any("ppl" in key.lower() for key in latent)
     f_nll = latent["fusion"]["nll"]
     singles = latent["singles"]
     required = (
@@ -165,9 +166,9 @@ def test_exp2_latent_next_state_prediction_passes():
     print(
         "[PASS] test_exp2_latent_next_state_prediction_passes (16-class perplexity %.2f -> %.2f, -%.1f%%, CI=[+%.4f, +%.4f])"
         % (
-            latent["best_single"]["ppl"],
-            latent["fusion"]["ppl"],
-            latent["ppl_reduction_pct"],
+            latent["best_single"]["perplexity"],
+            latent["fusion"]["perplexity"],
+            latent["perplexity_reduction_pct"],
             latent["nll_reduction_vs_best_single"]["ci_low"],
             latent["nll_reduction_vs_best_single"]["ci_high"],
         )

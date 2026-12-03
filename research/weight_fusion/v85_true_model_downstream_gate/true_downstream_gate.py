@@ -1,4 +1,4 @@
-r"""V85.0 — 真预训练底座 (Qwen2.5-0.5B + BERT-L4) 与真实 AG_News 语料下游防泄漏门禁合龙 (v5.1)。
+r"""V85.0 — 真预训练底座 (Qwen2.5-0.5B + BERT-L4) 的 AG_News 分类与潜在下一状态预测门禁 (v5.1)。
 
 解决 v84 遗留的核心方法论断层（用人造 64 锚点高斯合成玩具代替真预训练模型）:
     1. 100% 真实预训练异构底座:
@@ -547,6 +547,22 @@ def exp1_real_agnews_classification_gate(bundle: Dict[str, torch.Tensor]) -> dic
     }
 
 
+def _rename_lm_metric_names(value):
+    """Rename generic LM-gate PPL fields for the latent next-state task."""
+    if isinstance(value, dict):
+        renamed = {}
+        for key, item in value.items():
+            if key == "ppl":
+                key = "perplexity"
+            elif key == "ppl_reduction_pct":
+                key = "perplexity_reduction_pct"
+            renamed[key] = _rename_lm_metric_names(item)
+        return renamed
+    if isinstance(value, list):
+        return [_rename_lm_metric_names(item) for item in value]
+    return value
+
+
 def exp2_latent_next_state_prediction_gate(bundle: Dict[str, torch.Tensor]) -> dict:
     """Exp 2: 真实 Qwen2.5-0.5B + BERT-L4 双流状态的 16 类潜在下一状态预测。
 
@@ -770,6 +786,7 @@ def exp2_latent_next_state_prediction_gate(bundle: Dict[str, torch.Tensor]) -> d
     )
     report = rep_lm.to_dict()
     report["task"] = "latent_next_state_prediction"
+    report["metrics"] = _rename_lm_metric_names(report["metrics"])
     report["metrics"]["target_space"] = "16 latent semantic clusters; not vocabulary-level LM perplexity"
     return report
 
@@ -901,9 +918,9 @@ def main() -> int:
             "latent_fusion_nll": lm["fusion"]["nll"],
             "latent_best_single_name": lm["best_single"]["name"],
             "latent_best_single_nll": lm["best_single"]["nll"],
-            "latent_fusion_perplexity": lm["fusion"]["ppl"],
-            "latent_best_single_perplexity": lm["best_single"]["ppl"],
-            "latent_perplexity_reduction_pct": lm["ppl_reduction_pct"],
+            "latent_fusion_perplexity": lm["fusion"]["perplexity"],
+            "latent_best_single_perplexity": lm["best_single"]["perplexity"],
+            "latent_perplexity_reduction_pct": lm["perplexity_reduction_pct"],
             "latent_ci_low": lm["nll_reduction_vs_best_single"]["ci_low"],
             "latent_ci_high": lm["nll_reduction_vs_best_single"]["ci_high"],
             "v5_1_engineering_all_passed": eng_pass,
@@ -926,8 +943,8 @@ def main() -> int:
         f"(+{cm['margin_vs_best_single_acc']['mean_delta']:.4f}, 95% CI [{cm['margin_vs_best_single_acc']['ci_low']:+.4f}, {cm['margin_vs_best_single_acc']['ci_high']:+.4f}]) -> {cls_rep['verdict']}"
     )
     print(
-        f"  Exp2 (16-class latent next-state): v5.1 NLL={lm['fusion']['nll']:.4f} (perplexity={lm['fusion']['ppl']:.2f}) vs "
-        f"best_single({lm['best_single']['name']}) NLL={lm['best_single']['nll']:.4f} (PPL={lm['best_single']['ppl']:.2f}, -{lm['ppl_reduction_pct']:.1f}%) "
+        f"  Exp2 (16-class latent next-state): v5.1 NLL={lm['fusion']['nll']:.4f} (perplexity={lm['fusion']['perplexity']:.2f}) vs "
+        f"best_single({lm['best_single']['name']}) NLL={lm['best_single']['nll']:.4f} (perplexity={lm['best_single']['perplexity']:.2f}, -{lm['perplexity_reduction_pct']:.1f}%) "
         f"(95% CI [{lm['nll_reduction_vs_best_single']['ci_low']:+.4f}, {lm['nll_reduction_vs_best_single']['ci_high']:+.4f}]) -> {exp2['verdict']}"
     )
     print(f"  Exp3 (v5.1 + Brain Iso): all_passed={eng_pass}")

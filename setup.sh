@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# 异构 Mixture-of-Experts (Hetero-MoE) v4.0 — 可复现环境引导脚本 (幂等, 可重复执行)
+# 异构 Mixture-of-Experts (Hetero-MoE) v5.1 — 可复现环境引导脚本 (幂等, 可重复执行)
 # ----------------------------------------------------------------------------
 # 设计目标: 即使 rootfs 被重置, 只要 /workspace/hetero-moe 源码在,
 #           执行本脚本即可一键重建完整可运行环境。
@@ -9,7 +9,7 @@
 # ============================================================================
 set -euo pipefail
 
-PROJECT_DIR="/workspace/hetero-moe"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="python3"
 
 c_ok()   { printf "  \033[32m✓\033[0m %s\n" "$1"; }

@@ -159,10 +159,10 @@ The paper is a thin slice over a much larger heterogeneous-fusion research proje
 cd <repo>
 bash run.sh v6          # Fusion baseline
 bash run.sh v7a         # Cross-architecture
-bash run.sh v9_gate_layer  # Gate-style routing (C1)
+bash run.sh v8          # Global hub / gate-style routing (C1)
 bash run.sh v33         # 4-mode alignment ladder (C2)
 bash run.sh v37         # Cross-sublayer routing (C4)
-bash run.sh test        # 全部已登记世代包的单元与集成测试(79 包;41 包套件 2026-10-11 实测 430/430)
+bash run.sh test        # 全仓测试（当前文件数与检查项见 docs/CURRENT_STATUS.md）
 ```
 
 Each `bash run.sh v{N}` command runs one v-experiment with 5 seeds.
@@ -224,7 +224,7 @@ The disclosure is also stated in §AI-assistance disclosure of the paper itself.
 ```
 
 ⚠️ **2026-10-12**:条目已随合并稿改标题 —— 旧标题 *Heterogeneous Micro-Fusion: … at the
-Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 arXiv 预印本**(不做会议/期刊投稿; NeurIPS 9 页装不下 27/25 页)。
+Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 arXiv 预印本**(不做会议/期刊投稿; NeurIPS 9 页装不下 27/28 页)。
 
 ---
 
@@ -240,8 +240,8 @@ docs/research_paper/
 ├── reconstruct_tmlr.tex            TMLR/JMLR 备用版式源, 875 行
 ├── reconstruct.bib                 ★ BibTeX, 43 条
 ├── reconstruct.pdf                 ★ 英文 PDF, 607 KB, 27 页
-├── reconstruct_arxiv.pdf           ★ arXiv 版 PDF, 885 KB, 27 页
-├── reconstruct_zh.pdf              ★ 中文 PDF, 1794 KB, 28 页
+├── reconstruct_arxiv.pdf           ★ arXiv 版 PDF, 886 KB, 27 页
+├── reconstruct_zh.pdf              ★ 中文 PDF, 1796 KB, 28 页
 ├── reconstruct_tmlr.pdf            TMLR 备用版式 PDF, 882 KB, 27 页
 ├── reconstruct.aux/.out/.log       构建产物
 ├── arxiv/                          ★ arXiv 投稿包展开形态(main.tex / main.bbl / main.pdf / figs)

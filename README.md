@@ -54,7 +54,7 @@ research/                               # 9 条治理研究线 + 1 个脑启发�
 ├── multimodal/                         # 线 6: 多模态扩展 (v21/v23/v24/v42)
 ├── corpus_scale/                       # 线 7: 真实语料下中枢稳定性 (v25-v29)
 ├── scale_heterogeneous/                # 线 8: 规模异构 + 容器范式 (v33-v39, v56)
-├── weight_fusion/                      # 线 9: 权重级合并 → 管道审计 → v5.0/v5.1 真模型门禁合龙 (v75→v85)
+├── weight_fusion/                      # 线 9: 权重级合并 → 管道审计 → v5.0/v5.1 真模型门禁复核 (v75→v85)
 └── brain_domains/                      # 脑启发实验域: 局部模块去常数坍缩与宿主范数锁相接口 (DeCollapsedLocalInterface)
 
 archive/                                # 负面发现 + 前基线
@@ -63,7 +63,7 @@ archive/                                # 负面发现 + 前基线
     ├── v12_compose/                    # v9+v10 组合无叠加
     └── v23b_hard_vqa/                  # 8 类陷阱 toy 全部 = 随机
 
-tests/                                  # 95 个测试套件 (含 79 个世代包转发层 + v5.1/幻脑线/历史子包/审计专项回归)
+tests/                                  # 96 个测试套件 (含 79 个世代包转发层 + v5.1/幻脑线/历史子包/审计专项回归)
 examples/                               # 40+ 端到端脚本
 docs/                                   # 研究规范文档
 └── research_paper/                   # 论文:reconstruct.tex(合并稿)/ 中英 PDF + 评审记录
@@ -124,8 +124,10 @@ bash run.sh core                                       # v5.1 核心 / 评测 / 
 bash run.sh v84                                        # v84 权威测试 (10 项)
 bash run.sh v85                                        # v85 真模型权威测试 (12 项)
 bash run.sh eval-gate                                  # 防泄漏下游门禁自检
-bash run.sh test                                       # 全仓 95 个测试文件
-bash run.sh verify                                     # test + L1 + L2 综合验收
+bash run.sh status                                     # 重建 docs/CURRENT_STATUS.md
+bash run.sh doccheck                                   # 文档口径一致性检查
+bash run.sh test                                       # 全仓 96 个测试文件
+bash run.sh verify                                     # doccheck + test + L1 + L2 综合验收
 ```
 
 ## 关键约束
@@ -136,7 +138,7 @@ bash run.sh verify                                     # test + L1 + L2 综合�
 | 沙箱维度 | D ≤ 128 |
 | §8.1 真实验收 | 需 A100-80G + 0.5B 模型 (本沙箱不替代) |
 | 运行底座 | Linux / Windows (Python 3.11+, PyTorch 2.x, CPU-only 可复现) |
-| 测试 | 95 个测试文件 / 859 项检查 ALL GREEN ✓；79/79 世代包治理校验通过 |
+| 测试 | 96 个测试文件 / 863 项检查 ALL GREEN ✓；79/79 世代包治理校验通过 |
 
 ## V&V 矩阵
 
