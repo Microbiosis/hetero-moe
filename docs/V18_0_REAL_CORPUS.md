@@ -1,10 +1,10 @@
 # V18.0 — 真实 Wikipedia 语料蒸馏
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/distillation/v18_real_corpus/SPEC.md`](../research/distillation/v18_real_corpus/SPEC.md)
-> 机器可读声明: [`research/distillation/v18_real_corpus/MANIFEST.json`](../research/distillation/v18_real_corpus/MANIFEST.json)
-> 指标快照: [`research/distillation/v18_real_corpus/results/metrics.json`](../research/distillation/v18_real_corpus/results/metrics.json)
-> 权威测试: [`research/distillation/v18_real_corpus/tests/test_package.py`](../research/distillation/v18_real_corpus/tests/test_package.py)
+> 权威规范: [`src/research/distillation/v18_real_corpus/SPEC.md`](../src/research/distillation/v18_real_corpus/SPEC.md)
+> 机器可读声明: [`src/research/distillation/v18_real_corpus/MANIFEST.json`](../src/research/distillation/v18_real_corpus/MANIFEST.json)
+> 指标快照: [`src/research/distillation/v18_real_corpus/results/metrics.json`](../src/research/distillation/v18_real_corpus/results/metrics.json)
+> 权威测试: [`src/research/distillation/v18_real_corpus/tests/test_package.py`](../src/research/distillation/v18_real_corpus/tests/test_package.py)
 
 原因: 让每一代成为**自包含独立子包**——规范、指标快照、测试与代码同处一目录,
 整目录拷走即可独立阅读与复核. 规范见

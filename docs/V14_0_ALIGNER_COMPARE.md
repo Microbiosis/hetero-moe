@@ -2,7 +2,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v14_aligner_compare.py`
+> **复现命令**: `python3 -m examples.research_lines.aligner.run_v14_aligner_compare`
 > **核心结论**: **`mixture < attn < linear` 严格成立**, 更复杂的对齐器更好
 
 ---
@@ -75,7 +75,7 @@ v13+ student distill → 0.32  (单底座 + LoRA)
 
 ## 6. 工程产出
 
-- `examples/run_v14_aligner_compare.py` — 3 变体 × 5 seeds 对照
+- `src/examples/run_v14_aligner_compare.py` — 3 变体 × 5 seeds 对照
 - 复用现有子包 (v9/v10/v13), 无新模块
 
 ## 7. 给 v15 的方向

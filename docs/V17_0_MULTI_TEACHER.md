@@ -1,10 +1,10 @@
 # V17.0 — 多教师蒸馏到真实 BERT 学生
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/distillation/v17_multi_teacher/SPEC.md`](../research/distillation/v17_multi_teacher/SPEC.md)
-> 机器可读声明: [`research/distillation/v17_multi_teacher/MANIFEST.json`](../research/distillation/v17_multi_teacher/MANIFEST.json)
-> 指标快照: [`research/distillation/v17_multi_teacher/results/metrics.json`](../research/distillation/v17_multi_teacher/results/metrics.json)
-> 权威测试: [`research/distillation/v17_multi_teacher/tests/test_package.py`](../research/distillation/v17_multi_teacher/tests/test_package.py)
+> 权威规范: [`src/research/distillation/v17_multi_teacher/SPEC.md`](../src/research/distillation/v17_multi_teacher/SPEC.md)
+> 机器可读声明: [`src/research/distillation/v17_multi_teacher/MANIFEST.json`](../src/research/distillation/v17_multi_teacher/MANIFEST.json)
+> 指标快照: [`src/research/distillation/v17_multi_teacher/results/metrics.json`](../src/research/distillation/v17_multi_teacher/results/metrics.json)
+> 权威测试: [`src/research/distillation/v17_multi_teacher/tests/test_package.py`](../src/research/distillation/v17_multi_teacher/tests/test_package.py)
 
 原因: 让每一代成为**自包含独立子包**——规范、指标快照、测试与代码同处一目录,
 整目录拷走即可独立阅读与复核. 规范见

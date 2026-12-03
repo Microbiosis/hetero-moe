@@ -171,14 +171,14 @@ Each `bash run.sh v{N}` command runs one v-experiment with 5 seeds.
 
 ```bash
 cd <repo>
-python3 tools/check_self_containment.py
+python3 -m tools.governance.check_self_containment
 ```
 
-This script enforces the cross-research-line independence rule (**76/76** as of 2026-12-02, `--strict`): no research line may import from another research line except through `research/_primitives/` (static reuse) or a registered, SHA256-locked historical dynamic load (21 registered cases).
+This script enforces the cross-research-line independence rule (**76/76** as of 2026-12-02, `--strict`): no research line may import from another research line except through `src/research/_primitives/` (static reuse) or a registered, SHA256-locked historical dynamic load (21 registered cases).
 
 ### 6.3 Model weights
 
-**全部公开可下,无需申请授权。** 路径解析见 `research/_primitives/scale_hetero_loaders/paths.py`:
+**全部公开可下,无需申请授权。** 路径解析见 `src/research/_primitives/scale_hetero_loaders/paths.py`:
 三级回落 **环境变量 → 现存本地候选 → HuggingFace Hub 自动下载**,不依赖任何机构内部布局。
 
 | Model | Source | 用于 |
@@ -278,7 +278,7 @@ docs/research_paper/
 
 This paper documents the contributions of the **Hetero-MoE** project (GitHub repo `hetero-moe`; Python package `hetero_moe`, matching the repo name — the earlier `hetero_fusion` name was removed without a compatibility shim). The project-level structure (research lines, primitives, archive) is documented at `<repo>/README.md`.
 
-For questions about a specific research line, see the per-line README at `<repo>/research/{line}/README.md`.
+For questions about a specific research line, see the per-line README at `<repo>/src/research/{line}/README.md`.
 
 ---
 

@@ -1,16 +1,16 @@
 # V77.0 — 路线 β：真 HF 模型的逐层驱动与层边界注入（S1β）
 
 > 本文件是指针。权威规范在
-> [`research/weight_fusion/v77_true_model_flow/SPEC.md`](../research/weight_fusion/v77_true_model_flow/SPEC.md)
+> [`src/research/weight_fusion/v77_true_model_flow/SPEC.md`](../src/research/weight_fusion/v77_true_model_flow/SPEC.md)
 
 **一句话**：在**真模型**上把「打断 → 注入 → 续跑」跑通并**逐位验真**；同时**正面确证**了 v76 的证伪，但「槽身份可分辨」这个对照测量**功效不足**。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/weight_fusion/v77_true_model_flow/SPEC.md` |
-| 机器可读声明 | `research/weight_fusion/v77_true_model_flow/MANIFEST.json` |
-| 指标快照 | `research/weight_fusion/v77_true_model_flow/results/metrics.json` |
-| 权威测试 | `research/weight_fusion/v77_true_model_flow/tests/test_package.py` |
+| 权威规范 | `src/research/weight_fusion/v77_true_model_flow/SPEC.md` |
+| 机器可读声明 | `src/research/weight_fusion/v77_true_model_flow/MANIFEST.json` |
+| 指标快照 | `src/research/weight_fusion/v77_true_model_flow/results/metrics.json` |
+| 权威测试 | `src/research/weight_fusion/v77_true_model_flow/tests/test_package.py` |
 
 ## ⚠️ 本代是 4/5 判据通过（机器裁决 `S1B_FAIL`）
 

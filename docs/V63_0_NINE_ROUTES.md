@@ -1,17 +1,17 @@
 # V63.0 — 九条路线执行矩阵
 
 > 本文件是指针。权威规范在
-> [`research/aligner/v63_nine_routes/SPEC.md`](../research/aligner/v63_nine_routes/SPEC.md)
+> [`src/research/aligner/v63_nine_routes/SPEC.md`](../src/research/aligner/v63_nine_routes/SPEC.md)
 
 **一句话**：v62 把「共享空间该多大」查清了，v63 一次性铺开九条自修改/增强路线，
 回答「拿到这个空间之后能拿它做什么」。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/aligner/v63_nine_routes/SPEC.md` |
-| 机器可读声明 | `research/aligner/v63_nine_routes/MANIFEST.json` |
-| 指标快照 | `research/aligner/v63_nine_routes/results/metrics.json` |
-| 权威测试 | `research/aligner/v63_nine_routes/tests/test_package.py` |
+| 权威规范 | `src/research/aligner/v63_nine_routes/SPEC.md` |
+| 机器可读声明 | `src/research/aligner/v63_nine_routes/MANIFEST.json` |
+| 指标快照 | `src/research/aligner/v63_nine_routes/results/metrics.json` |
+| 权威测试 | `src/research/aligner/v63_nine_routes/tests/test_package.py` |
 
 ## ⚠️ 本代无端到端数字
 

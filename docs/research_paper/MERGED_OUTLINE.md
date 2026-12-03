@@ -17,7 +17,7 @@
 
 - 英文：*Reconstructing Frozen Heterogeneous Pretrained Models: Sublayer Fusion, Coordinated Routing, and Chimera Distillation*
 - 中文：*重构冻结的异构预训练模型：子层融合、协调式路由与嵌合蒸馏*
-- 版式：`reconstruct.tex` 沿用 `neurips_2025.sty`；**venue 已定：arXiv 预印本**（2026-10-26 决定，见第 6 节）。arXiv 正式稿 `reconstruct_arxiv.tex` 用 TMLR 模板的 `[preprint]` 选项，投稿包由 `tools/make_arxiv_package.py` 从单一真源生成；TMLR/JMLR 版式 `reconstruct_tmlr.tex` 保留备用
+- 版式：`reconstruct.tex` 沿用 `neurips_2025.sty`；**venue 已定：arXiv 预印本**（2026-10-26 决定，见第 6 节）。arXiv 正式稿 `reconstruct_arxiv.tex` 用 TMLR 模板的 `[preprint]` 选项，投稿包由 `src/tools/make_arxiv_package.py` 从单一真源生成；TMLR/JMLR 版式 `reconstruct_tmlr.tex` 保留备用
 
 ## 2. 章节结构
 
@@ -90,7 +90,7 @@
 | 5 | microfusion §5.3 多教师 | 补 v40：加权三教师退回是**形式伤害**而非增益；教师侧 13% headroom 传不到学生 |
 | 6 | 全文 C1–C4 | 删除标签式复述，改具名发现（对齐器天花板 / 门控稀疏路由 / G1–G5 / 嵌合蒸馏 / 样本外纪律） |
 | 7 | 测试口径 | ✅ 已完成：全文统一 430（消除 383）——README:99、PAPER_README:156、response_letter_draft 4 处 273 已全部改为 430 |
-| 8 | 版本/实验计数 | ✅ 已完成（2026-12-02 复核）：世代数由「41 个版本化工程世代」改为「**79 个已登记世代包**」——`tools/validate_generations.py` 实测 79 包 / 错误 0 / 警告 0，v 编号跨 v5–v85（78 个唯一编号，v5 拆 v5_alpha 与 v5_1），与 `docs/MAINLINE_ROUTE.md` §5 同口径。旧的 41 是 v1–v47 口径（47 是当时 v 编号上限，1–47 中缺 v1/2/3/4/6/11/14，实存 41 个版本包目录 / 40 个唯一 v 编号），论文补入 v75–v85 后已过期，故四稿摘要一并改为 79。**测试数 430 保留但标注口径**：那是 41 包套件在 2026-10-11 的实测值（`docs/EVOLUTION.md`、`run.sh` 帮助文本）；79 包套件未在 Linux 环境重测，故正文中一律写成「当时的 41 包套件最后一次全绿实测为 430/430（2026-10-11）」。`response_letter_draft` 是已弃用的 NeurIPS 投稿件，其 430 / 40 v-numbered 口径冻结在 2026-10-12 快照，不再维护 |
+| 8 | 版本/实验计数 | ✅ 已完成（2026-12-02 复核）：世代数由「41 个版本化工程世代」改为「**79 个已登记世代包**」——`src/tools/validate_generations.py` 实测 79 包 / 错误 0 / 警告 0，v 编号跨 v5–v85（78 个唯一编号，v5 拆 v5_alpha 与 v5_1），与 `docs/MAINLINE_ROUTE.md` §5 同口径。旧的 41 是 v1–v47 口径（47 是当时 v 编号上限，1–47 中缺 v1/2/3/4/6/11/14，实存 41 个版本包目录 / 40 个唯一 v 编号），论文补入 v75–v85 后已过期，故四稿摘要一并改为 79。**测试数 430 保留但标注口径**：那是 41 包套件在 2026-10-11 的实测值（`docs/EVOLUTION.md`、`run.sh` 帮助文本）；79 包套件未在 Linux 环境重测，故正文中一律写成「当时的 41 包套件最后一次全绿实测为 430/430（2026-10-11）」。`response_letter_draft` 是已弃用的 NeurIPS 投稿件，其 430 / 40 v-numbered 口径冻结在 2026-10-12 快照，不再维护 |
 | 9 | **§6.3 + `tab:oos`** | **补入规模异构实验**：摘要与引言两处声称「scale-heterogeneous fusion gain 样本外存活」，但合并稿 v33/v34/v35 出现 0 次、无任何规模异构实验——**无支撑的头条主张**。现已补一节（v33 +26.7%→+26.5%、v34 +6.4%→+6.5%、v35 −11.1% 三口径同向）并把该行写进 `tab:oos`。§6.3 之后的子节编号顺移 +1 |
 | 11 | **中文稿补齐为逐节对应翻译** | ✅ 2026-12-02：中文稿此前缺整个投影空间审计节（`sec:projection-space`），且摘要/引言/贡献/融合/规模异构表/讨论共 7 处仍写审计前的「存活」结论，与英文稿相反 —— 已补译该整节（8 段，含全部数值）、改写 7 处结论、把 `tab:scale-hetero` 的 v33 判定改为「保留，但见 §projection-space」。改后标签 **54/54 与英文稿一一对应**、节数 33/33、0 错误、0 未定义引用、0 新增 overfull；中文稿 25 页 → **28 页** |
 | 10 | **正文新增 D/E 两节 + 四稿摘要口径** | ✅ 2026-12-02：补入跨模型信息流线十代证伪链（正文级一节 `sec:crossmodel` + `tab:crossmodel`）与 v84–v85 审计（`app:v84`）；英文 / arXiv / 中文 / TMLR **四稿同改**，结论段各加一句呼应，摘要口径同步（世代数 79、补跨模型线与真模型结论句）；中文稿 24 处字面 `**` 加粗改为 `\emph{}` |
@@ -107,13 +107,13 @@
 - `reconstruct_arxiv.tex` → `reconstruct_arxiv.pdf`（**arXiv 正式稿**：TMLR 模板 `[preprint]`，正文与 `reconstruct.tex` 逐字一致、仅模板层不同，27 页）
 - `reconstruct_zh.tex` → `reconstruct_zh.pdf`（xelatex + ctex，28 页；2026-12-02 补入 §6.4 投影空间审计整节，标签与英文稿 54/54 对齐）
 - `reconstruct_tmlr.tex` → `reconstruct_tmlr.pdf`（TMLR/JMLR 备用版式，27 页）
-- `docs/research_paper/arxiv/` + `arxiv_package.tar.gz`（**arXiv 上传物**，10 个文件 / 0.28 MB，由 `tools/make_arxiv_package.py` 从单一真源生成）
+- `docs/research_paper/arxiv/` + `arxiv_package.tar.gz`（**arXiv 上传物**，10 个文件 / 0.28 MB，由 `src/tools/make_arxiv_package.py` 从单一真源生成）
 - 合并后的 `reconstruct.bib`（microfusion 37 条 + paper.tex 10 条，去重，43 条）
 
 ### 5.1 四稿同步纪律
 
 - `reconstruct.tex` ≡ `reconstruct_arxiv.tex` ≡ `reconstruct_zh.tex` ≡ `reconstruct_tmlr.tex`：**任何正文改动必须四稿同改**
-- arXiv 投稿包**不由手改**：`tools/make_arxiv_package.py` 从 `reconstruct_arxiv.tex` 单源复制 `main.tex`，在干净目录跑 `pdflatex → bibtex → pdflatex ×2`，回写 `main.bbl` / `main.pdf`，再打 tar.gz
+- arXiv 投稿包**不由手改**：`src/tools/make_arxiv_package.py` 从 `reconstruct_arxiv.tex` 单源复制 `main.tex`，在干净目录跑 `pdflatex → bibtex → pdflatex ×2`，回写 `main.bbl` / `main.pdf`，再打 tar.gz
 - 改完各稿编译并核对：**0 错误 / 0 未定义引用与文献 / 0 新增 overfull**（旧稿既有的 overfull 保留不动）
 
 ### 5.2 编译命令（本机 MiKTeX；`latexmk` 缺 perl 不可用，直接调引擎）

@@ -1,18 +1,18 @@
 # V80.0 — S2：注入算子下沉到真模型层边界（**先导失败 → λ 标定 → 闸门重跑：全过**）
 
 > 本文件是指针。权威规范在
-> [`research/weight_fusion/v80_inject_operator/SPEC.md`](../research/weight_fusion/v80_inject_operator/SPEC.md)
+> [`src/research/weight_fusion/v80_inject_operator/SPEC.md`](../src/research/weight_fusion/v80_inject_operator/SPEC.md)
 
 **一句话**：S3 的注入算子真做出来了（共享空间载体、**不学任何学出来的映射**），在真模型层边界用 `forward_pre_hook` 注入，四臂在全部 84 个块上跑通；先导运行 λ=0.1 被证伪「注入把 Qwen 中层打坏 55–80%」⇒ **S2-1 标定选出 λ* = 0.03** ⇒ 闸门重跑**六项全过**。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/weight_fusion/v80_inject_operator/SPEC.md` |
-| 机器可读声明 | `research/weight_fusion/v80_inject_operator/MANIFEST.json` |
-| 指标快照（λ=0.03 重跑） | `research/weight_fusion/v80_inject_operator/results/metrics.json` |
-| λ 标定快照 | `research/weight_fusion/v80_inject_operator/results/lambda_calibration.json` |
-| 先导运行（λ=0.1，FAIL，留档） | `research/weight_fusion/v80_inject_operator/results/run_lambda0p1.json`（源码同址归档，sha256 逐位吻合） |
-| 权威测试 | `research/weight_fusion/v80_inject_operator/tests/test_package.py` |
+| 权威规范 | `src/research/weight_fusion/v80_inject_operator/SPEC.md` |
+| 机器可读声明 | `src/research/weight_fusion/v80_inject_operator/MANIFEST.json` |
+| 指标快照（λ=0.03 重跑） | `src/research/weight_fusion/v80_inject_operator/results/metrics.json` |
+| λ 标定快照 | `src/research/weight_fusion/v80_inject_operator/results/lambda_calibration.json` |
+| 先导运行（λ=0.1，FAIL，留档） | `src/research/weight_fusion/v80_inject_operator/results/run_lambda0p1.json`（源码同址归档，sha256 逐位吻合） |
+| 权威测试 | `src/research/weight_fusion/v80_inject_operator/tests/test_package.py` |
 
 ## 三步链
 

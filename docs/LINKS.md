@@ -8,7 +8,7 @@
 |---|---|
 | https://github.com/Microbiosis/neuro-physical-hierarchical-moa-backbone | **算子库原始版本**，Apache-2.0。12 个领域神经算子共 10,233 行（`moa_operators` / `moa_triton_kernels` / `unified_hybrid_moa_architecture` 等），附 numpy 参考实现与净室 `smoke_test.py`（9/9 通过） |
 
-本仓库 `research/aligner/v62_dimension_projection_space/` 下的 `moa_operators.py`、`moa_operators_fast.py`、`moa_triton_fast.py`、`moa_triton_kernels.py` 是该库的**适配修改版**（为 v62 融合层定制），以上游原始版为准；两边内容不同，勿互相覆盖。
+本仓库 `src/research/aligner/v62_dimension_projection_space/` 下的 `moa_operators.py`、`moa_operators_fast.py`、`moa_triton_fast.py`、`moa_triton_kernels.py` 是该库的**适配修改版**（为 v62 融合层定制），以上游原始版为准；两边内容不同，勿互相覆盖。
 
 ## 三维机制（可交互）— 主入口
 
@@ -53,16 +53,16 @@ https://huggingface.co/collections/redmingwei/hetero-moe-6ae6b67d79b0423227575c9
 | 链接 | 说明 |
 |---|---|
 | https://github.com/Microbiosis/hetero-moe | 主仓 |
-| https://github.com/Microbiosis/hetero-moe/tree/main/research/aligner/v62_dimension_projection_space | v62 子包（规范 / 声明 / 指标 / 测试 / 复算脚本） |
-| https://github.com/Microbiosis/hetero-moe/tree/main/research/aligner/v62_dimension_projection_space/visual | 二维渲染工程 |
-| https://github.com/Microbiosis/hetero-moe/tree/main/research/aligner/v62_dimension_projection_space/visual3d | 三维场景工程（含自研 numpy 光栅化器） |
+| https://github.com/Microbiosis/hetero-moe/tree/main/src/research/aligner/v62_dimension_projection_space | v62 子包（规范 / 声明 / 指标 / 测试 / 复算脚本） |
+| https://github.com/Microbiosis/hetero-moe/tree/main/src/research/aligner/v62_dimension_projection_space/visual | 二维渲染工程 |
+| https://github.com/Microbiosis/hetero-moe/tree/main/src/research/aligner/v62_dimension_projection_space/visual3d | 三维场景工程（含自研 numpy 光栅化器） |
 | https://github.com/Microbiosis/hetero-moe/blob/main/docs/LINKS.md | 本文件 |
 
 raw 直链（下载用，注意 `Content-Type` 是 text/plain，**浏览器不渲染**，只适合下载）：
 
 ```
 https://raw.githubusercontent.com/Microbiosis/hetero-moe/main/index.html
-https://raw.githubusercontent.com/Microbiosis/hetero-moe/main/research/aligner/v62_dimension_projection_space/visual3d/html/v62_space3d.html
+https://raw.githubusercontent.com/Microbiosis/hetero-moe/main/src/research/aligner/v62_dimension_projection_space/visual3d/html/v62_space3d.html
 ```
 
 ## Kaggle（复算用）

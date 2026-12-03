@@ -1,17 +1,17 @@
 # V79.0 — S2-0：定死 align[s|A→B] 的来源（**负结果：没有可用来源**）
 
 > 本文件是指针。权威规范在
-> [`research/weight_fusion/v79_align_source/SPEC.md`](../research/weight_fusion/v79_align_source/SPEC.md)
+> [`src/research/weight_fusion/v79_align_source/SPEC.md`](../src/research/weight_fusion/v79_align_source/SPEC.md)
 
 **一句话**：S3 的注入算子需要一个跨模型槽对齐映射；四个候选来源在**留出集**上没有一个能超过「什么都不做」⇒ 这个对象在真模型激活上不存在可用的版本，**S3 的注入算子口径必须先修订才能开跑**。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/weight_fusion/v79_align_source/SPEC.md` |
-| 机器可读声明 | `research/weight_fusion/v79_align_source/MANIFEST.json` |
-| 指标快照 | `research/weight_fusion/v79_align_source/results/metrics.json` |
-| 块级映射（工程件） | `research/weight_fusion/v79_align_source/results/align_maps.pt`（64 张，**post_hoc 依据、非裁决产物**） |
-| 权威测试 | `research/weight_fusion/v79_align_source/tests/test_package.py` |
+| 权威规范 | `src/research/weight_fusion/v79_align_source/SPEC.md` |
+| 机器可读声明 | `src/research/weight_fusion/v79_align_source/MANIFEST.json` |
+| 指标快照 | `src/research/weight_fusion/v79_align_source/results/metrics.json` |
+| 块级映射（工程件） | `src/research/weight_fusion/v79_align_source/results/align_maps.pt`（64 张，**post_hoc 依据、非裁决产物**） |
+| 权威测试 | `src/research/weight_fusion/v79_align_source/tests/test_package.py` |
 
 ## ❌ 本代是负结果（机器裁决 `ALIGN_SOURCE_NOT_FOUND`）
 

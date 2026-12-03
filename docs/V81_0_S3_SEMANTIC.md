@@ -1,19 +1,19 @@
 # V81.0 — S3：语义判据（token 级探针 R² + 置换检验）—— **裁决 `S3_FAIL`**
 
 > 本文件是指针。权威规范在
-> `research/weight_fusion/v81_s3_semantic/SPEC.md`](../research/weight_fusion/v81_s3_semantic/SPEC.md)
+> `src/research/weight_fusion/v81_s3_semantic/SPEC.md`](../src/research/weight_fusion/v81_s3_semantic/SPEC.md)
 
 **一句话**：S3 第一次回答「注进去的信息，目标模型读不读得出来」。答案是 **信息流确实存在**（P1a 过，p = 0.0，arm1 ≫ 随机方向臂），但 **没有槽对应、没有深度对应、也不只打开目标槽**（P1b / P2 / P3② 三项未过）⇒ **A1 激活级路线的核心前提在语义层被证伪**。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/weight_fusion/v81_s3_semantic/SPEC.md` |
-| 机器可读声明 | `research/weight_fusion/v81_s3_semantic/MANIFEST.json` |
-| 指标快照（正本） | `research/weight_fusion/v81_s3_semantic/results/metrics.json` |
-| 逐块 checkpoint | `research/weight_fusion/v81_s3_semantic/results/blocks.jsonl` |
-| 权威测试 | `research/weight_fusion/v81_s3_semantic/tests/test_package.py` |
-| 天花板诊断（post_hoc_only） | `research/weight_fusion/v81_s3_semantic/results/ceiling_diag.json` |
-| 槽相似度诊断（post_hoc_only） | `research/weight_fusion/v81_s3_semantic/results/qo_similarity.json` |
+| 权威规范 | `src/research/weight_fusion/v81_s3_semantic/SPEC.md` |
+| 机器可读声明 | `src/research/weight_fusion/v81_s3_semantic/MANIFEST.json` |
+| 指标快照（正本） | `src/research/weight_fusion/v81_s3_semantic/results/metrics.json` |
+| 逐块 checkpoint | `src/research/weight_fusion/v81_s3_semantic/results/blocks.jsonl` |
+| 权威测试 | `src/research/weight_fusion/v81_s3_semantic/tests/test_package.py` |
+| 天花板诊断（post_hoc_only） | `src/research/weight_fusion/v81_s3_semantic/results/ceiling_diag.json` |
+| 槽相似度诊断（post_hoc_only） | `src/research/weight_fusion/v81_s3_semantic/results/qo_similarity.json` |
 
 ## 判据总表
 

@@ -28,21 +28,28 @@ dependencies = [
 test = ["pytest>=7"]
 research = ["transformers>=4.30", "Pillow>=9.0"]
 
-# 包发现:
+# 包发现（单一 src/ 源码根）:
 #   hetero_moe      — 主包 (v5.1，兼容 v4.0/v5.0)
-#   hetero_moe.core — 融合核心 (fusion / router / quant / losses / parallel)
+#   hetero_moe.core — 融合核心 (experts / routing / quantization / losses / parallel)
 #   hetero_moe.train — 训练器 (trainer)
 #   hetero_moe.infer — 推理 (inference)
 #   research.*         — 9 条研究线 + 脑启发独立实验域
 #   archive.*          — 负面发现 + 前基线
+#   tools.* / examples.* — 治理工具与可复现实验入口
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = [
     "hetero_moe*",
     "research*",
     "archive*",
+    "tools*",
+    "examples*",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+pythonpath = ["src"]

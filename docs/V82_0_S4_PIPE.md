@@ -1,23 +1,23 @@
 # V82.0 — S4-P：管道 —— 给信息一条带地址的独立通路
 
 > 本文件是指针。权威规范在
-> `research/weight_fusion/v82_s4_pipe/SPEC.md`](../research/weight_fusion/v82_s4_pipe/SPEC.md)
+> `src/research/weight_fusion/v82_s4_pipe/SPEC.md`](../src/research/weight_fusion/v82_s4_pipe/SPEC.md)
 
 **一句话**：S3 查清了「信息流分不清」的根因 —— 同层内 Q 槽与 O 槽高度可互换（BERT L0/L1 的 R²(a_Q→a_O) = 0.44/0.45），倒进同一个残差流容器必然分不清；本代不再指望信息自发流，改为**显式修管道**：在目标模型的正文**之前**开 K=8 个专属位置，把源信息写进去并让模型把它们当真 token，**按通道编号**区分槽身份 ⇒ 把「分不清」从容器问题变成可证伪的管道问题。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/weight_fusion/v82_s4_pipe/SPEC.md` |
-| 机器可读声明 | `research/weight_fusion/v82_s4_pipe/MANIFEST.json` |
-| 指标快照（正本） | `research/weight_fusion/v82_s4_pipe/results/metrics.json` |
-| 逐块 checkpoint | `research/weight_fusion/v82_s4_pipe/results/blocks.jsonl` |
-| λ 标定（正本） | `research/weight_fusion/v82_s4_pipe/results/calib.json` |
-| 标定逐条记录（含 ViT 撤出证据） | `research/weight_fusion/v82_s4_pipe/results/calib_records.jsonl` |
-| 权威测试 | `research/weight_fusion/v82_s4_pipe/tests/test_package.py` |
-| 跑前探针（post_hoc_only，不参与裁决） | `research/weight_fusion/v82_s4_pipe/pipe_probe*.py` + `pipe_probe2.json` / `pipe_probe3.json` |
-| 读出端补测（post_hoc_only，**不改裁决**） | `research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`） |
-| 载体性质诊断（post_hoc_only） | `research/weight_fusion/v82_s4_pipe/results/diag_carrier.json`（脚本 `carrier_probe.py`） |
-| 分方向诊断（post_hoc_only） | `research/weight_fusion/v82_s4_pipe/results/diag_bydirection.json`（脚本 `bydirection_diag.py`） |
+| 权威规范 | `src/research/weight_fusion/v82_s4_pipe/SPEC.md` |
+| 机器可读声明 | `src/research/weight_fusion/v82_s4_pipe/MANIFEST.json` |
+| 指标快照（正本） | `src/research/weight_fusion/v82_s4_pipe/results/metrics.json` |
+| 逐块 checkpoint | `src/research/weight_fusion/v82_s4_pipe/results/blocks.jsonl` |
+| λ 标定（正本） | `src/research/weight_fusion/v82_s4_pipe/results/calib.json` |
+| 标定逐条记录（含 ViT 撤出证据） | `src/research/weight_fusion/v82_s4_pipe/results/calib_records.jsonl` |
+| 权威测试 | `src/research/weight_fusion/v82_s4_pipe/tests/test_package.py` |
+| 跑前探针（post_hoc_only，不参与裁决） | `src/research/weight_fusion/v82_s4_pipe/pipe_probe*.py` + `pipe_probe2.json` / `pipe_probe3.json` |
+| 读出端补测（post_hoc_only，**不改裁决**） | `src/research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`） |
+| 载体性质诊断（post_hoc_only） | `src/research/weight_fusion/v82_s4_pipe/results/diag_carrier.json`（脚本 `carrier_probe.py`） |
+| 分方向诊断（post_hoc_only） | `src/research/weight_fusion/v82_s4_pipe/results/diag_bydirection.json`（脚本 `bydirection_diag.py`） |
 
 ## 机制（预登记，正本见 `SPEC.md` §2）
 

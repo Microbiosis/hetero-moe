@@ -480,7 +480,7 @@ MemT 的门由训练学出来（且逐头不同 ⇒ 多时间尺度）。
 ### 6.2 对 line 1「gate-style 中枢」的一个反向压力
 
 本项目 line 1 的主张是**中央门式协调**（`docs/V30_0_GATE_STYLE_CENTRAL_THEORY.md`
-→ 权威规范 `research/central_stability/v30_gate_softplus/SPEC.md`）。
+→ 权威规范 `src/research/central_stability/v30_gate_softplus/SPEC.md`）。
 
 MemT 提供的反例是：**门控调制可以在每个模块内部局部完成，而不需要中央协调。**
 它的 erase/write/forget 三个门都是**局部的、逐头的、逐元素的**，
@@ -506,7 +506,7 @@ MemT 提供的反例是：**门控调制可以在每个模块内部局部完成�
 ⇒ **MemT 是我们编码器在生物学方向上的一个"补全版"**：给同一个线性联想记忆
 加上"选择性写入"和"主动遗忘"。
 
-而 Tier 0 的标度律结果（`research/brain_domains/FINDINGS_TIER0_RSA.md` 第九节）正好是这条线索的**经验起点**：
+而 Tier 0 的标度律结果（`src/research/brain_domains/FINDINGS_TIER0_RSA.md` 第九节）正好是这条线索的**经验起点**：
 
 > 重复数 ×40 ⇒ R² **×23.4**（+0.00089 → +0.02087，单调）
 > 图像数 ×20 ⇒ R² 只 **×1.3**（+0.0136 → +0.0173，非单调）
@@ -543,7 +543,7 @@ MemT 提供的反例是：**门控调制可以在每个模块内部局部完成�
 1. **索引信号有效 vs 随机** → 测主干性能差（已有：Phase 0，Δ +0.428）
 2. **门控/调制系数分布** → MemT 侧新增写入门、遗忘门两个观测量
 3. ****状态动力学**（本项目尚缺）** → 门控不仅调制"写多少"，还调制"状态如何演化"。
-   本项目此前的 τ（时间常数）研究线（`research/brain_domains/`）问的正是这个，
+   本项目此前的 τ（时间常数）研究线（`src/research/brain_domains/`）问的正是这个，
    而 `FINDINGS.md` 的结论是"域标签与原始活动冗余，该线已终止"。
    ⇒ **MemT 提示了这条线的第三条路**：不要问"域标签是否独立存在"，
    而要问"**门控调制是否改变了状态演化的时间结构**"。
@@ -593,4 +593,4 @@ MemT 提供的反例是：**门控调制可以在每个模块内部局部完成�
 | 多时间尺度 | Migliore et al. 2016, *Nat Neurosci* 19:1130–1142；McGrath et al. 2018, *eLife* 7:e39101 |
 | 再巩固 | Hupbach, Hardt, Gomez & Nadel 2008, *Learn Mem* 15(8):574–579；Nadel, Hupbach, Hardt & Gomez 2008, *Handbook of Episodic Memory* 18:43–56 |
 | 快权重 / 线性递归记忆 | Katharopoulos et al. 2020, ICML, arXiv:2006.16236；Schlag et al. 2021, NeurIPS, arXiv:2106.06294 |
-| 本项目对照 | `docs/ENGRAM_VS_BRAIN.md`；`docs/V30_0_GATE_STYLE_CENTRAL_THEORY.md`；`research/brain_domains/FINDINGS_TIER0_RSA.md` |
+| 本项目对照 | `docs/ENGRAM_VS_BRAIN.md`；`docs/V30_0_GATE_STYLE_CENTRAL_THEORY.md`；`src/research/brain_domains/FINDINGS_TIER0_RSA.md` |

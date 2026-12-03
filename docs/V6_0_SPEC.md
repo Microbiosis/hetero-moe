@@ -4,7 +4,7 @@
 > **核心原理**: 每模态独立前向 + 矩形 P_m 投影对齐 + 共享路由 = 跨架构融合
 > **实验结果**: 5/5 PASS, 均值 +20.3% vs single, +17.3% vs avg
 > **对比 v5.1 跨架构测试**: 从 +4% → +20.3% (5× 提升)
-> **复现命令**: `cd /workspace/hetero-moe && python3 examples/run_v6_cross_modal_fusion.py`
+> **复现命令**: `cd /workspace/hetero-moe && python3 -m examples.research_lines.routing_evolution.run_v6_cross_modal_fusion`
 
 ---
 
@@ -183,7 +183,7 @@ v5.1 §3 粒度-任务匹配矩阵扩展:
 
 ## 9. 工程产出 (可追溯)
 
-- 源码: `examples/run_v6_cross_modal_fusion.py`
+- 源码: `src/examples/run_v6_cross_modal_fusion.py`
 - 规范: `docs/V6_0_SPEC.md` (本文档)
 - 命令: `bash run.sh v6`
 - 依赖: transformers 5.15.1, torch 2.13.0, Pillow

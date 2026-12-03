@@ -1,9 +1,9 @@
 # V44.0 — 四种中枢模式的容量-泄漏审计
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/central_stability/v44_hub_modes_audit/SPEC.md`](../research/central_stability/v44_hub_modes_audit/SPEC.md)
-> 机器可读声明: [`research/central_stability/v44_hub_modes_audit/MANIFEST.json`](../research/central_stability/v44_hub_modes_audit/MANIFEST.json)
-> 指标快照: [`research/central_stability/v44_hub_modes_audit/results/metrics.json`](../research/central_stability/v44_hub_modes_audit/results/metrics.json)
+> 权威规范: [`src/research/central_stability/v44_hub_modes_audit/SPEC.md`](../src/research/central_stability/v44_hub_modes_audit/SPEC.md)
+> 机器可读声明: [`src/research/central_stability/v44_hub_modes_audit/MANIFEST.json`](../src/research/central_stability/v44_hub_modes_audit/MANIFEST.json)
+> 指标快照: [`src/research/central_stability/v44_hub_modes_audit/results/metrics.json`](../src/research/central_stability/v44_hub_modes_audit/results/metrics.json)
 
 ## 一句话结论
 
@@ -12,5 +12,5 @@
 ## 复现
 
 ```bash
-python3 examples/run_v44_hub_modes_audit.py
+python3 -m examples.research_lines.central_stability.run_v44_hub_modes_audit
 ```

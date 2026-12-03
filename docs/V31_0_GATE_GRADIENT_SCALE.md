@@ -1,9 +1,9 @@
 # V31.0 — 梯度重缩放门控中枢
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/central_stability/v31_gate_gradient_scale/SPEC.md`](../research/central_stability/v31_gate_gradient_scale/SPEC.md)
-> 机器可读声明: [`research/central_stability/v31_gate_gradient_scale/MANIFEST.json`](../research/central_stability/v31_gate_gradient_scale/MANIFEST.json)
-> 指标快照: [`research/central_stability/v31_gate_gradient_scale/results/metrics.json`](../research/central_stability/v31_gate_gradient_scale/results/metrics.json)
+> 权威规范: [`src/research/central_stability/v31_gate_gradient_scale/SPEC.md`](../src/research/central_stability/v31_gate_gradient_scale/SPEC.md)
+> 机器可读声明: [`src/research/central_stability/v31_gate_gradient_scale/MANIFEST.json`](../src/research/central_stability/v31_gate_gradient_scale/MANIFEST.json)
+> 指标快照: [`src/research/central_stability/v31_gate_gradient_scale/results/metrics.json`](../src/research/central_stability/v31_gate_gradient_scale/results/metrics.json)
 
 ## 机制
 
@@ -26,10 +26,10 @@ z' = z / τ
 
 > ⚠️ 本包 workspace.py 的 docstring 称「梯度 ∂scaled/∂t_scalar 始终有下界(不会为 0)」——
 > **实测为 ~1/t 多项式衰减, 仍趋于 0**, 只是比 tanh 的指数慢。该过强主张已由
-> `tests/test_v31_gate_gradient_scale.py` 第 7 项钉成事实。
+> `tests/research/central_stability/test_v31_gate_gradient_scale.py` 第 7 项钉成事实。
 
 ## 单元测试
 
 ```bash
-python3 tests/test_v31_gate_gradient_scale.py   # 9 项
+python3 tests/research/central_stability/test_v31_gate_gradient_scale.py   # 9 项
 ```

@@ -1,9 +1,9 @@
 # V40.0 — 分派式多教师
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/distillation/v40_dispatch/SPEC.md`](../research/distillation/v40_dispatch/SPEC.md)
-> 机器可读声明: [`research/distillation/v40_dispatch/MANIFEST.json`](../research/distillation/v40_dispatch/MANIFEST.json)
-> 指标快照: [`research/distillation/v40_dispatch/results/metrics.json`](../research/distillation/v40_dispatch/results/metrics.json)
+> 权威规范: [`src/research/distillation/v40_dispatch/SPEC.md`](../src/research/distillation/v40_dispatch/SPEC.md)
+> 机器可读声明: [`src/research/distillation/v40_dispatch/MANIFEST.json`](../src/research/distillation/v40_dispatch/MANIFEST.json)
+> 指标快照: [`src/research/distillation/v40_dispatch/results/metrics.json`](../src/research/distillation/v40_dispatch/results/metrics.json)
 
 ## 一句话
 
@@ -46,6 +46,6 @@ MOPD(arXiv:2606.30406)用 per-prompt 分派取代加权求和,但其教师是**�
 ## 复现
 
 ```bash
-python3 examples/run_v40_dispatch.py          # 8 arm × 5 seed, CPU 约 9 分钟
-V40_SEEDS=1 python3 examples/run_v40_dispatch.py   # 冒烟
+python3 -m examples.research_lines.distillation.run_v40_dispatch          # 8 arm × 5 seed, CPU 约 9 分钟
+V40_SEEDS=1 python3 -m examples.research_lines.distillation.run_v40_dispatch   # 冒烟
 ```

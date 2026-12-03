@@ -1,9 +1,9 @@
 # V43.0 — 中枢机制审计:容量 / 结构 / 泄漏
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/routing_evolution/v43_central_audit/SPEC.md`](../research/routing_evolution/v43_central_audit/SPEC.md)
-> 机器可读声明: [`research/routing_evolution/v43_central_audit/MANIFEST.json`](../research/routing_evolution/v43_central_audit/MANIFEST.json)
-> 指标快照: [`research/routing_evolution/v43_central_audit/results/metrics.json`](../research/routing_evolution/v43_central_audit/results/metrics.json)
+> 权威规范: [`src/research/routing_evolution/v43_central_audit/SPEC.md`](../src/research/routing_evolution/v43_central_audit/SPEC.md)
+> 机器可读声明: [`src/research/routing_evolution/v43_central_audit/MANIFEST.json`](../src/research/routing_evolution/v43_central_audit/MANIFEST.json)
+> 指标快照: [`src/research/routing_evolution/v43_central_audit/results/metrics.json`](../src/research/routing_evolution/v43_central_audit/results/metrics.json)
 
 ## 一句话结论
 
@@ -12,5 +12,5 @@
 ## 复现
 
 ```bash
-python3 examples/run_v43_central_audit.py
+python3 -m examples.research_lines.routing_evolution.run_v43_central_audit
 ```

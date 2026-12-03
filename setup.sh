@@ -69,8 +69,8 @@ cd "$PROJECT_DIR"
 $PYTHON -c "import hetero_moe as hf; print('  全局 import OK:', hf.__version__)"
 # 规范 §7 基线复现
 c_do "运行 §7 基线 + 量化测试子集 ..."
-$PYTHON examples/verify_spec_prototype.py >/dev/null 2>&1 && c_ok "§7 基线通过"
-$PYTHON tests/test_quant.py >/dev/null 2>&1 && c_ok "quant 测试通过"
+$PYTHON -m examples.core.verify_spec_prototype >/dev/null 2>&1 && c_ok "§7 基线通过"
+PYTHONPATH="$PROJECT_DIR/src" $PYTHON tests/core/test_quant.py >/dev/null 2>&1 && c_ok "quant 测试通过"
 
 echo ""
 echo "================================================================"

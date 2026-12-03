@@ -1,8 +1,8 @@
 # leakage_audit 审计链结清记录
 
 > 时间：2026-11-01
-> 触发：`tools/validate_generations.py` 在 `c519aac` 上仍点名 7 个 `pending`
-> 工具：`tools/audit_leakage_chain.py`（可重算）
+> 触发：`src/tools/validate_generations.py` 在 `c519aac` 上仍点名 7 个 `pending`
+> 工具：`src/tools/audit_leakage_chain.py`（可重算）
 > 结果：7 → 0，校验器 **错误 0 / 警告 0**
 
 ## 0. 为什么会有这七条
@@ -15,7 +15,7 @@
 | (b) 查过了，但状态字段没回写 | 改成 clean / invalidated |
 
 校验器只看字段，分不出这两者，于是 (b) 会被当成永久负债。
-`tools/audit_leakage_chain.py` 从各包自己的 `results/metrics.json` 里**重新读出判据**，
+`src/tools/audit_leakage_chain.py` 从各包自己的 `results/metrics.json` 里**重新读出判据**，
 判定每个 pending 包属于哪一种。
 
 ## 1. 逐包判定与依据
@@ -65,7 +65,7 @@ v54 是评价器换轨，损失里没有这个项。
 
 ⚠️ **缺口**：探针数字只写在 `SPEC.md §4`，**没有落盘到 `results/metrics.json`**，
 所以该审计的原始读数无法从产物直接复核。已记进 `open_items`：
-要可复核需重跑 `examples/run_v56_capacity_allocation.py` 并把探针读数写进结果。
+要可复核需重跑 `src/examples/run_v56_capacity_allocation.py` 并把探针读数写进结果。
 
 ## 3. 结清后的状态分布
 
@@ -79,8 +79,8 @@ not_applicable   5
 ⚠️ **本表是 2026-11-01 当时的快照（53 包）。** 此后新增的世代包（v63–v85）各自带自己的
 `leakage_audit.status` 字段并已结清，2026-11-19 第二轮全仓深度审计已将 `v18_real_corpus`
 （`run_v18_wiki_distill.py:139` 仍含 `0.3` 目标泄漏项且 `v16-fake` 为死分支）由 `clean` 纠正为 `invalidated`。
-**当前全库统计**（由 `tools/validate_generations.py` / `tools/audit_leakage_chain.py` 重算）：
-`research/` 下 **76/76 全部结清**（clean 41 / invalidated 12 / not_applicable 23，无 pending；
+**当前全库统计**（由 `src/tools/validate_generations.py` / `src/tools/audit_leakage_chain.py` 重算）：
+`src/research/` 下 **76/76 全部结清**（clean 41 / invalidated 12 / not_applicable 23，无 pending；
 各已封存历史包及审计包 `v32/v41/v43–v47/v51` 的深层代码混杂边界详见 `docs/PAST_SUBPACKAGES_ERRATA.md`）。
 ```
 
@@ -90,9 +90,9 @@ not_applicable   5
 ## 4. 怎么复算
 
 ```bash
-python tools/audit_leakage_chain.py            # 打印每个 pending 包的判定与依据
-python tools/audit_leakage_chain.py --json r.json
-python tools/validate_generations.py           # 期望 错误 0 / 警告 0
+python src/tools/audit_leakage_chain.py            # 打印每个 pending 包的判定与依据
+python src/tools/audit_leakage_chain.py --json r.json
+python -m tools.governance.validate_generations           # 期望 错误 0 / 警告 0
 ```
 
 脚本只读不改。它推荐的状态需要人工复核后才写回 MANIFEST。

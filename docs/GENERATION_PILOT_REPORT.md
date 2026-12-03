@@ -3,7 +3,7 @@
 > **范围**: distillation 线 v16 / v17 / v18 三个版本(试点)
 > **日期**: 2026-10-03
 > **规范**: [`docs/GENERATION_MANIFEST_SCHEMA.md`](GENERATION_MANIFEST_SCHEMA.md)
-> **校验器**: `tools/validate_generations.py` (已接入 `run.sh generations`)
+> **校验器**: `src/tools/validate_generations.py` (已接入 `run.sh generations`)
 > **后续**: 试点之后的迭代见文末 [§11 试点后迭代](#11-试点后迭代2026-10-03)。
 >   本文 §1–§10 保持试点当时的原始记录不改写, 数字以 §11 为准。
 
@@ -16,7 +16,7 @@
 | 产物 | 改造前位置 | 状态 |
 |---|---|---|
 | 规范 | `docs/V<N>_0_*.md` | 34 份,与代码分离 |
-| 代码 | `research/<line>/v<N>_*/` | 只有实现,无自述 |
+| 代码 | `src/research/<line>/v<N>_*/` | 只有实现,无自述 |
 | 测试 | `tests/test_v<N>_*.py` | 全局扁平,与包解耦 |
 | 结果 | `results/*.json` | **仅 v32 / v39 落盘**,v6~v31 无 |
 
@@ -25,7 +25,7 @@
 这直接导致三件具体的事做不到:
 
 1. 任何一条结论都无法被第三方复核
-2. `research/README.md` 里"每代只加一个机制"无法机器验证
+2. `src/research/README.md` 里"每代只加一个机制"无法机器验证
 3. **v32 抓到的目标泄漏,靠研究者主动提问,而不是机制触发**
 
 ---
@@ -33,7 +33,7 @@
 ## 2. 改造后:一个版本包长这样
 
 ```
-research/distillation/v16_bert_student/
+src/research/distillation/v16_bert_student/
 ├── __init__.py            # 已有:导出 API
 ├── MANIFEST.json          # 【新】机器可读的世代声明
 ├── SPEC.md                # 【新】包内权威规范
@@ -48,14 +48,14 @@ research/distillation/v16_bert_student/
 
 | 转发层 | 作用 |
 |---|---|
-| `tests/test_v16_bert_student.py` | 只 import 包内 `TESTS, TITLE`,输出与退出码完全一致 |
+| `tests/research/distillation/test_v16_bert_student.py` | 只 import 包内 `TESTS, TITLE`,输出与退出码完全一致 |
 | `docs/V16_0_BERT_STUDENT.md` | 指向包内 `SPEC.md` 的指针 + 快速索引 |
 
 ---
 
 ## 3. 与已有 `check_self_containment.py` 的分工
 
-项目**已存在** `tools/check_self_containment.py`。它检查的是 **L1 import 自包含**。
+项目**已存在** `src/tools/check_self_containment.py`。它检查的是 **L1 import 自包含**。
 本试点补的是 **L2 交付自包含**。两层互补:**代码能跑 ≠ 结论可复核。**
 
 | 层 | 含义 | 检查器 | 状态 |
@@ -113,17 +113,17 @@ v16 表观结果 `0.135` 对教师 `0.257`(+47.5%)。v32 把 `beta_h=0.3` 直接
 | **v18** | 实现已提升为原语的 shim | 演示 `implementation.location = lifted` |
 
 v18 逼出了 schema 里的 `lifted_to` 字段——**这是试点选它换来的东西**,
-因为全库有多个 shim 式版本包(见 `research/_primitives/README.md` 的"原始位置 → 提升后位置"表)。
+因为全库有多个 shim 式版本包(见 `src/research/_primitives/README.md` 的"原始位置 → 提升后位置"表)。
 
 ### v17 的一个额外收获
 
 `MANIFEST.json` 里记下了后来才查明的根因,附代码位置:
 
 ```python
-# research/distillation/v17_multi_teacher/distill.py:51
+# src/research/distillation/v17_multi_teacher/distill.py:51
 total = total + self.weights[name] * l          # 加权和
 
-# examples/run_v17_multi_teacher.py:159
+# src/examples/run_v17_multi_teacher.py:159
 student_outs = {kind: y for kind in teacher_kinds}   # 同一张量 y 别名进全部教师槽位
 ```
 
@@ -131,7 +131,7 @@ student_outs = {kind: y for kind in teacher_kinds}   # 同一张量 y 别名进�
 per-prompt 单教师分派,本代从未测过分派式多教师。
 这一条过去只存在于分析对话里,现在进了机器可读声明。
 
-> **2026-10-10 后续**:这条归因已由 **`research/distillation/v40_dispatch/`**(version 40.0)
+> **2026-10-10 后续**:这条归因已由 **`src/research/distillation/v40_dispatch/`**(version 40.0)
 > 实际检验,结论是**部分成立但不足** ——
 > 分派式确实消除了加权和的损害(中位数 0.3344 → 0.3195,方差 0.037 → 0.003),
 > 但**没有超过单教师** 0.3194;且加权 / 均值 / 轮转分派三种形式中位数彼此无差别。
@@ -241,14 +241,14 @@ ImportError: cannot import name 'MSA_DIR' from '...v35_container_entries.paths'
 ## 7. 铺开结果与存量状态
 
 ```bash
-python3 tools/validate_generations.py        # 严格模式, 默认
+python3 -m tools.governance.validate_generations        # 严格模式, 默认
 ```
 
 ```
 包数: 32  错误: 0  警告: 39  ✓ ALL GREEN
   ├─ 入版本库: 22 包
   └─ author-only (不在库, 见 .gitignore): 10 包
-       archive/negative_findings (2), archive/pre_baseline (1), research/scale_heterogeneous (7)
+       src/archive/negative_findings (2), src/archive/pre_baseline (1), src/research/scale_heterogeneous (7)
 ```
 
 **"自包含"要分两层看:工作树里合规 ≠ 随仓库分发。**
@@ -263,15 +263,15 @@ python3 tools/validate_generations.py        # 严格模式, 默认
 
 ```
 # Pre-baseline and negative findings (kept author-only; paper only references outcomes)
-archive/
+src/archive/
 
 # Scale-heterogeneous research line uses proprietary auxiliary models
 # (a proprietary large LM as backbone, tabular-LM, embedding-LM, reranker-LM);
 # the code is preserved author-only and is available on reasonable request.
-research/scale_heterogeneous/
+src/research/scale_heterogeneous/
 ```
 
-即 `archive/`(v5 前基线 + v12/v23b 负结果)与 `research/scale_heterogeneous/`
+即 `src/archive/`(v5 前基线 + v12/v23b 负结果)与 `src/research/scale_heterogeneous/`
 (v33-v39,含刚修好的三个)因**引用 proprietary 辅助模型**而保留在作者本地。
 
 **因此不要笼统地说"32 个包都自包含"** —— 准确表述是:
@@ -294,10 +294,10 @@ research/scale_heterogeneous/
 ### 泄漏审计闸门(已武装,待人工放行)
 
 ```bash
-python3 tools/validate_generations.py --require-leakage-audit
+python3 -m tools.governance.validate_generations --require-leakage-audit
 # 包数: 32  错误: 30  ✗ HAS FAILURE     ← 30 代尚未审计
 
-python3 tools/validate_generations.py --require-leakage-audit v16_bert_student v17_multi_teacher
+python3 -m tools.governance.validate_generations --require-leakage-audit v16_bert_student v17_multi_teacher
 # 包数: 2  错误: 0  ✓ ALL GREEN          ← 已审计的放行
 ```
 
@@ -305,7 +305,7 @@ python3 tools/validate_generations.py --require-leakage-audit v16_bert_student v
 需先逐代填写。清单用:
 
 ```bash
-python3 tools/extract_generation_manifest.py --print-human
+python3 src/tools/extract_generation_manifest.py --print-human
 ```
 
 ---
@@ -331,7 +331,7 @@ python3 tools/extract_generation_manifest.py --print-human
    ```python
    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples"))
    ```
-   在 `tests/` 下恰好正确,搬到 `research/<line>/<pkg>/tests/` 后解析成
+   在 `tests/` 下恰好正确,搬到 `src/research/<line>/<pkg>/tests/` 后解析成
    `.../<pkg>/examples`——**不存在**。后果 `test_v25` 10→7、`test_v29` 12→11,
    全量 297→293。已把 3 个文件(含 `v15_nested`)换成健壮上溯。
    **这个回归是逐文件 PASS 比对抓出来的,总计数只会显示"少了 4 个"而说不出在哪。**
@@ -378,7 +378,7 @@ python3 tools/extract_generation_manifest.py --print-human
 - 未为 **v30 / v31 编写测试**(该两代在仓库中本就没有测试文件, 已如实标注 `tests_status: "none"`)
 - 未改 `pyproject.toml`(`tools` 不在 `packages.include` 内,新校验器与抽取器均为开发期工具)
 - 未提交 / 未打 tag(git 仍是 1 个 commit;补版本标记需另行确认)
-- 未跑任何 `examples/run_v*.py` 复现实验,manifest 中的指标均为**从既有文档转录**,非本次实测
+- 未跑任何 `src/examples/run_v*.py` 复现实验,manifest 中的指标均为**从既有文档转录**,非本次实测
 
 ---
 
@@ -423,7 +423,7 @@ author-only 包不做该判定(它们本来就不入库, 属既有仓库策略)�
 4 份结果记录, 却散在仓库根那个被 gitignore 的 `results/` 里。
 也就是说, 论文里最关键的负结果("纯蒸馏不超越教师"), 其证据链在分发版本里是断的。
 
-新增 `research/distillation/v32_leakage_audit/`, 特点是**自带原始记录**:
+新增 `src/research/distillation/v32_leakage_audit/`, 特点是**自带原始记录**:
 
 | 文件 | 作用 |
 |---|---|
@@ -467,8 +467,8 @@ v23b 是独立的一代(multimodal README 单列一行: 8 类陷阱 toy, multimo
 试点只有 v16/v17/v18 填了 `generation.parent`, 其余 29 个全空 —— 抽取器
 按设计不猜父版本。于是"代际链"当时只是一堆孤岛, 谱系查询无从谈起。
 
-本轮按各研究线 README 的父/子版本声明 + `research/README.md` 的自演进序列
-补齐 28 个父版本(4 个试点已填的保留), 再用 `tools/extract_generation_manifest.py --link`
+本轮按各研究线 README 的父/子版本声明 + `src/research/README.md` 的自演进序列
+补齐 28 个父版本(4 个试点已填的保留), 再用 `src/tools/extract_generation_manifest.py --link`
 由父代反推 children。现在 `LINEAGE-WARN` 归零, 谱系双向自洽。
 
 ### 11.5 本轮之后的准确状态
@@ -483,7 +483,7 @@ v23b 是独立的一代(multimodal README 单列一行: 8 类陷阱 toy, multimo
 
 1. **v4 / v6 / v14 三个代仍无子包**。它们各有完整规范与 runner, 本轮未建成包。
 2. 32 个存量包的 `results/metrics.json` 仍是抽取器骨架, `metric`/`value` 为 `null`,
-   待逐代从证据填写(`tools/manifest_worksheet.py` 已备好工作表)。
+   待逐代从证据填写(`src/tools/manifest_worksheet.py` 已备好工作表)。
 3. `--require-leakage-audit` 仍未打开: 现有 30 代 `status` 为 `pending`。
 4. §3 记录的两处 `check_self_containment.py` 缺陷(`__deps__` 空实现、
    `ALLOWED_INTRA_LINE` 键方向)**仍未修**。

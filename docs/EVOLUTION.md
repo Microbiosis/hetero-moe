@@ -754,8 +754,8 @@ attn 0.3180 / mixture 0.3212 / mom 0.3262 / **共识均值 0.2764** (比最优�
 `consensus-target` 吃到那 13% 的教师侧 headroom; 若仍吃不到, 瓶颈在**目标空间的对齐**而非容量
 —— 那将指向 v39 式的融合头表达力问题。**本代未做容量扫描验证**, 是推断不是实测。
 
-复现: `python3 examples/run_v40_dispatch.py` (CPU 约 9 分钟);
-规范 `research/distillation/v40_dispatch/SPEC.md`。
+复现: `python3 -m examples.research_lines.distillation.run_v40_dispatch` (CPU 约 9 分钟);
+规范 `src/research/distillation/v40_dispatch/SPEC.md`。
 
 ---
 
@@ -1124,8 +1124,8 @@ v19/v20/v22 已充分实验, 下一步可写一篇正式 paper:
 > 副产物: 第二真实数据集 Online Shoppers。详见 [`V39_0_SPEC.md`](V39_0_SPEC.md)。
 >
 > 修复记录 (2026-09-11): `test_v25_corpus_central.py` / `test_v29_large_corpus.py` 此前因缺少
-> `examples/` 于 `sys.path` 而各报 `No module named 'experiment_env'` (经 `examples/run_v8_full` 惰性导入)，
-> 已补 `examples/` 路径，恢复 10/10 与 12/12。
+> `src/examples/` 于 `sys.path` 而各报 `No module named 'experiment_env'` (经 `src/examples/run_v8_full` 惰性导入)，
+> 已补 `src/examples/` 路径，恢复 10/10 与 12/12。
 >
 > 修复记录 (2026-09-11, 偶发失败): `test_v16_bert_student.py::test_bert_student_gradient_flow` 使用 `y.sum()`
 > 作损失，但 `BERTStudent.forward` 末端是 `nn.LayerNorm` —— `sum(LN(z))` 只依赖 bias、与 z 无关
@@ -1150,24 +1150,24 @@ v19/v20/v22 已充分实验, 下一步可写一篇正式 paper:
 >    ⚠️ 但 v19 的**效应量只剩 34%~54%** —— 方向对, 量级远小于 in-sample 报数。
 >
 > **顺带挖出五个此前无人发现的缺陷**, 全部已修并记录在案:
-> - `examples/run_v12_compose.py:37` 给 `CentralAugmentedFusionLayer` 传了它不接受的 `c1_alpha`
+> - `src/examples/run_v12_compose.py:37` 给 `CentralAugmentedFusionLayer` 传了它不接受的 `c1_alpha`
 >   ⇒ `mode="v9-linear-gate"` 从未跑起来过;
-> - `research/_primitives/central_mechanism/workspace.py` 的 `make_workspace` 对 broadcast 分支
+> - `src/research/_primitives/central_mechanism/workspace.py` 的 `make_workspace` 对 broadcast 分支
 >   也传 `alpha`, 而 `BroadcastWorkspace` 只有 `init_scale` ⇒ **任何 `c1_mode="broadcast"` 的层
 >   构造即失败**, v19 的全部五臂与 v12 的 broadcast 对照臂从未执行过;
-> - `examples/run_v19_c1_revisit.py` 收了 `capacity` 参数却从不用, 为它准备的
+> - `src/examples/run_v19_c1_revisit.py` 收了 `capacity` 参数却从不用, 为它准备的
 >   `C1OnlyModel` 也从未被构造 ⇒ 声称的 H4「学生容量」对照臂与 `c1-100` **逐位同构**,
 >   "大容量也能改善"这一表述在构造上没有支撑 (现已让 capacity 真正作用在 FFN 隐宽 `d_ff` 上,
 >   H4 修后**尚未重测**, SPEC §7 已标注);
-> - `research/scale_heterogeneous/v35_container_entries/entries.py` 的 `load_big_container()` 用裸名
+> - `src/research/scale_heterogeneous/v35_container_entries/entries.py` 的 `load_big_container()` 用裸名
 >   `MSA_DIR`、`get_tabular_repr()` 用裸名 `TABLDM_CKPT`, 而模块只 import 了旧别名
 >   `BIG_LM_DIR` / `TAB_LM_CKPT` ⇒ **v35 的端到端 runner 与入口提取都从未成功执行过**;
-> - `research/_primitives/scale_hetero_loaders/paths.py` 把 `tabldm` 源码指向 HF 上的
+> - `src/research/_primitives/scale_hetero_loaders/paths.py` 把 `tabldm` 源码指向 HF 上的
 >   `occams/Xiaomi-TabLDM`, 但那个仓库**只有权重、零个 `.py`**; 真正的包在 GitHub
 >   `xiaomi-research/xiaomi-tabldm`。**权重与源码不在同一个仓库** —— 这正是 v35 一度被
 >   误判为"依赖不可得"的原因。现改为「env → 本地候选 → 自动浅克隆」三级解析, 任何人
 >   clone 下仓库都能直接跑 v35/v36/v37/v38/v39。
-> - `research/_primitives/attention/attn_pool.py:107,116` 的 `P_m` / `W_o` 在**任何种子上下文
+> - `src/research/_primitives/attention/attn_pool.py:107,116` 的 `P_m` / `W_o` 在**任何种子上下文
 >   之外**随机初始化 ⇒ 同一配置跨进程不可复现 (实测 in-sample 读数在 0.23~0.61 之间跳);
 >   numpy 全局 RNG 同理不受 `torch.manual_seed` 控制。
 >
@@ -1176,7 +1176,7 @@ v19/v20/v22 已充分实验, 下一步可写一篇正式 paper:
 > "装不上"(依赖全都在), 而是查错了仓库(权重在 HF, 源码在 GitHub)。**跑不通就修, 修之前
 > 先确认"不通"的理由本身是对的。**
 >
-> 规范见 [`research/central_stability/v47_heldout_audit/SPEC.md`](../research/central_stability/v47_heldout_audit/SPEC.md)。
+> 规范见 [`src/research/central_stability/v47_heldout_audit/SPEC.md`](../src/research/central_stability/v47_heldout_audit/SPEC.md)。
 >
 > **同日 (2026-10-12) 论文侧闭环**:v47 的数字被写进合并稿 `reconstruct.tex` 新增的 **§6.3 "Scale-heterogeneous fusion: one large base and many small"** 与 `tab:scale-hetero`,并给 `tab:oos` 加了两行。起因是核查发现:摘要与引言两处都声称「scale-heterogeneous fusion gain 样本外存活」,而合并稿 v33/v34/v35 **出现 0 次**、无任何规模异构实验 —— **一条无支撑的头条主张**,恰是本文 §7 自己在反对的那类问题。已补实验而非删主张;中英文两稿 PDF 均编译通过(23 / 24 页)。详见 [`PAPER_README.md`](research_paper/PAPER_README.md)。
 

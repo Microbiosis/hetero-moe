@@ -20,7 +20,7 @@
 
 **打包/自检**（会复制到一个只含包内文件的干净目录里真编译一遍）:
 ```bash
-python3 tools/make_arxiv_package.py        # 重新打包 + 干净目录试编译
+python3 -m tools.artifacts.make_arxiv_package        # 重新打包 + 干净目录试编译
 # → "干净目录试编译: 通过 ✓, 27 页"
 ```
 打包工具会: 把 `reconstruct_arxiv.tex` 复制成 `arxiv/main.tex`（单一真源, 不留两份漂移）→
@@ -66,7 +66,7 @@ arXiv **会显示作者**, 所以 `reconstruct_arxiv.tex` 里的占位必须替�
     \\email <邮箱>
 }
 ```
-(改完重新 `python3 tools/make_arxiv_package.py` 重新打包, 并重编译一次核对首页。)
+(改完重新 `python3 -m tools.artifacts.make_arxiv_package` 重新打包, 并重编译一次核对首页。)
 
 TMLR 匿名评审版 (`reconstruct_tmlr.tex`) 里的作者块是宏包自动隐藏的, 不用动。
 
