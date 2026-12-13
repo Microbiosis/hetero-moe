@@ -1,0 +1,54 @@
+==== run_v41_capacity_audit ====
+============================================================================================
+V41.0 — 对齐器阶梯: 容量-泄漏双重审计
+============================================================================================
+6 臂 × 5 seed
+E2 关键构造: mixture-n1 与 attn 参数量应当完全相等
+评估口径: in-sample(v13 原口径) + held-out(同分布不同抽样)
+
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 28889.75it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 21975.40it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 5494.54it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.weight   | UNEXPECTED | 
+classifier.bias     | UNEXPECTED | 
+pooler.dense.bias   | MISSING    | 
+pooler.dense.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+seed |                   attn |             mixture-n1 |             mixture-n2 |             mixture-n4 |             mixture-n8 |                    mom
+--------------------------------------------------------------------------------------------

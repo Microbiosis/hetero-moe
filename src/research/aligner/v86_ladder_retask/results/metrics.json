@@ -1,0 +1,181 @@
+{
+  "generation": "86.0",
+  "slug": "v86_ladder_retask",
+  "script_sha256": "8adfae10fc55d179d1dacea5e37c9b7e70f140c326bda197e723a879a58deb23",
+  "seed": 2026,
+  "protocol": {
+    "targets": "t = normalize(mean_m Q_m h_m); Q_m 半正交给定 seed; 特征按训练集均值中心化",
+    "split": "同类不同噪声抽样: 训练 variant<6, 留出 variant>=6",
+    "split_kind": "noise-level holdout（同一批底座输入的不同抽样，非内容级留出）",
+    "steps": 150,
+    "seeds": 5,
+    "floor_definition": "只用训练集均值、与样本和位置都无关的常值预测器，在留出集上的 MSE"
+  },
+  "constant_floor": 0.0038406115490943193,
+  "arms": {
+    "linear": {
+      "runs": [
+        {
+          "seed": 0,
+          "train_mse": 0.028397224843502045,
+          "heldout_mse": 0.03719154745340347,
+          "untrained_train_mse": 0.37011295557022095,
+          "untrained_heldout_mse": 0.36978426575660706
+        },
+        {
+          "seed": 1,
+          "train_mse": 0.019695855677127838,
+          "heldout_mse": 0.020896801725029945,
+          "untrained_train_mse": 0.3660726845264435,
+          "untrained_heldout_mse": 0.36565354466438293
+        },
+        {
+          "seed": 2,
+          "train_mse": 0.05478164181113243,
+          "heldout_mse": 0.0555972158908844,
+          "untrained_train_mse": 0.3708924949169159,
+          "untrained_heldout_mse": 0.37027809023857117
+        },
+        {
+          "seed": 3,
+          "train_mse": 0.03916434571146965,
+          "heldout_mse": 0.039530519396066666,
+          "untrained_train_mse": 0.40932968258857727,
+          "untrained_heldout_mse": 0.408817321062088
+        },
+        {
+          "seed": 4,
+          "train_mse": 0.049331989139318466,
+          "heldout_mse": 0.050201673060655594,
+          "untrained_train_mse": 0.3962394893169403,
+          "untrained_heldout_mse": 0.3959777355194092
+        }
+      ],
+      "train_median": 0.03916434571146965,
+      "heldout_median": 0.039530519396066666
+    },
+    "mean": {
+      "runs": [
+        {
+          "seed": 0,
+          "train_mse": 0.0008868285221979022,
+          "heldout_mse": 0.0013553028693422675,
+          "untrained_train_mse": 0.29821377992630005,
+          "untrained_heldout_mse": 0.2989479601383209
+        },
+        {
+          "seed": 1,
+          "train_mse": 0.0007893695146776736,
+          "heldout_mse": 0.0012436391552910209,
+          "untrained_train_mse": 0.2639175057411194,
+          "untrained_heldout_mse": 0.26217028498649597
+        },
+        {
+          "seed": 2,
+          "train_mse": 0.0009227140690200031,
+          "heldout_mse": 0.001396370236761868,
+          "untrained_train_mse": 0.2691396176815033,
+          "untrained_heldout_mse": 0.2697562277317047
+        },
+        {
+          "seed": 3,
+          "train_mse": 0.0010123661486431956,
+          "heldout_mse": 0.0014728248352184892,
+          "untrained_train_mse": 0.25568926334381104,
+          "untrained_heldout_mse": 0.2556789815425873
+        },
+        {
+          "seed": 4,
+          "train_mse": 0.0008854762418195605,
+          "heldout_mse": 0.0013805337948724627,
+          "untrained_train_mse": 0.2305300235748291,
+          "untrained_heldout_mse": 0.23077185451984406
+        }
+      ],
+      "train_median": 0.0008868285221979022,
+      "heldout_median": 0.0013805337948724627
+    },
+    "attn": {
+      "runs": [
+        {
+          "seed": 0,
+          "train_mse": 0.00014319019101094455,
+          "heldout_mse": 0.00036279219784773886,
+          "untrained_train_mse": 0.12062463164329529,
+          "untrained_heldout_mse": 0.12062611430883408
+        },
+        {
+          "seed": 1,
+          "train_mse": 0.00014607186312787235,
+          "heldout_mse": 0.00036697849282063544,
+          "untrained_train_mse": 0.12194302678108215,
+          "untrained_heldout_mse": 0.12185019999742508
+        },
+        {
+          "seed": 2,
+          "train_mse": 0.00018145114881917834,
+          "heldout_mse": 0.0003766805457416922,
+          "untrained_train_mse": 0.1354268193244934,
+          "untrained_heldout_mse": 0.1351347416639328
+        },
+        {
+          "seed": 3,
+          "train_mse": 0.00018357386579737067,
+          "heldout_mse": 0.00038346811197698116,
+          "untrained_train_mse": 0.1580163687467575,
+          "untrained_heldout_mse": 0.15820610523223877
+        },
+        {
+          "seed": 4,
+          "train_mse": 0.0001515596522949636,
+          "heldout_mse": 0.0003626106772571802,
+          "untrained_train_mse": 0.1388271450996399,
+          "untrained_heldout_mse": 0.13849468529224396
+        }
+      ],
+      "train_median": 0.0001515596522949636,
+      "heldout_median": 0.00036697849282063544
+    },
+    "mixture": {
+      "runs": [
+        {
+          "seed": 0,
+          "train_mse": 1.3466878044710029e-05,
+          "heldout_mse": 2.5565052055753767e-05,
+          "untrained_train_mse": 0.006958670914173126,
+          "untrained_heldout_mse": 0.006956652272492647
+        },
+        {
+          "seed": 1,
+          "train_mse": 1.4526923223456834e-05,
+          "heldout_mse": 2.6182997316936962e-05,
+          "untrained_train_mse": 0.007092950399965048,
+          "untrained_heldout_mse": 0.007090211380273104
+        },
+        {
+          "seed": 2,
+          "train_mse": 1.4574158740288112e-05,
+          "heldout_mse": 2.64296104433015e-05,
+          "untrained_train_mse": 0.007283458486199379,
+          "untrained_heldout_mse": 0.007270525675266981
+        },
+        {
+          "seed": 3,
+          "train_mse": 1.371456528431736e-05,
+          "heldout_mse": 2.4997401851578616e-05,
+          "untrained_train_mse": 0.006792595610022545,
+          "untrained_heldout_mse": 0.006789048667997122
+        },
+        {
+          "seed": 4,
+          "train_mse": 1.992355646507349e-05,
+          "heldout_mse": 3.111035402980633e-05,
+          "untrained_train_mse": 0.006957835517823696,
+          "untrained_heldout_mse": 0.006961984559893608
+        }
+      ],
+      "train_median": 1.4526923223456834e-05,
+      "heldout_median": 2.6182997316936962e-05
+    }
+  }
+}

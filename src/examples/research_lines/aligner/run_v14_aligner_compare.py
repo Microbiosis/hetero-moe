@@ -39,10 +39,11 @@ def make_layer(aligner_kind, attn_pools, encoders):
         aligner = MixtureAligner(modal_dims=modal_dims, d_shared=D_SHARED,
                                   n_shared_experts=4, num_heads=4)
     elif aligner_kind == "linear":
+        # 2026-12-13 修复: CentralAugmentedFusionLayer 不接受 c1_alpha,
+        # 此前 5/5 seed 全部 TypeError, linear 臂从未跑出过数据, 汇总随后在空列表上崩溃。
         return CentralAugmentedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
             attn_pools=attn_pools, modal_dims=modal_dims,
-            c1_alpha=0.1,
         )
     return AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,

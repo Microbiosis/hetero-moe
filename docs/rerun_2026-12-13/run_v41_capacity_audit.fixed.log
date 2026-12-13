@@ -1,0 +1,87 @@
+==== run_v41_capacity_audit ====
+============================================================================================
+V41.0 — 对齐器阶梯: 容量-泄漏双重审计
+============================================================================================
+6 臂 × 5 seed
+E2 关键构造: mixture-n1 与 attn 参数量应当完全相等
+评估口径: in-sample(v13 原口径) + held-out(同分布不同抽样)
+
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 47052.55it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 36637.29it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 4712.11it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.bias     | UNEXPECTED | 
+classifier.weight   | UNEXPECTED | 
+pooler.dense.weight | MISSING    | 
+pooler.dense.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+seed |                   attn |             mixture-n1 |             mixture-n2 |             mixture-n4 |             mixture-n8 |                    mom
+--------------------------------------------------------------------------------------------
+   0 |   720,640 0.223/0.282 |   720,640 0.221/0.223 | 1,244,416 0.221/0.222 | 2,291,968 0.221/0.222 | 4,387,072 0.221/0.222 | 1,704,448 0.221/0.221
+   1 |   720,640 0.222/0.272 |   720,640 0.221/0.223 | 1,244,416 0.221/0.222 | 2,291,968 0.221/0.222 | 4,387,072 0.221/0.222 | 1,704,448 0.221/0.221
+   2 |   720,640 0.222/0.279 |   720,640 0.221/0.222 | 1,244,416 0.221/0.222 | 2,291,968 0.221/0.222 | 4,387,072 0.221/0.222 | 1,704,448 0.221/0.221
+   3 |   720,640 0.222/0.286 |   720,640 0.221/0.223 | 1,244,416 0.221/0.222 | 2,291,968 0.221/0.222 | 4,387,072 0.221/0.222 | 1,704,448 0.221/0.221
+   4 |   720,640 0.222/0.275 |   720,640 0.221/0.222 | 1,244,416 0.221/0.222 | 2,291,968 0.221/0.222 | 4,387,072 0.221/0.222 | 1,704,448 0.221/0.221
+--------------------------------------------------------------------------------------------
+
+(各臂共享的 AlignedFusionLayer 自带可训练参数 = 266,246; 表中只列**对齐器**参数量)
+
+均值 (in-sample / held-out):
+| arm | 参数量 | 相对 attn | in-sample MSE | held-out MSE | 泛化落差 |
+|---|---:|---:|---:|---:|---:|
+| attn | 720,640 | 1.00× | 0.2220 | 0.2790 | +0.0570 |
+| mixture-n1 | 720,640 | 1.00× | 0.2214 | 0.2226 | +0.0012 |
+| mixture-n2 | 1,244,416 | 1.73× | 0.2214 | 0.2221 | +0.0007 |
+| mom | 1,704,448 | 2.37× | 0.2214 | 0.2214 | +0.0000 |
+| mixture-n4 | 2,291,968 | 3.18× | 0.2214 | 0.2218 | +0.0004 |
+| mixture-n8 | 4,387,072 | 6.09× | 0.2214 | 0.2216 | +0.0002 |
+
+=== E2 裁决: 等容量对 (attn vs mixture-n1) ===
+  参数量: 720,640 == 720,640  ✓ 容量严格相同
+  in-sample: attn 0.2220 vs mixture-n1 0.2214  → mixture 优 +0.3%
+  held-out : attn 0.2790 vs mixture-n1 0.2226  → mixture 优 +20.2%
+
+=== 泄漏裁决: in-sample 与 held-out 的落差 ===
+  attn           落差 +0.0570 (+25.7%)
+  mixture-n1     落差 +0.0012 (+0.5%)
+  mixture-n2     落差 +0.0007 (+0.3%)
+  mom            落差 +0.0000 (+0.0%)
+  mixture-n4     落差 +0.0004 (+0.2%)
+  mixture-n8     落差 +0.0002 (+0.1%)
+============================================================================================
+写入: E:\hetero-moe\src\research\aligner\v41_capacity_audit\results\raw.json

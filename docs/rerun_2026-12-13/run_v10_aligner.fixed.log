@@ -1,0 +1,97 @@
+==== run_v10_aligner ====
+==============================================================================
+V10.0 语义对齐器 vs v9.0 线性 P_m — 跨架构基准
+==============================================================================
+3 变体 × 5 seeds = 15 个 run
+
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 54531.33it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 36622.75it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 4678.72it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.weight   | UNEXPECTED | 
+classifier.bias     | UNEXPECTED | 
+pooler.dense.bias   | MISSING    | 
+pooler.dense.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+每个 mode × 5 seeds
+  [seed 0] mode=v9-linear ...
+  [ v9-linear seed 0] fuse=0.4184
+  [seed 1] mode=v9-linear ...
+  [ v9-linear seed 1] fuse=0.5777
+  [seed 2] mode=v9-linear ...
+  [ v9-linear seed 2] fuse=0.4240
+  [seed 3] mode=v9-linear ...
+  [ v9-linear seed 3] fuse=0.4849
+  [seed 4] mode=v9-linear ...
+  [ v9-linear seed 4] fuse=0.8295
+  [seed 0] mode=v10-mean ...
+  [  v10-mean seed 0] fuse=0.2329
+  [seed 1] mode=v10-mean ...
+  [  v10-mean seed 1] fuse=0.2223
+  [seed 2] mode=v10-mean ...
+  [  v10-mean seed 2] fuse=0.2223
+  [seed 3] mode=v10-mean ...
+  [  v10-mean seed 3] fuse=0.2226
+  [seed 4] mode=v10-mean ...
+  [  v10-mean seed 4] fuse=0.2223
+  [seed 0] mode=v10-attn ...
+  [  v10-attn seed 0] fuse=0.2217
+  [seed 1] mode=v10-attn ...
+  [  v10-attn seed 1] fuse=0.2218
+  [seed 2] mode=v10-attn ...
+  [  v10-attn seed 2] fuse=0.2218
+  [seed 3] mode=v10-attn ...
+  [  v10-attn seed 3] fuse=0.2217
+  [seed 4] mode=v10-attn ...
+  [  v10-attn seed 4] fuse=0.2220
+
+==============================================================================
+        mode |  fuse MSE |   vs linear
+------------------------------------------------------------------------------
+   v9-linear |    0.5469 |       +0.0%
+    v10-mean |    0.2245 |      +59.0%
+    v10-attn |    0.2218 |      +59.4%
+==============================================================================
+
+结论:
+  v9-linear (P_m):          0.5469
+  v10-mean (跨底座均值):     0.2245  (Δ vs linear: -0.3224)
+  v10-attn (跨底座注意力):   0.2218  (Δ vs linear: -0.3251)
+
+✅ 语义对齐路线有效: attn < mean < linear

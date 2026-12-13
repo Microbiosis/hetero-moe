@@ -1,0 +1,98 @@
+==== run_v15_mom_compare ====
+==============================================================================
+V15.0 — Mixture of Mixture 嵌套对齐器 端到端对照
+==============================================================================
+3 变体 × 5 seeds = 15 run
+核心判断: mom < mixture < attn ? 嵌套对齐器是否比单层更好?
+
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 35477.20it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 27470.88it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 4572.98it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.bias     | UNEXPECTED | 
+classifier.weight   | UNEXPECTED | 
+pooler.dense.bias   | MISSING    | 
+pooler.dense.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+每个 mode × 5 seeds
+  [seed 0] aligner=attn ...
+  [    attn seed 0] fuse=0.2235
+  [seed 1] aligner=attn ...
+  [    attn seed 1] fuse=0.2217
+  [seed 2] aligner=attn ...
+  [    attn seed 2] fuse=0.2217
+  [seed 3] aligner=attn ...
+  [    attn seed 3] fuse=0.2217
+  [seed 4] aligner=attn ...
+  [    attn seed 4] fuse=0.2221
+  [seed 0] aligner=mixture ...
+  [ mixture seed 0] fuse=0.2214
+  [seed 1] aligner=mixture ...
+  [ mixture seed 1] fuse=0.2214
+  [seed 2] aligner=mixture ...
+  [ mixture seed 2] fuse=0.2214
+  [seed 3] aligner=mixture ...
+  [ mixture seed 3] fuse=0.2214
+  [seed 4] aligner=mixture ...
+  [ mixture seed 4] fuse=0.2214
+  [seed 0] aligner=mom ...
+  [     mom seed 0] fuse=0.2216
+  [seed 1] aligner=mom ...
+  [     mom seed 1] fuse=0.2214
+  [seed 2] aligner=mom ...
+  [     mom seed 2] fuse=0.2214
+  [seed 3] aligner=mom ...
+  [     mom seed 3] fuse=0.2214
+  [seed 4] aligner=mom ...
+  [     mom seed 4] fuse=0.2214
+
+==============================================================================
+      mode |  fuse MSE |    vs attn
+------------------------------------------------------------------------------
+      attn |    0.2222 |      +0.0%
+   mixture |    0.2214 |      +0.4%
+       mom |    0.2214 |      +0.3%
+==============================================================================
+
+结论:
+  attn (v10):       0.2222
+  mixture (v13):    0.2214
+  mom (v15):        0.2214
+
+✅ mom 比 attn 改善, 但可能不优于 mixture (饱和信号)

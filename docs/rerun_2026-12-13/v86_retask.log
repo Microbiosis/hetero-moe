@@ -1,0 +1,80 @@
+==============================================================================
+V86.0 — 对齐器阶梯的任务重构（非退化目标 + 留出评估）
+==============================================================================
+4 臂 × 5 seeds × 150 steps；训练 18 / 留出 6 样本
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 35519.51it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 21980.63it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 4676.03it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.bias     | UNEXPECTED | 
+classifier.weight   | UNEXPECTED | 
+pooler.dense.bias   | MISSING    | 
+pooler.dense.weight | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+参数量: 训练 18 / 留出 6
+常值预测器（只用训练集均值）held-out MSE = 0.003841
+  [ linear seed 0] train=0.0284 held=0.0372 (untrained held=0.3698)
+  [ linear seed 1] train=0.0197 held=0.0209 (untrained held=0.3657)
+  [ linear seed 2] train=0.0548 held=0.0556 (untrained held=0.3703)
+  [ linear seed 3] train=0.0392 held=0.0395 (untrained held=0.4088)
+  [ linear seed 4] train=0.0493 held=0.0502 (untrained held=0.3960)
+  [   mean seed 0] train=0.0009 held=0.0014 (untrained held=0.2989)
+  [   mean seed 1] train=0.0008 held=0.0012 (untrained held=0.2622)
+  [   mean seed 2] train=0.0009 held=0.0014 (untrained held=0.2698)
+  [   mean seed 3] train=0.0010 held=0.0015 (untrained held=0.2557)
+  [   mean seed 4] train=0.0009 held=0.0014 (untrained held=0.2308)
+  [   attn seed 0] train=0.0001 held=0.0004 (untrained held=0.1206)
+  [   attn seed 1] train=0.0001 held=0.0004 (untrained held=0.1219)
+  [   attn seed 2] train=0.0002 held=0.0004 (untrained held=0.1351)
+  [   attn seed 3] train=0.0002 held=0.0004 (untrained held=0.1582)
+  [   attn seed 4] train=0.0002 held=0.0004 (untrained held=0.1385)
+  [mixture seed 0] train=0.0000 held=0.0000 (untrained held=0.0070)
+  [mixture seed 1] train=0.0000 held=0.0000 (untrained held=0.0071)
+  [mixture seed 2] train=0.0000 held=0.0000 (untrained held=0.0073)
+  [mixture seed 3] train=0.0000 held=0.0000 (untrained held=0.0068)
+  [mixture seed 4] train=0.0000 held=0.0000 (untrained held=0.0070)
+
+     arm |     train |  held-out |  vs floor
+----------------------------------------------
+  linear |    0.0392 |    0.0395 |    10.29x
+    mean |    0.0009 |    0.0014 |     0.36x
+    attn |    0.0002 |    0.0004 |     0.10x
+ mixture |    0.0000 |    0.0000 |     0.01x
+   floor |         - |    0.0038 |     1.00x
+==============================================================================
+写入: E:\hetero-moe\src\research\aligner\v86_ladder_retask\results\metrics.json

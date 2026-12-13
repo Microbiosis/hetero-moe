@@ -14,7 +14,8 @@
 
 1. **链 1 — `V8Trainer` 彻底遗漏 `layer.aligner` 与 `layer.alphas_attn`（波及 `v7–v41`）**
    - `src/research/routing_evolution/v8_central/trainer.py:26–88`（及 `v7_attention/trainer.py:26–80`）的优化器参数组从未纳入 `layer.aligner.parameters()` 与 `layer.alphas_attn`。导致 `v10, v12, v13, v14, v15, v16, v17, v18, v32, v40, v41` 中全部对齐器（`CrossArchMeanAligner`/`CrossArchAttnAligner`/`MixtureAligner`/`MoMAligner`）均处于 **100% 未训练的随机初始化状态**。
-   - **直接影响**：`v10` 对齐器阶梯及 `v41_capacity_audit` 号称“等容量 `mixture-n1` 胜 `attn` +25%”实为两个未训练随机投影器的比较（叠加链 2 串扰与多层线性方差收缩）。
+   - **直接影响**：`v10` 对齐器阶梯及 `v41_capacity_audit` 号称“等容量 `mixture-n1` 胜 `attn` +25%”实为两个未训练随机投影器的比较（叠加链 2 串扰与多层线性方差收缩）。   - **修复状态（2026-12-13）**：`build_v8_param_groups` 已补 `layer.aligner` / `layer.alphas_attn` 参数组（`LR_ALIGNER=1e-3`，`train_aligner=False` 可逐位复现旧行为），回归测试 `tests/regressions/test_v8_trainer_aligner_regression.py`（修复前 2 红 / 修复后 2 绿）。重跑 v10/v14/v15/v41 的结论比缺陷本身更重：**训练后四个臂全部塌到常值（类别先验）预测器的解析地板 `0.221354`**，即「对齐器阶梯」这根尺子本身退化，记录值 0.48/0.34/0.26 量的是随机初始化离平凡解的距离。详见 `docs/rerun_2026-12-13/FINDINGS.md`。`v7_attention/trainer.py:26–80` 的同类遗漏**仍未修**（v7 线不在这次重跑范围内）。
+
 2. **链 2 — 全局可变 `attn_pools = make_pools(encoders)` 跨臂 / 跨 seed 权重串扰与提前冻结（波及 `v8–v47` 约 35 个 runner）**
    - `src/examples/run_v*.py`（`v8, v8.1, v9, v10, v12–v22, v25–v29, v32(×4), v40–v45, v47`）均在 `main()` 顶层仅调用一次 `make_pools(encoders)`，各层按引用持有可变 `AttnPool.W_o`。
    - 一方面，后续臂/seed 继承前臂已训练（或在 `v47` `v12/v20` 中发散至 `MSE=83,678`）的 `W_o`；另一方面，蒸馏线（`v16, v17, v18, v32, v40`）在首个教师训完后设置 `p.requires_grad = False`，**永久冻结后续全部臂与 `seed >= 1` 的 `W_o`**。

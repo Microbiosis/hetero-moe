@@ -8,7 +8,7 @@
   "generation": {
     "one_mechanism_added": "不引入新机制; 加入 (a) 对齐器容量的解析式与等容量配对 (MixtureAligner n_shared_experts=1 恰等于 CrossArchAttnAligner 的 720,640 参数), (b) held-out 评估口径(同分布不同抽样), 用于把『设计』从『规模』里剥出来",
     "parent": "13.0",
-    "children": []
+    "children": ["86.0"]
   },
   "lineage": {
     "line_parent": "10.0",

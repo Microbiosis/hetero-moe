@@ -17,7 +17,8 @@ import subprocess
 import tarfile
 import tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# src 布局迁移后: <repo>/src/tools/artifacts/ 本文件 → 上跳 3 层才是仓库根
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 PAPER = os.path.join(ROOT, "docs/research_paper")
 
 # 包内必须带的文件 (相对 docs/research_paper/arxiv 这个"上传目录")

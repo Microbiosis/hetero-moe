@@ -2,7 +2,7 @@
 
 > 异构架构底座做专家的 MoE — Heterogeneous-Bases Mixture-of-Experts
 > 核心主包: **hetero_moe v5.1**（向下兼容 v4.0/v5.0，包含真异构专家内部非线性子层 LoRA、向量化预筛真稀疏、训练容量截断 STE、双端 INT4 伪量化、可微 TensorParallelSwiGLU、Phase 1→2 动量保留、脑启发去坍缩局部接口 `DeCollapsedLocalInterface` 及防泄漏门禁 `DownstreamEvalGate`）
-> 研究演进: **v4.0 → v85 (9 条治理研究线 + 1 个脑启发独立实验域, 79 个世代包: research 76 + archive 3)**
+> 研究演进: **v4.0 → v86 (9 条治理研究线 + 1 个脑启发独立实验域, 80 个世代包: research 77 + archive 3)**
 > GitHub: https://github.com/Microbiosis/hetero-moe
 
 **产物入口**
@@ -12,8 +12,9 @@
 | **可加载的模型** | [HeteroMoEProjSpace-v2](https://huggingface.co/redmingwei/HeteroMoEProjSpace-v2) · 645.19M |
 | **HF 全部产物** | [Hetero-MoE 研究档案 Collection](https://huggingface.co/collections/redmingwei/hetero-moe-6ae6b67d79b0423227575c99) · 7 个仓库（4 model + 3 dataset） |
 | **仓库逐个说明** | [`docs/HF_ARTIFACTS.md`](docs/HF_ARTIFACTS.md) |
-| **最新一代（v85.0）** | [`src/research/weight_fusion/v85_true_model_downstream_gate/`](src/research/weight_fusion/v85_true_model_downstream_gate/) — **真预训练异构底座（`Qwen2.5-0.5B-Instruct` 24L + `BERT-L4`）的 `AG_News` 分类与 16 类潜在下一状态预测门禁（`hetero_moe v5.1`，裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`）**：修正 Top-1 稀疏路由、custom 权重量化、文档簇 Bootstrap 与潜在状态目标口径后，分类 `v5.1=0.7018` vs 最强静态基线 `0.6140`（`+8.77pp`），但文档簇准确率 95% CI 下界为 `0.0000`，分类门禁 FAIL；16 类潜在下一状态预测 `NLL=2.4551`、`perplexity=11.6478` vs 最强单底座 `12.7528`（`-8.67%`，CI `[+0.0540,+0.1303]`），PASS；工程审计 PASS（custom 权重量化差异 `2.84e-4`，脑接口一致性 `0.0374<0.05`，幅值比 `1.0000`）。 |
-| **上一代（v84.0）** | [`src/research/weight_fusion/v84_inherent_flaw_remediation/`](src/research/weight_fusion/v84_inherent_flaw_remediation/) — **全历史固有缺陷实证审计与 `hetero_moe v5.0` 系统修复（裁决 `REMEDIATION_PASS`）**：揭露并修复 `v62` 无约束 `fit_shared` 随机矩阵假象（`2-W CKA=0.9714`、`eff_rank=5.36/64`）、`v83` P5d 标签覆盖循环论证（人为压低 `85.5%` 串扰）与 `O(256)` 欠定性；在主包 `v5.0` 实现真异构专家、真稀疏分派、`grad_checkpoint` 真省显存、低秩向量门控（路由 Jacobian 秩 `1 → 17` 破 `v55` 定理 3）与可选 LoRA 破纯冻结 $\beta$ 墙；在受控多锚点下游门禁 `DownstreamEvalGate` 上实现分类（`0.9111` vs `v4_2exp 0.5889` / `best_single 0.4778`）与序列 LM PPL（`4.259` vs `best_single 8.054`, `-47.1%`）双 `PASS` |
+| **最新一代（v86.0）** | [`src/research/aligner/v86_ladder_retask/`](src/research/aligner/v86_ladder_retask/) — **对齐器阶梯的任务重构（裁决 `pass`）**：旧阶梯的四臂从未训练对齐器、目标类内恒定（常值地板 `0.221354`），修复后全部塌到地板；本代换成非退化目标与噪声级留出，四臂严格排序（mixture `2.6e-5` < attn `3.7e-4` < mean `1.4e-3` < 常值地板 `3.8e-3` < linear `4.0e-2`）。**注意：度量的是表征拟合，不是语义对齐**（见 `docs/V86_0_LADDER_RETASK.md`）。 |
+| **上一代（v85.0）** | [`src/research/weight_fusion/v85_true_model_downstream_gate/`](src/research/weight_fusion/v85_true_model_downstream_gate/) — **真预训练异构底座（`Qwen2.5-0.5B-Instruct` 24L + `BERT-L4`）的 `AG_News` 分类与 16 类潜在下一状态预测门禁（`hetero_moe v5.1`，裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`）**：修正 Top-1 稀疏路由、custom 权重量化、文档簇 Bootstrap 与潜在状态目标口径后，分类 `v5.1=0.7018` vs 最强静态基线 `0.6140`（`+8.77pp`），但文档簇准确率 95% CI 下界为 `0.0000`，分类门禁 FAIL；16 类潜在下一状态预测 `NLL=2.4551`、`perplexity=11.6478` vs 最强单底座 `12.7528`（`-8.67%`，CI `[+0.0540,+0.1303]`），PASS；工程审计 PASS（custom 权重量化差异 `2.84e-4`，脑接口一致性 `0.0374<0.05`，幅值比 `1.0000`）。 |
+| **前代（v84.0）** | [`src/research/weight_fusion/v84_inherent_flaw_remediation/`](src/research/weight_fusion/v84_inherent_flaw_remediation/) — **全历史固有缺陷实证审计与 `hetero_moe v5.0` 系统修复（裁决 `REMEDIATION_PASS`）**：揭露并修复 `v62` 无约束 `fit_shared` 随机矩阵假象（`2-W CKA=0.9714`、`eff_rank=5.36/64`）、`v83` P5d 标签覆盖循环论证（人为压低 `85.5%` 串扰）与 `O(256)` 欠定性；在主包 `v5.0` 实现真异构专家、真稀疏分派、`grad_checkpoint` 真省显存、低秩向量门控（路由 Jacobian 秩 `1 → 17` 破 `v55` 定理 3）与可选 LoRA 破纯冻结 $\beta$ 墙；在受控多锚点下游门禁 `DownstreamEvalGate` 上实现分类（`0.9111` vs `v4_2exp 0.5889` / `best_single 0.4778`）与序列 LM PPL（`4.259` vs `best_single 8.054`, `-47.1%`）双 `PASS` |
 | **前序管道代（v83.0）** | [`src/research/weight_fusion/v83_s4_aligned_pipe/`](src/research/weight_fusion/v83_s4_aligned_pipe/) — S4-AP 管道（5/6 机制通过，仅 P2′ `p=0.1256` 未过，裁决 `S4AP_FAIL`；见 [`docs/V83_0_S4_ALIGNED_PIPE.md`](docs/V83_0_S4_ALIGNED_PIPE.md)） |
 | **主线第一代** | [`src/research/weight_fusion/v75_weight_conjugation/`](src/research/weight_fusion/v75_weight_conjugation/) — 槽级共轭的权重级有效性检验，**负结果**（G2 未成立，见 §4.7） |
 | **v63–v74 登记批次** | [`src/research/aligner/`](src/research/aligner/) · 12 代补齐为世代包（SPEC + MANIFEST + 指标快照 + 权威测试） |
@@ -29,7 +30,7 @@
   - 早期纯冻结随机投影增益（`v6/v7/v33`）与单师蒸馏 `+47.5%/+50%`（`v16/v21`）已分别被 `v50/v51/v54` 与 `v32/v42` 审计撤回；`v62` 无约束 `fit_shared` 也被 `v84` 证伪为随机矩阵可复现的秩塌缩伪像
   - `hetero_moe v5.1` + `v84/v85` 建立**真异构专家内部非线性子层 LoRA + Top-1 真稀疏 + 低秩向量门控 + 训练去常数锁相/脑启发 `DeCollapsedLocalInterface` + 内生跨层自洽度路由 + 强制防泄漏门禁 `DownstreamEvalGate`**。修正口径后，v85 真实 `AG_News` 分类准确率 `0.7018` 高于最强静态基线 `0.6140`，但文档簇 CI 下界为 0，未达显著；16 类潜在下一状态预测显著优于最强单底座（`-8.67%`），工程审计通过；总裁判为 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`
 - **测试状态**: 核心主包 `tests/core/` + `tests/governance/` + `tests/research/` + `tests/regressions/` 全绿；由 `./run.sh` 递归扫描 `tests/**/test_*.py`
-- **结构与自包含校验**: `python -m tools.governance.validate_generations` → **79 包 / 错误 0**（含非治理子域/内嵌 `.venv`/膨胀包透明审计）；`python -m tools.governance.check_self_containment --strict` → **76/76**（含静态 + 动态加载全扫描，历史 SHA256 锁定包的动态依赖公开登记在案，新增未登记动态跨线直接判红）
+- **结构与自包含校验**: `python -m tools.governance.validate_generations` → **80 包 / 错误 0**（含非治理子域/内嵌 `.venv`/膨胀包透明审计）；`python -m tools.governance.check_self_containment --strict` → **77/77**（含静态 + 动态加载全扫描，历史 SHA256 锁定包的动态依赖公开登记在案，新增未登记动态跨线直接判红）
 - **泄漏审计**: **76/76 全部结清**（`src/research/` 下 76 个世代包全有 `leakage_audit.status`，无 pending；`src/archive/` 下 3 个老包不计入）。见 [`docs/LEAKAGE_AUDIT_CHAIN.md`](docs/LEAKAGE_AUDIT_CHAIN.md)
 - **注**(2026-10-11 更新):`src/research/scale_heterogeneous/`、`results/`、`src/archive/`、`docs/_archive/` 原为公开排除(理由是依赖专有辅助模型)。经核实所依赖的四个模型 (EverMind-AI/MSA-4B、skillcorpus-embedding-0.6b、skillcorpus-reranker-0.6b、occams/Xiaomi-TabLDM) **全部公开可下**,排除理由已不成立,四个目录均已恢复入库。
 - **论文**(2026-10-12 更新):`microfusion` + `paper` 已合并重构为单一长稿 `docs/research_paper/reconstruct.tex` / `reconstruct_zh.tex`(23 / 24 页),旧稿三份 `.tex` 标记 DEPRECATED。v47 审计使摘要里一条无支撑的「规模异构增益存活」主张暴露出来,已补 §6.3 实验。入口见 [`docs/research_paper/PAPER_README.md`](docs/research_paper/PAPER_README.md)。
@@ -131,7 +132,7 @@ bash run.sh v85                                        # v85 真模型权威测�
 bash run.sh eval-gate                                  # 防泄漏下游门禁自检
 bash run.sh status                                     # 重建 docs/CURRENT_STATUS.md
 bash run.sh doccheck                                   # 文档口径一致性检查
-bash run.sh test                                       # 全仓 98 个测试文件
+bash run.sh test                                       # 全仓 100 个测试文件
 bash run.sh verify                                     # doccheck + test + L1 + L2 综合验收
 ```
 
@@ -143,7 +144,7 @@ bash run.sh verify                                     # doccheck + test + L1 + 
 | 沙箱维度 | D ≤ 128 |
 | §8.1 真实验收 | 需 A100-80G + 0.5B 模型 (本沙箱不替代) |
 | 运行底座 | Linux / Windows (Python 3.11+, PyTorch 2.x, CPU-only 可复现) |
-| 测试 | 98 个测试文件 / 868 项检查 ALL GREEN ✓；79/79 世代包治理校验通过 |
+| 测试 | 100 个测试文件；最近一次全量 868 项 ALL GREEN（2026-12-03，新增回归测试后未复跑全量）；80/80 世代包治理校验通过 |
 
 ## V&V 矩阵
 

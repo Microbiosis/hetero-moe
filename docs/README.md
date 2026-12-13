@@ -8,6 +8,7 @@
 - [LINKS.md](LINKS.md) — 模型、数据集与可视化产物链接
 - [ROADMAP.md](ROADMAP.md) — 后续研究路线
 - [EVOLUTION.md](EVOLUTION.md) — 项目演进与历史审计
+- [PROBLEM_REPORT_2026-12-13.md](PROBLEM_REPORT_2026-12-13.md) — 一次性问题诊断（2026-12-13）：论文口径与勘误冲突、主线关卡、v85 功效、仓库卫生
 
 ## 协议与治理
 

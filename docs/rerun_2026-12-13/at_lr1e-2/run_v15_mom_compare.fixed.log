@@ -1,0 +1,98 @@
+==== run_v15_mom_compare ====
+==============================================================================
+V15.0 — Mixture of Mixture 嵌套对齐器 端到端对照
+==============================================================================
+3 变体 × 5 seeds = 15 run
+核心判断: mom < mixture < attn ? 嵌套对齐器是否比单层更好?
+
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 70988.22it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 27467.61it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 4543.76it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.bias     | UNEXPECTED | 
+classifier.weight   | UNEXPECTED | 
+pooler.dense.weight | MISSING    | 
+pooler.dense.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+每个 mode × 5 seeds
+  [seed 0] aligner=attn ...
+  [    attn seed 0] fuse=330.9772
+  [seed 1] aligner=attn ...
+  [    attn seed 1] fuse=1.1052
+  [seed 2] aligner=attn ...
+  [    attn seed 2] fuse=595.1288
+  [seed 3] aligner=attn ...
+  [    attn seed 3] fuse=0.2748
+  [seed 4] aligner=attn ...
+  [    attn seed 4] fuse=41302.1581
+  [seed 0] aligner=mixture ...
+  [ mixture seed 0] fuse=0.2222
+  [seed 1] aligner=mixture ...
+  [ mixture seed 1] fuse=0.2226
+  [seed 2] aligner=mixture ...
+  [ mixture seed 2] fuse=0.2424
+  [seed 3] aligner=mixture ...
+  [ mixture seed 3] fuse=0.2219
+  [seed 4] aligner=mixture ...
+  [ mixture seed 4] fuse=0.2237
+  [seed 0] aligner=mom ...
+  [     mom seed 0] fuse=82339261381443961311452098199552.0000
+  [seed 1] aligner=mom ...
+  [     mom seed 1] fuse=0.5705
+  [seed 2] aligner=mom ...
+  [     mom seed 2] fuse=27.2110
+  [seed 3] aligner=mom ...
+  [     mom seed 3] fuse=220267112850947156866925338820608.0000
+  [seed 4] aligner=mom ...
+  [     mom seed 4] fuse=33277713374319072699848341848064.0000
+
+==============================================================================
+      mode |  fuse MSE |    vs attn
+------------------------------------------------------------------------------
+      attn | 8445.9288 |      +0.0%
+   mixture |    0.2266 |    +100.0%
+       mom | 67176817521342039076365081247744.0000 | -795375131823147434564869160960.0%
+==============================================================================
+
+结论:
+  attn (v10):       8445.9288
+  mixture (v13):    0.2266
+  mom (v15):        67176817521342039076365081247744.0000
+
+⚠ mom 与 mixture/attn 接近 (饱和或回退)
