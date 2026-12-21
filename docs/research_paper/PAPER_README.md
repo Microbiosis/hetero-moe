@@ -9,7 +9,7 @@
 > `[preprint]` 选项 (显示作者、去掉 TMLR 字样), 见 `reconstruct_arxiv.tex` 与 `ARXIV_SUBMISSION.md`。
 > TMLR/JMLR 版式仍保留 (`reconstruct_tmlr.tex`), 以后若要投随时可用。
 >
-> **Status:** 合并稿已成型(2026-10-11 由 `microfusion` + `paper` 合并重构);2026-10-12 补入 §6.3 规模异构实验并消除一处无支撑主张。2026-11-22 补入 v84/v85 审计附录(`app:v84`:v5.0/v5.1 修复 + 真实预训练异构底座门控)。**2026-12-02 补入 `sec:crossmodel` 一节**——跨模型信息流线 v75–v83 十代证伪链(正文级一节 + `tab:crossmodel`)。**2026-12-03 修正 v85 路由/量化/统计口径并重写结论**：分类门禁 FAIL、16 类潜在下一状态预测 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`；四稿(英 / arXiv / 中文 / TMLR)已同步重编译:`reconstruct.pdf` 27 页 / `reconstruct_arxiv.pdf` 28 页 / `reconstruct_zh.pdf` 28 页 / `reconstruct_tmlr.pdf` 28 页,arXiv 包干净目录试编译通过。venue 已定为 arXiv 预印本,投稿包与表单见 `ARXIV_SUBMISSION.md`。**2026-12-13 撤回对齐器阶梯**：审计发现 v10/v14/v15/v41 的优化器参数组从未包含对齐器（勘误链 1），修复并重跑后四臂全部塌到常值预测器地板 `0.221354`，摘要、贡献条目、§5.2、`tab:oos`、结论与中文稿已同步撤回该证据；四稿重编译 28/28/28/28 页，arXiv 包重建通过。复算记录见 `docs/rerun_2026-12-13/FINDINGS.md`。
+> **Status:** 合并稿已成型(2026-10-11 由 `microfusion` + `paper` 合并重构);2026-10-12 补入 §6.3 规模异构实验并消除一处无支撑主张。2026-11-22 补入 v84/v85 审计附录(`app:v84`:v5.0/v5.1 修复 + 真实预训练异构底座门控)。**2026-12-02 补入 `sec:crossmodel` 一节**——跨模型信息流线 v75–v83 十代证伪链(正文级一节 + `tab:crossmodel`)。**2026-12-03 修正 v85 路由/量化/统计口径并重写结论**：分类门禁 FAIL、16 类潜在下一状态预测 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`。**2026-12-13 撤回对齐器阶梯**：审计发现 v10/v14/v15/v41 的优化器参数组从未包含对齐器（勘误链 1），修复并重跑后四臂全部塌到常值预测器地板 `0.221354`，摘要、贡献条目、§5.2、`tab:oos`、结论与中文稿已同步撤回该证据。**2026-12-21**：补入 `v87–v94`、`V7Trainer` 修复及勘误链 1/2/3/5 代码级闭环说明（`4ccfea9` / `4dbb9c1`，历史表格数字原貌保留），四稿已干净重编（实测 `pdfinfo`）：`reconstruct.pdf` **28 页** / `reconstruct_arxiv.pdf` **28 页** / `reconstruct_zh.pdf` **29 页** / `reconstruct_tmlr.pdf` **28 页**，arXiv 包 `28 页` 干净目录试编译通过。复算记录见 `docs/rerun_2026-12-13/FINDINGS.md` 与 `docs/rerun_2026-12-21/`。
 
 > 🚨 **2026-10-12 记录的一处自查**:合并稿曾在摘要与引言声称「scale-heterogeneous fusion gain 样本外存活」,
 > 而正文 v33/v34/v35 出现 0 次、无任何规模异构实验。已补 §6.3 + `tab:scale-hetero` +
@@ -25,15 +25,15 @@ This README is the entry point for everything paper-related under `<repo>/docs/r
 
 | File | Role | Status |
 |---|---|---|
-| [`reconstruct.tex`](./reconstruct.tex) | 英文 LaTeX 源 | 869 行,0 编译错误 |
-| [`reconstruct_arxiv.tex`](./reconstruct_arxiv.tex) | **arXiv 正式稿**源(TMLR `[preprint]`) | 878 行,正文与英文稿逐字一致、仅模板层不同,0 编译错误 |
-| [`reconstruct_zh.tex`](./reconstruct_zh.tex) | 中文 LaTeX 源 | 797 行,0 编译错误,中英术语对齐 |
-| [`reconstruct_tmlr.tex`](./reconstruct_tmlr.tex) | TMLR/JMLR 备用版式源 | 875 行,0 编译错误 |
+| [`reconstruct.tex`](./reconstruct.tex) | 英文 LaTeX 源 | 883 行,0 编译错误 |
+| [`reconstruct_arxiv.tex`](./reconstruct_arxiv.tex) | **arXiv 正式稿**源(TMLR `[preprint]`) | 892 行,正文与英文稿逐字一致、仅模板层不同,0 编译错误 |
+| [`reconstruct_zh.tex`](./reconstruct_zh.tex) | 中文 LaTeX 源 | 811 行,0 编译错误,中英术语对齐 |
+| [`reconstruct_tmlr.tex`](./reconstruct_tmlr.tex) | TMLR/JMLR 备用版式源 | 889 行,0 编译错误 |
 | [`reconstruct.bib`](./reconstruct.bib) | BibTeX | **43 条**(microfusion 37 + paper 10 去重) |
-| [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 614 KB,**28 页** |
-| [`reconstruct_arxiv.pdf`](./reconstruct_arxiv.pdf) | arXiv 版 PDF | 890 KB,**28 页** |
-| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | **29 页** |
-| [`reconstruct_tmlr.pdf`](./reconstruct_tmlr.pdf) | TMLR 备用版式 PDF | 887 KB,**28 页** |
+| [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 621 KB,**28 页** |
+| [`reconstruct_arxiv.pdf`](./reconstruct_arxiv.pdf) | arXiv 版 PDF | 924 KB,**28 页** |
+| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | 1818 KB,**29 页** |
+| [`reconstruct_tmlr.pdf`](./reconstruct_tmlr.pdf) | TMLR 备用版式 PDF | 921 KB,**28 页** |
 | [`arxiv/`](./arxiv/) + [`arxiv_package.tar.gz`](./arxiv_package.tar.gz) | **arXiv 投稿包**(上传这个) | 10 个文件,0.29 MB,干净目录试编译通过(28 页) |
 | [`ARXIV_SUBMISSION.md`](./ARXIV_SUBMISSION.md) | arXiv 表单清单 | Title / Abstract / Categories / License;作者真名待填 |
 | [`MERGED_OUTLINE.md`](./MERGED_OUTLINE.md) | 合并大纲 | 合并来源、章节结构、关键改动表、venue 决策 |
@@ -75,7 +75,7 @@ xelatex -interaction=nonstopmode reconstruct_zh.tex && xelatex -interaction=nons
 | 名称 | 中文 | 位置 | 可证伪方式 |
 |---|---|---|---|
 | 可分解的异构性 | 每个组件可独立开关,所以每次消融都是改一个 flag | §1.4 (1) | 把组件焊死成不可拆分 |
-| 对齐器阶梯与其天花板 | linear < mean < attention < mixture,等容量对照证明是设计而非规模 | §6.4 (`tab:ladder`) | 等容量下阶梯反转 |
+| 对齐器阶梯与其天花板 | 已撤回（链 1）：修复后全塌至 `0.221354`；`v88/v90` 检索语义协议下反转 | §6.4 (`tab:ladder`) | 等容量检索语义协议（已反转） |
 | G1–G5 与三条定理 | 门控式是唯一同时满足完美退化/保序/有界/低开销的中枢模式 | §4.2 | 构造反例推翻任一 G |
 | 嵌合蒸馏的泄漏分解 | 「学生超教师」全部归因于 0.3 直接目标项 | §6.8 | 在无直接目标项下复现该裕度 |
 
@@ -84,9 +84,9 @@ xelatex -interaction=nonstopmode reconstruct_zh.tex && xelatex -interaction=nons
 | 名称 | in-sample | 样本外 | 判定 |
 |---|---:|---:|:---:|
 | attention 通路优势 | +82.7% | +70.6% | **存活** |
-| 对齐器阶梯天花板 | 相对 attn +36.5% | 容量匹配 | **存活** |
+| 对齐器阶梯天花板 | 相对 attn +36.5% | 塌至 `0.221354` | **已撤回（链 1）** |
 | 中枢:路由归一化最优 | 最优 | 最优 (5/5) | **存活(已更正)** |
-| 规模异构融合 | +26.7% | +26.5%(噪声)/ +26.5%(刺激) | **存活**(§6.3,2026-10-12 补入) |
+| 规模异构融合 | +26.7% | +26.5%(噪声)/ +26.5%(刺激) | **存活（冻结随机空间表征下；`v50/v54` 指出源身份混杂）** |
 | 中枢:门控式协调增益 | +44.5% | +4.0% | 收缩到噪声 |
 | 语料规模边界 | 存在 | 不存在 | **未确立** |
 | 长训练增益 | +4.3% | +1.5% | 收缩(保留 34%) |

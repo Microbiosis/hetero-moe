@@ -800,4 +800,12 @@ v83 & 闭式正交接收场对齐 & $\mathrm{S4AP\_}\allowbreak\mathrm{FAIL}$（
     \end{itemize}
 \end{enumerate}
 
+\paragraph{历史勘误链的代码级闭环修复（2026-12-21）。}
+在不新建子包、不覆写历史 \texttt{results/*.json} 快照、不改动 SHA256 锁定文件（\texttt{v62/measure.py}、\texttt{v75--v85}、\texttt{run\_v86\_ladder\_retask.py}）的前提下，我们原位修复了其余未锁定缺陷链（提交 \texttt{4ccfea9} 与 \texttt{4dbb9c1}，由 \texttt{test\_past\_subpackage\_bugfixes.py} 27/27 回归锁死），并将独立离线复跑结果落盘至 \texttt{docs/rerun\_2026-12-21/}：
+（i）\emph{优化器参数组遗漏（链~1 后续）：}\texttt{V7Trainer} 现已纳入 \texttt{alphas\_attn} 与可选 \texttt{aligner}，\texttt{v8\_central} 陈旧参数组断言由 $13/15$ 更新至 $14/16$（\texttt{train\_aligner=False} 仍保留 $13/15$）。
+（ii）\emph{全局可变 \texttt{attn\_pools}（链~2）：}\texttt{clone\_attn\_pools()} 在全部 36 个未锁定 \texttt{make\_pools} runner 中深拷贝每个 \texttt{AttnPool}（保持 $P_m$ 冻结、清空 \texttt{.grad} 并恢复 \texttt{W\_o.requires\_grad\_(True)}）。
+（iii）\emph{Adult 四格 XOR 均衡与惰性路径（链~3）：}\texttt{run\_v38}、\texttt{run\_v39} 与 \texttt{run\_v56} 现默认启用 \texttt{balanced\_4cell=True}（\texttt{run\_v56} 默认缓存按配置分键，\texttt{v38}/\texttt{v39} 改为 PEP~562 惰性路径解析）；离线复跑确认四格精确为 $[128,128,128,128]$，单侧贝叶斯上限均为 $0.5000$、加法线性上限为 $0.7500$（对比历史 $[221,142,114,35]$、$0.7090/0.6543$ 与 $0.9316$）。
+（iv）\emph{输入截断梯度（链~5）：}12 处训练路径融合层现默认暴露 \texttt{detach\_input=False}（传 \texttt{True} 复现旧截断），恢复回传至 $x_{\text{shared}}$ 的非零梯度（如 \texttt{v33}/\texttt{v34}：$0.0 \to 4.2\times 10^{-5}$；\texttt{v25}：$0.0 \to 0.002512$）；在冻结随机 SwiGLU 的 \texttt{v33} 合成可训练投影器探针（$\mathrm{std}{=}0.02$、$\alpha{=}0.05$、5 seeds $\times$ 100 步）中，因残差主路占优，平均 MSE 仅由 $0.099214/0.216774$ 微移至 $0.099211/0.216779$。
+上文所有历史实验表格仍保持原封存快照记录不动。
+
 \end{document}

@@ -3,8 +3,9 @@
 > **状态**: 路线正本（设计方向），**非实验事实来源**。所有实测数字以对应世代包的 `SPEC.md` / `results/metrics.json` / `MANIFEST.json` 为准。
 > **起草**: 2026-11-12（用户口述路线 → 工程语言翻译）　**更新**: 2026-11-12（v75 实测回填：§1.2② 限定、§1.4 G 表、§3 表、§4.7、§5 计数、§6 第 1 项）；2026-11-13（补 §1.3.1「轨道的新定义」、§1.1 三行降级、§1.4 加 A1 关卡、§4.8 A1 设计；v76 S1 实测回填：§1.4 A1 状态、§4.8 重写、§5 计数、§6 第 4 项落定）；2026-11-13（v77 路线 β 回填：新增 §4.9、§1.4 A1 状态、§5 计数、§6 第 4 项）；2026-11-16（v78 前置诊断回填：新增 §4.10、§5 计数、§6 第 4 项；S3 四个范围拍板并落成 `docs/S3_PROTOCOL.md`）；2026-11-17（v79 S2-0 回填：新增 §4.11、§5 计数、§6 第 4 项；**S3 注入算子口径已拍板**：保留共享空间载体、不学映射）；2026-11-17（v80 S2 回填：新增 §4.12、§5 计数、§6 第 4 项）；2026-11-17（v80 **三步链**回填：§4.12 重写、§1.4 A1 状态、§5 计数、§6 第 4 项；**λ 口径已定死 λ\* = 0.03**）；2026-11-17（v81 **S3 语义判据**回填：新增 §4.13、§1.4 A1 状态改为 🔴、§5 计数、§6 第 4 项 —— **裁决 `S3_FAIL`**：P1a 穿透通过（信息流存在且内容特异），P1b/P2/P3② 未过 ⇒ **没有槽对应、没有深度对应** ⇒ A1 激活级核心前提被证伪）；2026-11-18（v82 **S4-P 管道**回填：新增 §4.14、§1.4 A1 状态、§5 计数、§6 第 4 项 —— **裁决 `S4PIPE_FAIL`**：P5b 通道寻址 / P5c 贯通 / P3① 守门 通过，但 P5a 管道连通 / P5d 选择性 / P2′ 深度语义 未过）；2026-11-18（v83 **S4-AP 正交对齐管道**回填：新增 §4.15 —— **5/6 主判据通过**，裁决 `S4AP_FAIL`，仅 P2′ `p=0.1256` 因 Qwen L0 GQA 谱瓶颈未达 0.01）；2026-11-19~21（v84 **全历史固有缺陷审计与 `hetero_moe v5.0` 系统修复**回填：新增 §4.16、更新 §1.4/§5/§6 —— 揭露 v62 随机矩阵假象与 v83 P5d 循环论证/欠定性，主包升级 `v5.0` 并在含全部单专家无融合消融基线的下游分类与 LM PPL 门禁上双 `PASS` ⇒ **裁决 `REMEDIATION_PASS`**）
 > **2026-12-03 更新**: v85 修正 Top-1 路由、custom 权重量化、文档簇 Bootstrap 与潜在下一状态口径；分类门禁 FAIL、潜在下一状态 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`。
+> **2026-12-21 更新**: 完成 `v87–v94` 登记（88 个世代包：`research 85 + archive 3`），并在不新建子包、不覆写历史 `results/*.json` 与不改动 SHA256 锁定文件的前提下，完成勘误链 1（`V8Trainer` + `V7Trainer`）、链 2（`clone_attn_pools` 隔离 36 个未锁定 runner）、链 3（`v38/v39/v56` 默认 `balanced_4cell=True` + 缓存分键 + `v39/SPEC.md`）与链 5（12 处训练路径 `detach_input=False`）修复、`v8_central` 断言修正与 `v38/v39` 惰性 `__getattr__` 路径解析（提交 `4ccfea9` / `4dbb9c1`，离线对照复跑见 `docs/rerun_2026-12-21/`）。
 > **定位**: 主线的**唯一正本**。后续文档只写指针，不复述本文事实。
-> **关系**: 本文是「主线」的路线层正本；[`docs/ROADMAP.md`](ROADMAP.md) 是**脑机制验证维度**的路线（互补，不是替代）；实验事实层是 `src/research/<line>/v<N>_<name>/` 与 `src/archive/` 的 79 个世代包。
+> **关系**: 本文是「主线」的路线层正本；[`docs/ROADMAP.md`](ROADMAP.md) 是**脑机制验证维度**的路线（互补，不是替代）；实验事实层是 `src/research/<line>/v<N>_<name>/` 与 `src/archive/` 的 **88** 个世代包（`research 85 + archive 3`）。
 
 ---
 
@@ -112,7 +113,7 @@ v62 的 `proj[s|m]` / `align[s|a>b]` 全部作用在**激活空间**上：它们
 | **G1 权重级共轭** | 从 `proj/align` 导出作用在权重上的映射：`W'_s = A_s · P_s · W_s · P_s⁻¹`，且共轭后同槽跨架构权重确实可比 | 🟡 | `v75` 仅导出了**单边**输出基搬运 `N = M1·Aᵀ`；双边共轭未实现，且共轭后可比未成立 |
 | **G2 共轭有效性** | 共轭后「同槽跨架构」的权重相似度显著高于「异槽跨架构」——把 §1.2② 的结论从激活搬到权重 | ❌ **证伪** | `v75` 实测：G2-a **不可判定**（原生基线无功效）、G2-b **证伪**（族平衡后 `p=0.3318`，§4.7） |
 | **G3 合并可用性（原异构入口）** | 异构槽级合并权重在 held-out 上超过激活级融合与单底座 | ⛔ 阻塞 | G2 未过 ⇒ 按 §4.6 原异构入口关闭 |
-| **G3-v2 替代入口（同构 Sub-MoE + TIES）** | 先在**同构预训练底座**（`BERT-L4` 第 3 层真实 FFN）上验证功能相似性加权 + 符号冲突消解 (“相消相融”) 产出单一新权重，检验是否击败 `best_single` / `random_merge` / `naive_avg` 并测算共同错尾 β | 🟢 **已立项执行** | 见 `src/research/weight_fusion/v87_g3_submoe_entry/`（§4.18）；通过后再考虑跨架构扩展 |
+| **G3-v2 替代入口（同构 Sub-MoE + TIES）** | 先在**同构预训练底座**（`BERT-L4` 第 3 层真实 FFN）上验证功能相似性加权 + 符号冲突消解 (“相消相融”) 产出单一新权重，检验是否击败 `best_single` / `random_merge` / `naive_avg` 并测算共同错尾 β | 🟡 **已执行至 v94** | `v87` (`G3_V2_FAIL`, CE `1.0407`) → `v91` (`G3_DISJOINT_FAIL`) → `v93` (`G3_ANCHORED_FAIL`, `ce_cured=True`) → **`v94` (`G3_V94_PARTIAL_GAIN`)**，见 §4.18 / §4.20 |
 
 G2 是整条主线的**生死线**：如果槽级共轭后权重不再保持功能相似性，那么「按槽解体再融合」失去依据，第 3 步的符号消解就退化成噪声相加。
 
@@ -503,7 +504,7 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 > 另：`aligner` 线 [`v88_capacity_content_align/`](../src/research/aligner/v88_capacity_content_align/) 与 [`v90_aligner_retrieval_protocol/`](../src/research/aligner/v90_aligner_retrieval_protocol/) 在等容量（`769,792 ≡ 769,792`）+ 内容级留出 + 独立 `all-MiniLM-L6-v2` 语义目标上确证 `attn`（R@1 `0.875`）与半参 `mean`（`0.885`）在 `4/5` 种子上严格胜出 `mix_n1`（`0.786`），反转了 `v41`/`v86` 的旧阶梯。
 
-### 4.20 v91.0, v92.0 & v93.0：强分化 G3-v2 压力测试、5 种子 + 151k 词表级 LM 门禁与锚定消融
+### 4.20 v91.0–v94.0：强分化 G3-v2 压力测试、5 种子 + 151k 词表级 LM 门禁、锚定消融与论文对齐合并
 
 - **`v91.0`（[`v91_g3_disjoint_multitask_ties/`](../src/research/weight_fusion/v91_g3_disjoint_multitask_ties/)，裁决 `G3_DISJOINT_FAIL`）**：构造严格盲区 + `2:1` 冗余簇（`WS0`, `WS1_dup`, `BS`）；Sub-MoE 精准识别冗余（`sim 0.800 vs -0.049`，权重 `0.264/0.264/0.472`）并将 `naive_weight_avg`（`0.4479`, CE `22.97`）拉升至 `0.5625`（CE `6.15`）；但无锚定盲区专家携带破坏性反类抑制偏置（CE `8–15`），导致 `TIES` 在 `scale>=0.5` 下过饱和，负于因随机翻号抵消破坏性 `ΔW` 而安全退回底座的 `random_sign_merge`（`0.7656`, CE `1.08`）。
 - **`v92.0`（[`v92_true_model_vocab_lm_multiseed/`](../src/research/weight_fusion/v92_true_model_vocab_lm_multiseed/)，裁决 `MULTISEED_VOCAB_LM_GATE_PASS`）**：① Exp 1 真实 `AG_News` 分类门禁（5 粒独立划分种子 × 192 文档簇）**`5/5 PASS`**（中位 `+5.73pp`，全部 CI 下界 > 0）；② Exp 2 真实 `Qwen2.5-0.5B` **`151,936` 词表级**因果 LM PPL（`max_char_leak=0`, `3,648 tok/种子`）：Setting B 非对称退化下 **`5/5 PASS`**（中位 PPL `484.54` vs `1028.20`, `-52.9%`）；Setting A Clean Native 下 `qwen+bert`（`97.58`）`5/5` 胜未适配原生 `Qwen`（`140.11`），但 **`0/5` 胜同等域适配 `qwen_adapter`（`96.02`）**。
@@ -512,16 +513,17 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 ---
 
-## 5. 登记地基：已补齐（2026-11-12；v84/v85 治理与真模型门禁复核 2026-12-03）
+## 5. 登记地基：已补齐（2026-11-12；v84–v94 登记与链 1/2/3/5 修复 2026-12-21）
 
-v63–v74 这 12 代原本以裸文件堆在 v62 的目录里，没有一个成为世代包——校验器只覆盖**已登记**的包，对它们完全失明。**现已补齐并升级至 79 包**：
+v63–v74 这 12 代原本以裸文件堆在 v62 的目录里，没有一个成为世代包——校验器只覆盖**已登记**的包，对它们完全失明。**现已补齐并升级至 88 包（`research 85 + archive 3`）**：
 
 | 事实 | 数字 |
 |---|---|
-| 已登记世代包 | **79**（`src/tools/validate_generations.py --require-leakage-audit` → 错误 0，含治理范围审计） |
-| v63–v74 每代交付物 | `SPEC.md` + `MANIFEST.json` + `results/metrics.json` + `tests/test_package.py`；另配仓库级薄转发层 `tests/test_v<N>_*.py` 与 `docs/V<N>_0_*.md` |
-| 权威测试断言数 | **84**（v63–v74）+ **11**（v76）+ **12**（v77）+ **13**（v78）+ **13**（v79）+ **18**（v80）+ **21**（v81）+ **15**（v82）+ **10**（v83）+ **10**（v84）+ **12**（v85）= 219（均本地 CPU 通过） |
-| 静态+动态自包含 | `src/tools/check_self_containment.py --strict` → 76/76 ✓（公开登记 21 处历史动态加载） |
+| 已登记世代包 | **88**（`python -m tools.governance.validate_generations --require-leakage-audit` → 错误 0、警告 0，含治理范围审计） |
+| 泄漏审计结清 | **85/85**（`clean` 49、`not_applicable` 24、`invalidated` 12，无 pending） |
+| v63–v74 每代交付物 | `SPEC.md` + `MANIFEST.json` + `results/metrics.json` + `tests/test_package.py`；另配仓库级薄转发层 `tests/research/*/test_v<N>_*.py` 与 `docs/V<N>_0_*.md` |
+| 权威测试断言数 | `v63–v85` 共 **219** 项本地 CPU 通过；`v86–v94` 各代均附独立权威测试；`tests/regressions/test_past_subpackage_bugfixes.py` 现含 **27** 项跨链回归锁（2026-12-21） |
+| 静态+动态自包含 | `python -m tools.governance.check_self_containment --strict` → **85/85** ✓（公开登记 21 处历史动态加载） |
 
 补登记过程中查出并已处置的三处真实断层：
 
