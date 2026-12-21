@@ -17,6 +17,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research._primitives.attention import AttnPool
@@ -41,7 +42,7 @@ def make_layer(mode, attn_pools, encoders):
         # 控制。原代码传 c1_alpha=0.1 会 TypeError, 该 runner 从未真正跑起来过。
         return CentralAugmentedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
             central_init_scale=0.1,
         )
 
@@ -50,7 +51,7 @@ def make_layer(mode, attn_pools, encoders):
         c1_mode = "broadcast" if mode == "v10-attn-broadcast" else "gate"
         return AlignedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
             aligner=aligner,
             c1_alpha=0.1, c1_mode=c1_mode,
         )

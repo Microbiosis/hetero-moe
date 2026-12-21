@@ -41,6 +41,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research.central_stability.v47_heldout_audit import (
@@ -224,19 +225,19 @@ def _pair(kind, seed, attn_pools, encoders, lr, scopes, treat_mode, base_mode):
         path, steps, clip, v8opt = CONFIGS[kind]
 
         if kind == "v8":
-            layer = make_v8_layer(mode, attn_pools, encoders)
+            layer = make_v8_layer(mode, clone_attn_pools(attn_pools), encoders)
         elif kind == "v12":
-            layer = make_v12_layer(mode, attn_pools, encoders)
+            layer = make_v12_layer(mode, clone_attn_pools(attn_pools), encoders)
             path = "per_sample" if mode == "v9-linear-gate" else "grouped"
         elif kind == "v19":
-            layer = _v19_layer(attn_pools, dims)
+            layer = _v19_layer(clone_attn_pools(attn_pools), dims)
             steps = STEPS_V19_LONG if mode.endswith("-500") else STEPS_V8
         elif kind == "v20":
             layer = PositionLayer(d_shared=D_SHARED, num_experts_attn=3, num_experts_ffn=3,
-                                  modal_dims=dims, attn_pools=attn_pools, position=mode)
+                                  modal_dims=dims, attn_pools=clone_attn_pools(attn_pools), position=mode)
         else:                                            # v30 / v31
             layer = TheoryLayerWithMode(d_shared=D_SHARED, num_experts=3, modal_dims=dims,
-                                        attn_pools=attn_pools, mode=mode)
+                                        attn_pools=clone_attn_pools(attn_pools), mode=mode)
 
         train_layer(layer, path, tr, steps, lr, grad_clip=clip, use_v8_optimizer=v8opt)
         layer.eval()
@@ -249,7 +250,7 @@ def _v19_layer(attn_pools, dims):
     """v19 的层 —— 与 run_v19_c1_revisit.run_seed 的构造逐行一致。"""
     from research.aligner.v10_embedding import AlignedFusionLayer, CrossArchAttnAligner
     return AlignedFusionLayer(
-        d_shared=D_SHARED, d_ff=4 * D_SHARED, attn_pools=attn_pools, modal_dims=dims,
+        d_shared=D_SHARED, d_ff=4 * D_SHARED, attn_pools=clone_attn_pools(attn_pools), modal_dims=dims,
         aligner=CrossArchAttnAligner(modal_dims=dims, d_shared=D_SHARED, num_heads=4),
         c1_alpha=0.0, c1_mode="broadcast")
 

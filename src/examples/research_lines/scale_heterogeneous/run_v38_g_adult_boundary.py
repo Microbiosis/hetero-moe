@@ -47,6 +47,7 @@ N_TOTAL = int(os.environ.get("V38_N", "512"))
 STEPS = int(os.environ.get("V38_STEPS", "300"))
 N_SEEDS = int(os.environ.get("V38_SEEDS", "5"))
 N_BIG_LAYERS = int(os.environ.get("V38_BIG_LAYERS", "1"))
+BALANCED_4CELL = os.environ.get("V38_BALANCED_4CELL", "1") != "0"
 D_ENTRY = 512
 N_CLS = 2
 D_BIG = 2560
@@ -118,8 +119,10 @@ def main():
     print()
 
     t0 = time.time()
-    texts, X, y = adult_loader.load_adult_crossmodal(N_TOTAL, 42, decouple=True)
-    print(f"  Adult 数据: {len(texts)} 样本, 正样本率 {y.float().mean():.2%}")
+    texts, X, y = adult_loader.load_adult_crossmodal(
+        N_TOTAL, 42, decouple=True, balanced_4cell=BALANCED_4CELL,
+    )
+    print(f"  Adult 数据: {len(texts)} 样本, balanced_4cell={BALANCED_4CELL}, 正样本率 {y.float().mean():.2%}")
 
     big_model = load_big_container(n_layers=N_BIG_LAYERS)
     big_tok = AutoTokenizer.from_pretrained(MSA_DIR)

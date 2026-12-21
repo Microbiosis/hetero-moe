@@ -131,15 +131,19 @@ def test_v8_param_groups():
         d_shared=32, d_ff=64, attn_pools=pools, modal_dims=[16, 16, 16]
     )
     groups_c2 = build_v8_param_groups(layer_c2, phase=2)
-    # 期望: 2 router + 3 attn + 3 ffn_adapter + 3 ffn_alpha + 1 central_workspace + 1 central_coop = 13
-    assert len(groups_c2) == 13, f"C-2 phase=2 groups={len(groups_c2)}, 应为 13"
+    # 期望: 2 router + 3 attn + 3 ffn_adapter + 3 ffn_alpha + 1 alphas_attn + 1 central_workspace + 1 central_coop = 14
+    assert len(groups_c2) == 14, f"C-2 phase=2 groups={len(groups_c2)}, 应为 14"
+    assert any(g["expert"] == "alphas_attn" for g in groups_c2), "缺 alphas_attn 参数组 (链 1 修复)"
+    # train_aligner=False 保留旧行为复现开关 (13)
+    assert len(build_v8_param_groups(layer_c2, phase=2, train_aligner=False)) == 13
     # C-3 layer (继承 C-2)
     layer_c3 = HierarchicalCentralLayer(
         d_shared=32, d_ff=64, attn_pools=pools, modal_dims=[16, 16, 16]
     )
     groups_c3 = build_v8_param_groups(layer_c3, phase=2)
-    # 期望: 13 + central_expert(1) + central_router(1) = 15
-    assert len(groups_c3) == 15, f"C-3 phase=2 groups={len(groups_c3)}, 应为 15"
+    # 期望: 14 + central_expert(1) + central_router(1) = 16
+    assert len(groups_c3) == 16, f"C-3 phase=2 groups={len(groups_c3)}, 应为 16"
+    assert len(build_v8_param_groups(layer_c3, phase=2, train_aligner=False)) == 15
     # 标识完整性
     for g in groups_c3:
         assert "expert" in g and "lr" in g, "缺 expert/lr 标识"

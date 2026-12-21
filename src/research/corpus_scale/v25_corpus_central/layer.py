@@ -64,9 +64,11 @@ class RealCorpusTheoryLayer(nn.Module):
         attn_pools: List[AttnPool],
         mode: str,
         stability_patches: Dict = None,
+        detach_input: bool = False,
     ):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.num_experts = num_experts
         self.mode = mode
         if stability_patches is None:
@@ -136,7 +138,7 @@ class RealCorpusTheoryLayer(nn.Module):
         self._ema_enabled = True
 
     def _attn_path(self, x_shared: torch.Tensor):
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_a = F.linear(x_det, self.W_router_attn)
         z_a = self.cb_attn.augment_router_logits(z_a)
         alpha_a = F.softmax(z_a, dim=-1)
@@ -151,7 +153,7 @@ class RealCorpusTheoryLayer(nn.Module):
         return attn_sum, ahat_a, attn_outs
 
     def _ffn_path(self, x_shared: torch.Tensor, attn_sum: torch.Tensor):
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         coop_ctx = F.linear(attn_sum.detach(), self.V_coop)
         z_f = F.linear(x_det + coop_ctx, self.W_router_ffn)
         z_f = self.cb_ffn.augment_router_logits(z_f)

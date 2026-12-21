@@ -29,6 +29,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research.multimodal.v21_multimodal import MultiModalStudent
@@ -55,7 +56,7 @@ def run_seed(seed, encoders, attn_pools):
 
     # ── 教师 (与 v21 完全同构, 只训一次并冻结) ──────────────────────────
     modal_seqs, modal_indices, targets = prepare_teacher_data(seed, encoders)
-    teacher = make_teacher(attn_pools, encoders)
+    teacher = make_teacher(clone_attn_pools(attn_pools), encoders)
     trainer = TeacherTrainer(teacher, lr=LR, phase=2)
     h_by_modal = [[] for _ in range(N_CLS)]
     t_by_modal = [[] for _ in range(N_CLS)]

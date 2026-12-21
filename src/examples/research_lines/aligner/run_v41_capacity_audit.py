@@ -29,6 +29,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research.aligner.v10_embedding import AlignedFusionLayer, CrossArchAttnAligner
@@ -62,7 +63,7 @@ def make_teacher(kind, attn_pools, encoders):
     else:
         raise ValueError(kind)
     return AlignedFusionLayer(d_shared=D_SHARED, d_ff=4 * D_SHARED,
-                              attn_pools=attn_pools, modal_dims=modal_dims,
+                              attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
                               aligner=aligner, c1_alpha=0.1)
 
 
@@ -70,7 +71,7 @@ def run_arm(kind, seed, encoders, attn_pools):
     """训练一个臂, 返回 (params, in_sample_mse, heldout_mse)。"""
     torch.manual_seed(seed)
     modal_seqs, modal_indices, targets = prepare_data(seed, encoders)
-    teacher = make_teacher(kind, attn_pools, encoders)
+    teacher = make_teacher(kind, clone_attn_pools(attn_pools), encoders)
     train_teacher(teacher, modal_seqs, modal_indices, targets)
     mse_in = eval_teacher(teacher, modal_seqs, modal_indices, targets)
 

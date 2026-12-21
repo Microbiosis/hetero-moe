@@ -35,6 +35,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 
+from research._primitives.attention import clone_attn_pools
 from research.corpus_scale.v45_scale_boundary_audit import (
     boundary_survives_heldout, scale_table,
 )
@@ -90,7 +91,7 @@ def main():
             for seed in range(seeds):
                 try:
                     tr, ho = runner[scale].run_seed(
-                        mode, seed, encoders, attn_pools, *corpora[scale])
+                        mode, seed, encoders, clone_attn_pools(attn_pools), *corpora[scale])
                     raw[scale][mode].append((tr, ho))
                     print(f"  [{scale:<5} {mode:<12} seed {seed}] train={tr:.4f} held-out={ho:.4f}")
                 except Exception as e:

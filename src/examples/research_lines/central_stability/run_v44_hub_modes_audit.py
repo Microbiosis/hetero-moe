@@ -29,6 +29,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research.central_stability.v44_hub_modes_audit import (
@@ -98,7 +99,7 @@ def run_seed(mode, seed, encoders, attn_pools):
     modal_seqs, modal_indices, targets = build_data(seed, encoders)
     layer = TheoryLayer(d_shared=D_SHARED, num_experts=N_CLS,
                         modal_dims=[e[2] for e in encoders],   # v8_full 的编码器是 (tok, model, X, D)
-                        attn_pools=attn_pools, mode=mode)
+                        attn_pools=clone_attn_pools(attn_pools), mode=mode)
 
     h_by, t_by = bucket(modal_seqs, modal_indices, targets)
     params = [p for p in layer.parameters() if p.requires_grad]

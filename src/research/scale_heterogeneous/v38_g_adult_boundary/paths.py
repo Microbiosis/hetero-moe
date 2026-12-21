@@ -61,14 +61,29 @@ def _resolve_ckpt(env_key, what):
         f"未能解析 {env_key}({what})。设置该环境变量, 或从 Hub(occams/Xiaomi-TabLDM) 下载。")
 
 
-MSA_DIR = _resolve(
-    "V38_MSA_DIR", _LOCAL, hub_repo="EverMind-AI/MSA-4B",
-    what="MSA-4B 浅层 backbone (D=2560)")
-TABLDM_CKPT = _resolve_ckpt("V38_TABLDM_CKPT", "TabLDM 分类头权重")
-TABLDM_SRC = _resolve(
-    "V38_TABLDM_SRC", _SRC_LOCAL, hub_repo="occams/Xiaomi-TabLDM",
-    what="TabLDM 源码目录")
+def _ensure_tabldm_on_path(src_path: str) -> None:
+    for _p in (os.environ.get("V38_TABLDM_SRC"), src_path):
+        if _p and os.path.isdir(_p) and _p not in sys.path:
+            sys.path.insert(0, _p)
 
-for _p in (os.environ.get("V38_TABLDM_SRC"), TABLDM_SRC):
-    if _p and os.path.isdir(_p) and _p not in sys.path:
-        sys.path.insert(0, _p)
+
+def __getattr__(name: str):
+    """惰性解析 MSA_DIR / TABLDM_CKPT / TABLDM_SRC，避免 import 期触发 Hub 联网。"""
+    if name == "MSA_DIR":
+        val = _resolve(
+            "V38_MSA_DIR", _LOCAL, hub_repo="EverMind-AI/MSA-4B",
+            what="MSA-4B 浅层 backbone (D=2560)")
+        globals()[name] = val
+        return val
+    if name == "TABLDM_CKPT":
+        val = _resolve_ckpt("V38_TABLDM_CKPT", "TabLDM 分类头权重")
+        globals()[name] = val
+        return val
+    if name == "TABLDM_SRC":
+        val = _resolve(
+            "V38_TABLDM_SRC", _SRC_LOCAL, hub_repo="occams/Xiaomi-TabLDM",
+            what="TabLDM 源码目录")
+        _ensure_tabldm_on_path(val)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

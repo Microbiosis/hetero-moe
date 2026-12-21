@@ -18,6 +18,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 from transformers import AutoTokenizer
@@ -48,7 +49,7 @@ def make_teacher(aligner_kind, attn_pools, encoders):
                               n_inner=2, n_outer=2, num_heads=4)
     return AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,
-        attn_pools=attn_pools, modal_dims=modal_dims,
+        attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         aligner=aligner, c1_alpha=0.1,
     )
 
@@ -116,7 +117,7 @@ def run_seed(mode, seed, encoders, attn_pools, bert_tok):
         raise ValueError(mode)
 
     for kind in teacher_kinds:
-        t = make_teacher(kind, attn_pools, encoders)
+        t = make_teacher(kind, clone_attn_pools(attn_pools), encoders)
         train_teacher(t, modal_seqs, modal_indices, targets)
         t.eval()
         for p in t.parameters():

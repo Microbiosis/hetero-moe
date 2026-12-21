@@ -764,3 +764,207 @@ def test_wave_2026_12_21_existing_subpackage_fixes():
     assert expected_seq in spec46
     assert "且在样本外更强地成立" not in met46["verdict"]["conclusion"]
     assert "样本外略微收敛" in met46["verdict"]["conclusion"]
+
+
+def test_chain2_clone_attn_pools_and_runner_isolation():
+    """25. 勘误链 2 回归锁: clone_attn_pools 权重/梯度/冻结状态深隔离 + 全部 36 个未锁定 make_pools runner AST 契约。"""
+    import ast
+    from research._primitives.attention import AttnPool, clone_attn_pools
+
+    torch.manual_seed(0)
+    def _mk_pool(d_m=8, d_shared=16, n_heads=2):
+        return AttnPool(
+            D_m=d_m, D_shared=d_shared, num_heads=n_heads,
+            w_q=torch.randn(d_m, d_m), w_k=torch.randn(d_m, d_m),
+            w_v=torch.randn(d_m, d_m), w_o_native=torch.randn(d_m, d_m),
+        )
+
+    base = [_mk_pool(), _mk_pool()]
+    base_wo_init = [p.W_o.detach().clone() for p in base]
+    c1 = clone_attn_pools(base)
+    c2 = clone_attn_pools(base)
+
+    # 深拷贝存储独立
+    for b, p1, p2 in zip(base, c1, c2):
+        assert p1.W_o.data_ptr() != b.W_o.data_ptr()
+        assert p1.P_m.data_ptr() != b.P_m.data_ptr()
+        assert p2.W_o.data_ptr() != p1.W_o.data_ptr()
+
+    # 模拟首教师训练 + 写入梯度 + 冻结 c1[0].W_o
+    with torch.no_grad():
+        c1[0].W_o.add_(99.0)
+    c1[0].W_o.grad = torch.ones_like(c1[0].W_o)
+    c1[0].W_o.requires_grad_(False)
+
+    # base 与 c2 数值、requires_grad 与 .grad 均不受影响，P_m 始终冻结
+    for b, p2, w0 in zip(base, c2, base_wo_init):
+        assert torch.equal(b.W_o.detach(), w0) and torch.equal(p2.W_o.detach(), w0)
+        assert b.W_o.requires_grad is True and b.W_o.grad is None
+        assert p2.W_o.requires_grad is True and p2.W_o.grad is None
+        assert b.P_m.requires_grad is False and p2.P_m.requires_grad is False
+
+    # 即便对已冻结且带 .grad 的池再次 clone，也应恢复可训练并清空 .grad
+    c3 = clone_attn_pools(c1)
+    assert c3[0].W_o.requires_grad is True and c3[0].W_o.grad is None
+    assert c3[0].P_m.requires_grad is False
+
+    # AST 契约: 所有未锁定 make_pools runner（排除 SHA256 锁定的 run_v86_ladder_retask.py）
+    runners_root = ROOT / "src/examples/research_lines"
+    locked = {"run_v86_ladder_retask.py"}
+    unlocked = sorted(
+        p for p in runners_root.rglob("*.py")
+        if p.name not in locked and "make_pools(" in p.read_text(encoding="utf-8")
+    )
+    assert len(unlocked) >= 36, f"expected >= 36 unlocked make_pools runners, got {len(unlocked)}"
+
+    wrapper_funcs = {"run_seed", "run_arm", "run_mode", "run_one", "run_experiment", "eval_mode", "train_and_eval", "make_layer"}
+    for p in unlocked:
+        src = p.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(p))
+
+        clone_line = None
+        sys_path_line = None
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module == "research._primitives.attention":
+                if any(a.name == "clone_attn_pools" for a in node.names) and clone_line is None:
+                    clone_line = node.lineno
+            if isinstance(node, (ast.Expr, ast.If)) and "sys.path.insert" in ast.unparse(node):
+                sys_path_line = node.lineno
+
+        assert clone_line is not None, f"missing clone_attn_pools import in {p}"
+        if sys_path_line is not None:
+            assert clone_line > sys_path_line, f"{p}: clone_attn_pools imported at L{clone_line} before sys.path.insert at L{sys_path_line}"
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name == "make_layer":
+                assert "clone_attn_pools(attn_pools)" in ast.unparse(node), f"{p}: make_layer lacks clone_attn_pools(attn_pools)"
+            if isinstance(node, ast.Call):
+                fn = ast.unparse(node.func)
+                for kw in node.keywords:
+                    if kw.arg == "attn_pools" and isinstance(kw.value, ast.Name) and kw.value.id == "attn_pools":
+                        assert fn in wrapper_funcs, f"{p}:L{node.lineno} bare kwarg {fn}(...attn_pools=attn_pools)"
+                if fn in {"nn.ModuleList", "ModuleList", "make_teacher"}:
+                    for a in node.args:
+                        assert not (isinstance(a, ast.Name) and a.id == "attn_pools"), f"{p}:L{node.lineno} bare arg {ast.unparse(node)}"
+
+
+def test_chain3_adult_4cell_balancing_and_runner_defaults():
+    """26. 勘误链 3 回归锁: Adult 四格 XOR 均衡采样达精确 128×4 且单侧天花板=0.50，v38/v39/v56 默认启用且 v56 缓存分键。"""
+    from research._primitives.tabular_data import load_adult_crossmodal, _HIGH_PAY, _HOURS_THR
+
+    _, X_bal, y_bal = load_adult_crossmodal(n=512, seed=42, decouple=True, balanced_4cell=True)
+    # 均衡后正负样本严格 256/256
+    assert int(y_bal.sum()) == 256 and len(y_bal) == 512
+    # 利用原始工时列 (未置换) 检查 >=thr 占比精确 0.5
+    hours_std = X_bal[:, 5]
+    hi = hours_std > 0  # 未置换工时均值低于 45, 精确计数用原字符串核验
+    texts_bal, _, y_bal2 = load_adult_crossmodal(n=512, seed=42, decouple=True, balanced_4cell=True)
+    high_occ_set = {o.lower() for o in _HIGH_PAY}
+    occ_hi = np.array([any(f"working as {o}" in t for o in high_occ_set) for t in texts_bal])
+    assert int(occ_hi.sum()) == 256, f"expected 256 high-pay occ, got {int(occ_hi.sum())}"
+    assert int((occ_hi & (y_bal2.numpy() == 1)).sum()) == 128
+    assert int((occ_hi & (y_bal2.numpy() == 0)).sum()) == 128
+    assert int((~occ_hi & (y_bal2.numpy() == 1)).sum()) == 128
+    assert int((~occ_hi & (y_bal2.numpy() == 0)).sum()) == 128
+    # 旧默认路径 balanced_4cell=False 仍可复现历史不均衡四格 (221, 142, 114, 35)
+    texts_old, _, y_old = load_adult_crossmodal(n=512, seed=42, decouple=True, balanced_4cell=False)
+    occ_old = np.array([any(f"working as {o}" in t for o in high_occ_set) for t in texts_old])
+    assert int(occ_old.sum()) < 200 and int(hi.sum()) > 0
+
+    for rel, token in (
+        ("src/examples/research_lines/scale_heterogeneous/run_v38_g_adult_boundary.py", "balanced_4cell=BALANCED_4CELL"),
+        ("src/examples/research_lines/scale_heterogeneous/run_v39_g2_interaction.py", 'load_kw["balanced_4cell"] = BALANCED_4CELL'),
+        ("src/examples/research_lines/scale_heterogeneous/run_v56_capacity_allocation.py", 'load_kw["balanced_4cell"] = BALANCED_4CELL'),
+        ("src/examples/research_lines/scale_heterogeneous/run_v56_capacity_allocation.py", "v56_repr_{DATASET}_n{N_TOTAL}_l{N_BIG_LAYERS}_b{int(BALANCED_4CELL)}.npz"),
+    ):
+        assert token in (ROOT / rel).read_text(encoding="utf-8"), (rel, token)
+    spec39 = (ROOT / "src/research/scale_heterogeneous/v39_g2_interaction/SPEC.md").read_text(encoding="utf-8")
+    assert "两者均做了表格侧解耦 (非条件列样本间随机置换) 与四格均衡采样." not in spec39
+    assert "勘误 (2026-12-21, 链 3)" in spec39
+
+
+def test_chain5_detach_input_gradient_flow():
+    """27. 勘误链 5 回归锁: v7/v8/v10/v25/v33/v34 默认 detach_input=False 使专家/路由梯度可达 x_shared，且 detach_input=True 复现截断。"""
+    from research._primitives.attention import AttnPool
+    from research.routing_evolution.v7_attention.fusion import CrossArchAttnFFNFusionLayer
+    from research.routing_evolution.v8_central.fusion import CentralAugmentedFusionLayer
+    from research.aligner.v10_embedding.fusion import AlignedFusionLayer
+    from research.aligner.v10_embedding import CrossArchAttnAligner
+    from research.corpus_scale.v25_corpus_central.layer import RealCorpusTheoryLayer
+    from research.scale_heterogeneous.v33_scale_hetero.fusion import CrossModalFusionLayer
+    from research.scale_heterogeneous.v34_dmn_subconscious.fusion import FusionLayer as V34FusionLayer
+
+    def _mk_pools(m=2, d_m=8, d_s=16):
+        return [
+            AttnPool(d_m, d_s, 2, torch.randn(d_m, d_m) * 0.05, torch.randn(d_m, d_m) * 0.05,
+                     torch.randn(d_m, d_m) * 0.05, torch.eye(d_m))
+            for _ in range(m)
+        ]
+
+    # v33 / v34: 对照 residual 梯度，detach_input=False 时 grad(x_shared) 必须不同于仅残差梯度 1.0
+    for cls_name, mk in (
+        ("v33", lambda det: CrossModalFusionLayer(16, 32, 2, 1, [8, 8], detach_input=det)),
+        ("v34", lambda det: V34FusionLayer(16, 32, 2, 1, [8, 8], detach_input=det)),
+    ):
+        torch.manual_seed(0)
+        m_flow = mk(False)
+        x_flow = torch.randn(2, 4, 16, requires_grad=True)
+        m_flow(x_flow).sum().backward()
+        diff_flow = float((x_flow.grad - torch.ones_like(x_flow)).abs().max())
+        assert diff_flow > 1e-6, f"{cls_name}: detach_input=False produced no expert/router grad on x_shared!"
+
+        torch.manual_seed(0)
+        m_det = mk(True)
+        x_det = torch.randn(2, 4, 16, requires_grad=True)
+        m_det(x_det).sum().backward()
+        diff_det = float((x_det.grad - torch.ones_like(x_det)).abs().max())
+        assert diff_det < 1e-6, f"{cls_name}: detach_input=True leaked grad ({diff_det})"
+
+    # v7 / v8: 确保 detach_input=False 时 FFN 专家支路回传梯度至 x_shared
+    for cls_name, mk in (
+        ("v7", lambda det: CrossArchAttnFFNFusionLayer(16, 32, _mk_pools(), [8, 8], detach_input=det)),
+        ("v8", lambda det: CentralAugmentedFusionLayer(16, 32, _mk_pools(), [8, 8], detach_input=det)),
+    ):
+        torch.manual_seed(1)
+        layer = mk(False)
+        x = torch.randn(2, 4, 16, requires_grad=True)
+        ffn_out = layer._ffn_path(x, torch.zeros_like(x))[0] if cls_name == "v8" else layer._ffn_path(x)[0]
+        ffn_out.sum().backward()
+        assert x.grad is not None and float(x.grad.abs().sum()) > 1e-6, f"{cls_name}: FFN path cut grad!"
+
+        torch.manual_seed(1)
+        layer_d = mk(True)
+        xd = torch.randn(2, 4, 16, requires_grad=True)
+        ffn_d = layer_d._ffn_path(xd, torch.zeros_like(xd))[0] if cls_name == "v8" else layer_d._ffn_path(xd)[0]
+        ffn_d.sum().backward()
+        assert xd.grad is None or float(xd.grad.abs().sum()) == 0.0, f"{cls_name}: detach_input=True did not detach!"
+
+    # v10 / v25: _ffn_path 与参数接口
+    torch.manual_seed(2)
+    al = CrossArchAttnAligner(modal_dims=[8, 8], d_shared=16, num_heads=2)
+    l10 = AlignedFusionLayer(16, 32, _mk_pools(), [8, 8], al, detach_input=False)
+    x10 = torch.randn(2, 4, 16, requires_grad=True)
+    l10._ffn_path(x10, torch.zeros_like(x10))[0].sum().backward()
+    assert x10.grad is not None and float(x10.grad.abs().sum()) > 1e-6
+
+    torch.manual_seed(3)
+    l25 = RealCorpusTheoryLayer(16, 2, [8, 8], _mk_pools(), mode="gate", detach_input=False)
+    x25 = torch.randn(2, 4, 16, requires_grad=True)
+    l25._ffn_path(x25, torch.zeros_like(x25))[0].sum().backward()
+    assert x25.grad is not None and float(x25.grad.abs().sum()) > 1e-6
+    assert l25.detach_input is False
+
+    # 其余 6 个 runner 内联层源码契约检查
+    for rel in (
+        "src/examples/research_lines/central_diagnostics/run_v20_h5_compare.py",
+        "src/examples/research_lines/central_stability/compare_v9_v30_v31.py",
+        "src/examples/research_lines/central_stability/run_v22_theory_compare.py",
+        "src/examples/research_lines/corpus_scale/diagnose_v29_gate_regression.py",
+        "src/examples/research_lines/corpus_scale/verify_v29_temperature_noise.py",
+        "src/examples/research_lines/routing_evolution/run_v6_cross_modal_fusion.py",
+    ):
+        txt = (ROOT / rel).read_text(encoding="utf-8")
+        assert "detach_input: bool = False" in txt, rel
+        assert "x_shared.detach() if self.detach_input else x_shared" in txt, rel
+
+

@@ -28,6 +28,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image
@@ -128,7 +129,7 @@ def run_seed(variant: str, seed: int, encoders, attn_pools) -> tuple:
 
     layer = CentralAugmentedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,
-        attn_pools=attn_pools,
+        attn_pools=clone_attn_pools(attn_pools),
         modal_dims=[312, 768, 192],
     )
     # 关掉 V_coop (变体 4 = 衰减, 与 C-1 无关, 全部跑 C-2 默认配置)

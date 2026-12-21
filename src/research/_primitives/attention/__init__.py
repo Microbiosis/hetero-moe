@@ -11,9 +11,10 @@ API:
 from .attn_pool import (
     manual_multi_head_attention,
     AttnPool,
+    clone_attn_pools,
 )
 
-__all__ = ["manual_multi_head_attention", "AttnPool"]
+__all__ = ["manual_multi_head_attention", "AttnPool", "clone_attn_pools"]
 __research_line__ = "_primitives/attention"
 __lifted_from__ = "research/routing_evolution/v7_attention"
 __is_primitive__ = True

@@ -16,6 +16,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 from transformers import AutoTokenizer
@@ -37,7 +38,7 @@ def make_teacher(attn_pools, encoders):
                               d_shared=D_SHARED, n_shared_experts=4, num_heads=4)
     return AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,
-        attn_pools=attn_pools, modal_dims=[D_bert, D_llama, D_vit],
+        attn_pools=clone_attn_pools(attn_pools), modal_dims=[D_bert, D_llama, D_vit],
         aligner=aligner, c1_alpha=0.1,
     )
 
@@ -191,12 +192,12 @@ def run_seed(mode, seed, encoders, attn_pools, bert_tok):
     modal_seqs, modal_indices, targets, _ = prepare_data(seed, encoders)
 
     if mode == "teacher-mixture":
-        teacher = make_teacher(attn_pools, encoders)
+        teacher = make_teacher(clone_attn_pools(attn_pools), encoders)
         train_teacher(teacher, modal_seqs, modal_indices, targets)
         return eval_teacher(teacher, modal_seqs, modal_indices, targets)
 
     # 学生相关模式
-    teacher = make_teacher(attn_pools, encoders)
+    teacher = make_teacher(clone_attn_pools(attn_pools), encoders)
     train_teacher(teacher, modal_seqs, modal_indices, targets)
     teacher.eval()
     for p in teacher.parameters():

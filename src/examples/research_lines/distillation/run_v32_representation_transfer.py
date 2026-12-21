@@ -43,6 +43,7 @@ if _REPO_ROOT not in sys.path:
 # ---------------------------------------------------------------------------
 # Imports from existing scripts
 # ---------------------------------------------------------------------------
+from research._primitives.attention import clone_attn_pools
 from examples.research_lines.distillation.run_v16_bert_distill import (
     make_teacher, make_student, prepare_data, train_teacher,
     eval_teacher, encode_modal_to_input_ids,
@@ -228,7 +229,7 @@ def main():
         labels = list(modal_indices)   # class labels for all 18 samples
 
         # Train teacher (mixture aligner)
-        teacher = make_teacher(attn_pools, encoders)
+        teacher = make_teacher(clone_attn_pools(attn_pools), encoders)
         train_teacher(teacher, modal_seqs, modal_indices, targets)
         teacher.eval()
         for p in teacher.parameters():

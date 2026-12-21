@@ -49,10 +49,12 @@ class CrossArchAttnFFNFusionLayer(nn.Module):
         top_k_ffn: int = 1,
         quant_bits: int = 4,
         quant_group_size: int = 128,
+        detach_input: bool = False,
     ):
         super().__init__()
         assert len(attn_pools) >= 1
         assert len(modal_dims) >= 1
+        self.detach_input = detach_input
         # ---- attn 通路 ----
         self.attn_pools = nn.ModuleList(attn_pools)
         self.num_experts_attn = len(attn_pools)
@@ -103,7 +105,7 @@ class CrossArchAttnFFNFusionLayer(nn.Module):
 
     def _attn_path(self, x_shared: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         """attn 通路, 返回 (attn_sum, alpha_hat_attn)"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_a = F.linear(x_det, self.W_router_attn)
         alpha_a = F.softmax(z_a, dim=-1)
         ahat_a = SparseRouterSTE.apply(alpha_a, self.top_k_attn)
@@ -115,7 +117,7 @@ class CrossArchAttnFFNFusionLayer(nn.Module):
 
     def _ffn_path(self, x_shared: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         """ffn 通路, 返回 (ffn_sum, alpha_hat_ffn)"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_f = F.linear(x_det, self.W_router_ffn)
         alpha_f = F.softmax(z_f, dim=-1)
         ahat_f = SparseRouterSTE.apply(alpha_f, self.top_k_ffn)

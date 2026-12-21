@@ -43,6 +43,7 @@ from examples.research_lines.routing_evolution.run_v8_full import (
     D_SHARED, N_CLS, B, S, STEPS, LR, SEEDS,
     load_encoders, make_pools, encode_text, encode_code, encode_image,
 )
+from research._primitives.attention import clone_attn_pools
 
 MODES = ["v7-baseline", "v9-gate-c1", "v9-gate-full"]
 HELDOUT_OFFSET = 1000
@@ -90,7 +91,7 @@ def evaluate(layer, x_list, targets):
 def run_seed(mode, seed, encoders, attn_pools):
     torch.manual_seed(seed)
     modal_seqs, modal_indices, targets = build_data(seed, encoders)
-    layer = make_layer(mode, attn_pools, encoders)
+    layer = make_layer(mode, clone_attn_pools(attn_pools), encoders)
     x_train = project(modal_seqs, modal_indices, layer)
 
     trainer = make_trainer(layer)

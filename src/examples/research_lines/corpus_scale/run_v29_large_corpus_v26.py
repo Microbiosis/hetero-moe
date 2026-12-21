@@ -23,6 +23,7 @@ from datetime import datetime
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from examples._common.experiment_env import log_experiment_env
@@ -83,7 +84,7 @@ def run_seed(mode, seed, encoders, attn_pools, text_corpus, code_corpus, image_c
     layer = RealCorpusTheoryLayer(
         d_shared=D_SHARED, num_experts=3,
         modal_dims=[D_bert, D_llama, D_vit],
-        attn_pools=attn_pools, mode=mode,
+        attn_pools=clone_attn_pools(attn_pools), mode=mode,
     )
 
     # 训练 (STEPS=500, 长训练)

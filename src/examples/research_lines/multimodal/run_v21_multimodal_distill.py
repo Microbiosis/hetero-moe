@@ -17,6 +17,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image
@@ -40,7 +41,7 @@ def make_teacher(attn_pools, encoders):
                               d_shared=D_SHARED, n_shared_experts=4, num_heads=4)
     return AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,
-        attn_pools=attn_pools, modal_dims=[D_bert, D_llama, D_vit],
+        attn_pools=clone_attn_pools(attn_pools), modal_dims=[D_bert, D_llama, D_vit],
         aligner=aligner, c1_alpha=0.1,
     )
 
@@ -91,7 +92,7 @@ def train_eval(mode, seed, encoders, attn_pools, teacher=None):
     modal_seqs, modal_indices, targets = prepare_teacher_data(seed, encoders)
 
     # 训练教师
-    teacher = make_teacher(attn_pools, encoders)
+    teacher = make_teacher(clone_attn_pools(attn_pools), encoders)
     trainer = TeacherTrainer(teacher, lr=LR, phase=2)
     h_by_modal = [[] for _ in range(N_CLS)]
     t_by_modal = [[] for _ in range(N_CLS)]

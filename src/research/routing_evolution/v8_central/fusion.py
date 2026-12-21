@@ -56,9 +56,11 @@ class CentralAugmentedFusionLayer(nn.Module):
         quant_group_size: int = 128,
         ema_decay: float = 0.9,
         central_init_scale: float = 0.01,
+        detach_input: bool = False,
     ):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         # ---- attn 通路 (复用 v7 接口) ----
         self.attn_pools = nn.ModuleList(attn_pools)
         self.num_experts_attn = len(attn_pools)
@@ -119,7 +121,7 @@ class CentralAugmentedFusionLayer(nn.Module):
 
     def _attn_path(self, x_shared: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, List[torch.Tensor]]:
         """返回 (attn_sum, alpha_hat, expert_outputs_for_ema)"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_a = F.linear(x_det, self.W_router_attn)
         z_a = self.cw_attn.augment_router_logits(z_a)      # C-1 中枢广播
         alpha_a = F.softmax(z_a, dim=-1)
@@ -136,7 +138,7 @@ class CentralAugmentedFusionLayer(nn.Module):
         self, x_shared: torch.Tensor, attn_sum: torch.Tensor
     ) -> Tuple[torch.Tensor, torch.Tensor, List[torch.Tensor]]:
         """attn→ffn 协同: ffn 路由 logits 受 attn 输出影响 (V_coop)"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         # 协同上下文: attn 输出经 V_coop 投影后加入路由 logits 输入
         coop_ctx = F.linear(attn_sum.detach(), self.V_coop)
         z_f = F.linear(x_det + coop_ctx, self.W_router_ffn)

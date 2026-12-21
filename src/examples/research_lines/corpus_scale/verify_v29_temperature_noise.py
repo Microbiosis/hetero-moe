@@ -19,6 +19,7 @@ import statistics
 from datetime import datetime
 
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 import numpy as np
@@ -52,9 +53,11 @@ DEFAULT_FREEZE_U_FOR_ROUTER_NORM = True
 class TheoryLayerWithTempLog(nn.Module):
     """带温度日志的 TheoryLayer，用于记录每个 step 的 tau 值。"""
 
-    def __init__(self, d_shared, num_experts, modal_dims, attn_pools, mode):
+    def __init__(self, d_shared, num_experts, modal_dims, attn_pools, mode,
+                 detach_input: bool = False):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.num_experts = num_experts
         self.mode = mode
 
@@ -65,7 +68,7 @@ class TheoryLayerWithTempLog(nn.Module):
         self.aligner = aligner
 
         # attn 路由
-        self.attn_pools = nn.ModuleList(attn_pools)
+        self.attn_pools = nn.ModuleList(clone_attn_pools(attn_pools))
         self.W_router_attn = nn.Parameter(torch.randn(num_experts, d_shared) * 0.01)
         self.alphas_attn = nn.ParameterList([nn.Parameter(torch.tensor([0.05])) for _ in range(num_experts)])
 
@@ -106,7 +109,7 @@ class TheoryLayerWithTempLog(nn.Module):
         self._ema_enabled = True
 
     def _attn_path(self, x_shared):
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_a = F.linear(x_det, self.W_router_attn)
         z_a = self.cb_attn.augment_router_logits(z_a)
         alpha_a = F.softmax(z_a, dim=-1)
@@ -119,7 +122,7 @@ class TheoryLayerWithTempLog(nn.Module):
         return attn_sum, ahat_a
 
     def _ffn_path(self, x_shared, attn_sum):
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         coop_ctx = F.linear(attn_sum.detach(), self.V_coop)
         z_f = F.linear(x_det + coop_ctx, self.W_router_ffn)
         z_f = self.cb_ffn.augment_router_logits(z_f)
@@ -218,7 +221,7 @@ def run_seed(mode, seed, attn_pools, n_text=18, n_code=6, n_image=6, steps=STEPS
     layer = TheoryLayerWithTempLog(
         d_shared=D_SHARED, num_experts=3,
         modal_dims=[D_bert, D_llama, D_vit],
-        attn_pools=attn_pools, mode=mode,
+        attn_pools=clone_attn_pools(attn_pools), mode=mode,
     )
 
     # 按模态分组数据

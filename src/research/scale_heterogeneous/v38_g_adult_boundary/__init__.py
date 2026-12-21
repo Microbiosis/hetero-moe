@@ -20,13 +20,22 @@
         结论 = "在真实复杂数据上, 自训练/被动/先验+自训练三者打平".
         这是 v37 结论的**边界** (β 适用于简单可学任务, 真实复杂任务不成立).
 """
-from .paths import MSA_DIR, TABLDM_CKPT, first_existing
+from . import paths as _paths
+from .paths import first_existing
 from .data import adult_loader
 from research._primitives.scale_hetero_loaders import load_big_container
 from research._primitives.scale_hetero_loaders import (
     EntryEncoder,
     knn_acc,
 )
+
+
+def __getattr__(name: str):
+    if name in ("MSA_DIR", "TABLDM_CKPT", "TABLDM_SRC"):
+        val = getattr(_paths, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
     "MSA_DIR",

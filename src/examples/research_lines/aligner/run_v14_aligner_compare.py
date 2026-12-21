@@ -17,6 +17,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research._primitives.attention import AttnPool
@@ -43,11 +44,11 @@ def make_layer(aligner_kind, attn_pools, encoders):
         # 此前 5/5 seed 全部 TypeError, linear 臂从未跑出过数据, 汇总随后在空列表上崩溃。
         return CentralAugmentedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
     return AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,
-        attn_pools=attn_pools, modal_dims=modal_dims,
+        attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         aligner=aligner,
         c1_alpha=0.1,
     )

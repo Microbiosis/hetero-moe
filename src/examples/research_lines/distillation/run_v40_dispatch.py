@@ -48,6 +48,7 @@ sys.path.insert(0, str(SRC_ROOT))
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research.distillation.v16_bert_student import BERTStudent
@@ -101,7 +102,7 @@ def build_seed_context(seed, encoders, attn_pools):
 
     teachers = {}
     for kind in THREE:
-        t = make_teacher(kind, attn_pools, encoders)
+        t = make_teacher(kind, clone_attn_pools(attn_pools), encoders)
         train_teacher(t, modal_seqs, modal_indices, targets)
         t.eval()
         for p in t.parameters():

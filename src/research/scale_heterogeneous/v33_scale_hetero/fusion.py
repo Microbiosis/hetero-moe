@@ -19,9 +19,10 @@ class CrossModalFusionLayer(nn.Module):
     """
 
     def __init__(self, d_shared, d_ff, num_experts, top_k, modal_dims,
-                 quant_bits=4, quant_group_size=128):
+                 quant_bits=4, quant_group_size=128, detach_input: bool = False):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.num_experts = num_experts
         self.top_k = top_k
         self.modal_dims = modal_dims
@@ -55,7 +56,7 @@ class CrossModalFusionLayer(nn.Module):
         return F.linear(F.silu(gate) * up, w_down)
 
     def _compute_output(self, x_shared):
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z = F.linear(x_det, self.W_router)
         alpha = F.softmax(z, dim=-1)
         alpha_hat = SparseRouterSTE.apply(alpha, self.top_k)

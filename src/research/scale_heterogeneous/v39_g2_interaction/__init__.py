@@ -15,11 +15,20 @@
 双数据集: Adult (人口普查) + Online Shoppers (电商会话), 均为 UCI 真实数据 +
 人工 XOR 标签, 两条件分居文本侧/表格侧 → 跨模态必需。
 """
-from .paths import MSA_DIR, TABLDM_CKPT, first_existing
+from . import paths as _paths
+from .paths import first_existing
 from .heads import make_head, fuse, logits_of
 from .data import adult_loader, shoppers_loader
 from research._primitives.scale_hetero_loaders import load_big_container
 from research._primitives.scale_hetero_loaders import EntryEncoder, knn_acc
+
+
+def __getattr__(name: str):
+    if name in ("MSA_DIR", "TABLDM_CKPT", "TABLDM_SRC"):
+        val = getattr(_paths, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # 数据集注册表: name → (加载函数, 显示名)
 DATASETS = {

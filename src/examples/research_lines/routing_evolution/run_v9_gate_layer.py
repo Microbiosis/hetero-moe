@@ -27,6 +27,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research._primitives.attention import AttnPool
@@ -49,7 +50,7 @@ def make_layer(mode: str, attn_pools, encoders):
     if mode == "v7-baseline":
         return CrossArchAttnFFNFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
     elif mode == "v9-gate-c1":
         # v9 gate C-1 + v8 C-2 协同 (保留 V_coop)
@@ -59,7 +60,7 @@ def make_layer(mode: str, attn_pools, encoders):
             num_experts_attn=len(attn_pools),
             num_experts_ffn=len(modal_dims),
             d_ff=4 * D_SHARED,
-            attn_pools=attn_pools,
+            attn_pools=clone_attn_pools(attn_pools),
             modal_dims=modal_dims,
             c1_alpha=0.1,
         )
@@ -72,7 +73,7 @@ def make_layer(mode: str, attn_pools, encoders):
             num_experts_attn=len(attn_pools),
             num_experts_ffn=len(modal_dims),
             d_ff=4 * D_SHARED,
-            attn_pools=attn_pools,
+            attn_pools=clone_attn_pools(attn_pools),
             modal_dims=modal_dims,
             c1_alpha=0.1,
         )

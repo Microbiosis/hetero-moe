@@ -48,6 +48,7 @@ N_SEEDS = int(os.environ.get("V39_SEEDS", "5"))
 N_BIG_LAYERS = int(os.environ.get("V39_BIG_LAYERS", "1"))
 DATASET = os.environ.get("V39_DATASET", "adult").lower()
 FUSION = os.environ.get("V39_FUSION", "concat").lower()
+BALANCED_4CELL = os.environ.get("V39_BALANCED_4CELL", "1") != "0"
 D_ENTRY = 512
 N_CLS = 2
 D_BIG = 2560
@@ -130,8 +131,11 @@ def main():
     print()
 
     t0 = time.time()
-    texts, X, y = load_fn(N_TOTAL, 42, decouple=True)
-    print(f"  {ds_name} 数据: {len(texts)} 样本, 正样本率 {y.float().mean():.2%}")
+    load_kw = {"decouple": True}
+    if DATASET == "adult":
+        load_kw["balanced_4cell"] = BALANCED_4CELL
+    texts, X, y = load_fn(N_TOTAL, 42, **load_kw)
+    print(f"  {ds_name} 数据: {len(texts)} 样本, {load_kw}, 正样本率 {y.float().mean():.2%}")
 
     big_model = load_big_container(n_layers=N_BIG_LAYERS)
     tok = AutoTokenizer.from_pretrained(MSA_DIR)

@@ -56,7 +56,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from research._primitives.attention import AttnPool
+from research._primitives.attention import AttnPool, clone_attn_pools
 from research.aligner.v10_embedding import CrossArchAttnAligner
 from research._primitives.central_theory import (
     CentralTheory,
@@ -108,9 +108,11 @@ class TheoryLayer(nn.Module):
         attn_pools: List[AttnPool],
         mode: str,
         stability_patches: Dict = None,
+        detach_input: bool = False,
     ):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.num_experts = num_experts
         self.mode = mode
         if stability_patches is None:
@@ -126,7 +128,7 @@ class TheoryLayer(nn.Module):
         self.aligner = aligner
 
         # ---- attn 路由 (与 v8 完全一致) ----
-        self.attn_pools = nn.ModuleList(attn_pools)
+        self.attn_pools = nn.ModuleList(clone_attn_pools(attn_pools))
         self.W_router_attn = nn.Parameter(torch.randn(num_experts, d_shared) * 0.01)
         self.alphas_attn = nn.ParameterList(
             [nn.Parameter(torch.tensor([0.05])) for _ in range(num_experts)]
@@ -186,7 +188,7 @@ class TheoryLayer(nn.Module):
 
     def _attn_path(self, x_shared: torch.Tensor):
         """attn 通路: 返回 (attn_sum, alpha_hat_attn, attn_expert_outs)"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_a = F.linear(x_det, self.W_router_attn)
         z_a = self.cb_attn.augment_router_logits(z_a)
         alpha_a = F.softmax(z_a, dim=-1)
@@ -202,7 +204,7 @@ class TheoryLayer(nn.Module):
 
     def _ffn_path(self, x_shared: torch.Tensor, attn_sum: torch.Tensor):
         """ffn 通路 (含 V_coop C-2 协同): 返回 (ffn_sum, alpha_hat_ffn, ffn_expert_outs)"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         # C-2: ffn 路由 logits 受 attn 输出影响
         coop_ctx = F.linear(attn_sum.detach(), self.V_coop)
         z_f = F.linear(x_det + coop_ctx, self.W_router_ffn)
@@ -325,7 +327,7 @@ def run_seed(mode: str, seed: int, encoders, attn_pools):
     layer = TheoryLayer(
         d_shared=D_SHARED, num_experts=3,
         modal_dims=[D_bert, D_llama, D_vit],
-        attn_pools=attn_pools, mode=mode,
+        attn_pools=clone_attn_pools(attn_pools), mode=mode,
     )
 
     # 按模态分组数据

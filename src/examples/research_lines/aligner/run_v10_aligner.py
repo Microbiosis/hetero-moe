@@ -16,6 +16,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research._primitives.attention import AttnPool
@@ -37,7 +38,7 @@ def make_layer(mode, attn_pools, encoders):
         # v9 基线: 线性 P_m (v8 broadcast 中枢, 由 v9 接管 C-1 通过 make_v9_layer)
         layer = CentralAugmentedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
         from research.routing_evolution.v9_gate_central import make_v9_layer
         return make_v9_layer(
@@ -54,7 +55,7 @@ def make_layer(mode, attn_pools, encoders):
         aligner = CrossArchAttnAligner(modal_dims=modal_dims, d_shared=D_SHARED, num_heads=4)
     return AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=4 * D_SHARED,
-        attn_pools=attn_pools, modal_dims=modal_dims,
+        attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         aligner=aligner,
         c1_alpha=0.1,
     )

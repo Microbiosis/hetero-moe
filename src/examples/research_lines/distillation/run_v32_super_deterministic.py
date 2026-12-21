@@ -36,6 +36,7 @@ if _REPO_ROOT not in sys.path:
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 import research.aligner.v10_embedding.fusion as _fusion_mod
@@ -254,7 +255,7 @@ def main():
         modal_seqs, modal_indices, targets, _ = prepare_data(seed, encoders)
 
         # 教师按论文口径训练一次 (硬路由 + INT4 + STE)
-        teacher = make_teacher(attn_pools, encoders)
+        teacher = make_teacher(clone_attn_pools(attn_pools), encoders)
         train_teacher(teacher, modal_seqs, modal_indices, targets)
         teacher.eval()
         for p in teacher.parameters():

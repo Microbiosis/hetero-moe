@@ -15,9 +15,10 @@ from hetero_moe.core.routing import SparseRouterSTE
 
 class FusionLayer(nn.Module):
     def __init__(self, d_shared, d_ff, num_experts, top_k, modal_dims,
-                 lam=0.1, mu=0.1):
+                 lam=0.1, mu=0.1, detach_input: bool = False):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.num_experts = num_experts
         self.top_k = top_k
         self.lam = lam
@@ -47,7 +48,7 @@ class FusionLayer(nn.Module):
         x_proj = x_shared
         if dmn is not None and r_inj is not None:
             x_proj = x_proj + self.lam * r_inj          # 先验铺垫
-        x_det = x_proj.detach()
+        x_det = x_proj.detach() if self.detach_input else x_proj
         z = F.linear(x_det, self.W_router)
         if dmn is not None and r_inj is not None:
             z = z + self.mu * dmn.route_bias_proj(r_inj)  # 路由调制
@@ -65,7 +66,7 @@ class FusionLayer(nn.Module):
         x_proj = x_shared
         if dmn is not None and r_inj is not None:
             x_proj = x_proj + self.lam * r_inj
-        x_det = x_proj.detach()
+        x_det = x_proj.detach() if self.detach_input else x_proj
         h_a = x_det * self.gammas[expert_idx] + self.betas[expert_idx]
         f = self._swiglu(h_a, self.w_gates[expert_idx], self.w_ups[expert_idx], self.w_downs[expert_idx])
         return x_proj + self.alphas[expert_idx] * f
@@ -74,7 +75,7 @@ class FusionLayer(nn.Module):
         x_proj = x_shared
         if dmn is not None and r_inj is not None:
             x_proj = x_proj + self.lam * r_inj
-        x_det = x_proj.detach()
+        x_det = x_proj.detach() if self.detach_input else x_proj
         total_f = torch.zeros_like(x_proj)
         for m in range(self.num_experts):
             h_a = x_det * self.gammas[m] + self.betas[m]

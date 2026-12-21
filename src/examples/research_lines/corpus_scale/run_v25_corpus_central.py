@@ -31,6 +31,7 @@ from typing import List, Tuple
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn.functional as F
 
 from research._primitives.real_corpus import MiniCorpus
@@ -85,7 +86,7 @@ def run_seed(mode: str, seed: int, encoders, attn_pools, corpus):
     layer = RealCorpusTheoryLayer(
         d_shared=D_SHARED, num_experts=3,
         modal_dims=[D_bert, D_llama, D_vit],
-        attn_pools=attn_pools, mode=mode,
+        attn_pools=clone_attn_pools(attn_pools), mode=mode,
     )
 
     # 训练

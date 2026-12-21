@@ -19,6 +19,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -39,9 +40,10 @@ class PositionLayer(nn.Module):
     """
 
     def __init__(self, d_shared, num_experts_attn, num_experts_ffn, modal_dims,
-                 attn_pools, position="ffn"):
+                 attn_pools, position="ffn", detach_input: bool = False):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.num_experts_attn = num_experts_attn
         self.num_experts_ffn = num_experts_ffn
         self.position = position
@@ -57,7 +59,7 @@ class PositionLayer(nn.Module):
         self.cw_attn = self.cb
         self.cw_ffn = self.cb
         # attn 通路
-        self.attn_pools = nn.ModuleList(attn_pools)
+        self.attn_pools = nn.ModuleList(clone_attn_pools(attn_pools))
         # ffn (简化, 冻结)
         self.gammas = nn.ParameterList([nn.Parameter(torch.ones(d_shared)) for _ in range(num_experts_ffn)])
         self.betas = nn.ParameterList([nn.Parameter(torch.zeros(d_shared)) for _ in range(num_experts_ffn)])
@@ -72,7 +74,7 @@ class PositionLayer(nn.Module):
     def forward(self, x_list):
         # 1. aligner 对齐到 D_shared
         x_shared = self.aligner(x_list)
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         # 2. attn 路由 (可能含中枢)
         z_attn = F.linear(x_det, self.W_router_attn)
         z_attn = self.cb.augment_router_logits(z_attn, position="attn")
@@ -148,7 +150,7 @@ def run_seed(position, seed, encoders, attn_pools):
     (_, _, D_bert, _), (_, _, D_llama, _), (_, _, D_vit, _) = encoders
     modal_dims = [D_bert, D_llama, D_vit]
     layer = PositionLayer(d_shared=D_SHARED, num_experts_attn=3, num_experts_ffn=3,
-                            modal_dims=modal_dims, attn_pools=attn_pools, position=position)
+                            modal_dims=modal_dims, attn_pools=clone_attn_pools(attn_pools), position=position)
 
     # 训练
     h_by_modal = [[] for _ in range(N_CLS)]

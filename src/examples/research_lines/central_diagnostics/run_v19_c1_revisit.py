@@ -21,6 +21,7 @@ import statistics
 
 import numpy as np
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -118,7 +119,7 @@ def run_seed(mode, seed, encoders, attn_pools, steps=100, capacity=None):
     mult = {"c1-small": 1, "c1-large": 8}.get(mode, 4)
     layer = AlignedFusionLayer(
         d_shared=D_SHARED, d_ff=mult * D_SHARED,
-        attn_pools=attn_pools, modal_dims=modal_dims,
+        attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         aligner=aligner, c1_alpha=0.0, c1_mode="broadcast",   # 复现 v8.0 c1-default broadcast 模式
     )
 

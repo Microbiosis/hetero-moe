@@ -23,6 +23,7 @@ import statistics
 from datetime import datetime
 
 import torch
+from research._primitives.attention import clone_attn_pools
 import torch.nn as nn
 import torch.nn.functional as F
 import numpy as np
@@ -141,25 +142,25 @@ def make_layer(mode, attn_pools, encoders):
     if mode == "baseline":
         return CrossArchAttnFFNFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
     elif mode == "c1":
         # 只用 C-1: 中枢广播, 但关 V_coop
         layer = CentralAugmentedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
         layer.V_coop.data.zero_()   # 关协同
         return layer
     elif mode == "c2":
         return CentralAugmentedFusionLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
     elif mode == "c3":
         return HierarchicalCentralLayer(
             d_shared=D_SHARED, d_ff=4 * D_SHARED,
-            attn_pools=attn_pools, modal_dims=modal_dims,
+            attn_pools=clone_attn_pools(attn_pools), modal_dims=modal_dims,
         )
     else:
         raise ValueError(f"unknown mode {mode}")

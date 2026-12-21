@@ -51,9 +51,11 @@ class AlignedFusionLayer(nn.Module):
         ema_decay: float = 0.9,
         c1_alpha: float = 0.1,
         c1_mode: str = "gate",
+        detach_input: bool = False,
     ):
         super().__init__()
         self.d_shared = d_shared
+        self.detach_input = detach_input
         self.aligner = aligner
         self.num_experts_attn = len(attn_pools)
         self.top_k_attn = top_k_attn
@@ -122,7 +124,7 @@ class AlignedFusionLayer(nn.Module):
 
     def _ffn_path(self, x_shared: torch.Tensor, attn_sum: torch.Tensor):
         """与 v9 类似, 但 x_shared 已经是对齐后的统一表示"""
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         coop_ctx = F.linear(attn_sum.detach(), self.V_coop)
         z_f = F.linear(x_det + coop_ctx, self.W_router_ffn)
         z_f = self.cw_ffn.augment_router_logits(z_f)
@@ -139,7 +141,7 @@ class AlignedFusionLayer(nn.Module):
         return ffn_sum, ahat_f, expert_outs
 
     def _attn_path(self, x_shared: torch.Tensor):
-        x_det = x_shared.detach()
+        x_det = x_shared.detach() if self.detach_input else x_shared
         z_a = F.linear(x_det, self.W_router_attn)
         z_a = self.cw_attn.augment_router_logits(z_a)
         alpha_a = F.softmax(z_a, dim=-1)

@@ -14,7 +14,8 @@ P_m 投影约定:
 """
 from __future__ import annotations
 
-from typing import Optional, Tuple
+import copy
+from typing import Optional, Sequence, Tuple
 
 import torch
 import torch.nn as nn
@@ -129,3 +130,21 @@ class AttnPool(nn.Module):
         attn_back = F.linear(attn_m, self.P_m)  # [B, S, D_shared]
         # 4. 可训练 W_o
         return F.linear(attn_back, self.W_o)
+
+
+def clone_attn_pools(pools: Sequence[AttnPool]) -> list[AttnPool]:
+    """返回隔离深拷贝的 AttnPool 列表（W_o 恢复可训练且清空 .grad，P_m 保持冻结）。
+
+    用于消除历史 runner 顶层共享可变 `attn_pools = make_pools(encoders)` 引发的
+    跨臂/跨 seed W_o 权重串扰与首教师后 requires_grad=False 永久冻结泄漏（勘误链 2）。
+    """
+    cloned: list[AttnPool] = []
+    for ap in pools:
+        cp = copy.deepcopy(ap)
+        if hasattr(cp, "P_m"):
+            cp.P_m.requires_grad_(False)
+        if hasattr(cp, "W_o"):
+            cp.W_o.grad = None
+            cp.W_o.requires_grad_(True)
+        cloned.append(cp)
+    return cloned
