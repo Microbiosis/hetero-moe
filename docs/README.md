@@ -17,7 +17,8 @@
 - [GENERATION_MANIFEST_SCHEMA.md](GENERATION_MANIFEST_SCHEMA.md) — 世代包声明规范
 - [GENERATION_PILOT_REPORT.md](GENERATION_PILOT_REPORT.md) — 世代包试点报告
 - [LEAKAGE_AUDIT_CHAIN.md](LEAKAGE_AUDIT_CHAIN.md) — 泄漏审计链
-- [PAST_SUBPACKAGES_ERRATA.md](PAST_SUBPACKAGES_ERRATA.md) — 历史子包勘误
+- [PAST_SUBPACKAGES_ERRATA.md](PAST_SUBPACKAGES_ERRATA.md) — 历史子包勘误总账（含 2026-12-21 链 1/2/3/5 闭环记录）
+- `rerun_2026-12-13/` · `rerun_2026-12-21/` — 独立复跑与对照校验产物（不覆写原始 `results/*.json`）
 
 ## 版本规范
 
@@ -25,6 +26,7 @@
 - [V5_1_SPEC.md](V5_1_SPEC.md) — 主包 v5.1 规范
 - [V84_0_INHERENT_FLAW_REMEDIATION.md](V84_0_INHERENT_FLAW_REMEDIATION.md) — v84 系统修复
 - [V85_0_TRUE_MODEL_DOWNSTREAM_GATE.md](V85_0_TRUE_MODEL_DOWNSTREAM_GATE.md) — v85 真模型门禁
+- `V86_0_*.md` – `V94_0_*.md` — `v86` 阶梯重构、`v87/v91/v93/v94` G3-v2、`v88/v90` 检索语义协议反转、`v89/v92` 192 簇与 151k 词表 LM 门禁薄指针
 
 ## 研究与论文
 

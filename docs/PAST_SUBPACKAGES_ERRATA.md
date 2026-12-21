@@ -1,6 +1,6 @@
 # 历史子包全量 BUG 排查与勘误总账（`v5_alpha` – `v83`）
 
-> 审计日期：2026-11-19（合并第一轮初审 + 第二轮盲区全覆盖深度复查）  
+> 审计日期：2026-11-19（合并第一轮初审 + 第二轮盲区全覆盖深度复查）；**修复更新：2026-12-21**（链 1/2/3/5 与 `V7Trainer`、`v8_central` 断言、`v38/v39` 惰性路径已于 `4ccfea9` / `4dbb9c1` 闭环，见第五、六节）  
 > 审计范围：全仓 77 个历史版本子包（`src/research/<line>/v*` 不含 `v84`、`src/archive/`、`src/research/_primitives/` 全部 18 文件、全部关联 `src/examples/run_v*.py` 与已落盘 `results/*.json` / `*.jsonl`，共 434 个核心/归档 `.py` 文件），另对 `src/research/brain_domains/` 257 文件完成静态扫描。
 >
 > **处理原则**：遵循仓库“不静默改写已封存历史快照与 SHA256 锁定文件”的纪律：
@@ -122,3 +122,14 @@
 - **`run_v38_g_adult_boundary.py` 与 `run_v39_g2_interaction.py`**：`knn_acc` 改为严格在留出集 `te_idx` 上评估；`run_v39` 改用 `fuse(h_base[te_idx], cin_all[te_idx], mode)`，修复 `concat` 模式硬算加法的缺陷。
 - **`v46_attn_path_audit/{SPEC.md,results/metrics.json}`**：勘误逐 seed held-out 通路差为 `raw.json` 真值 `+68.6 / +65.0 / +74.4 / +78.4 / +70.6`，移除与 `70.6% < 82.7%` 矛盾的“样本外更强”表述。
 - **治理回归与文档卫生**：更新 `tests/governance/test_doc_consistency.py` 包计数断言（`80/77 → 88/85`）；修复 12 个文档中的 23 处真实断链与 57 个文档中的迁移后失效 `python (tools|examples|research|archive)/...` 命令（残留真实断链 **0**、残留旧命令 **0**）。
+
+---
+
+## 六、2026-12-21 链 2 / 链 3 / 链 5 与遗留项闭环（提交 `4dbb9c1`）
+
+在不新建子包、不覆写任何历史 `results/*.json`、不修改 SHA256 锁定文件（`v62/measure.py`、`v75–v85`、`run_v86_ladder_retask.py`）的前提下，已完成以下闭环并落盘独立离线对照复跑至 `docs/rerun_2026-12-21/`：
+
+- **链 2（全局可变 `attn_pools` 隔离）**：`src/research/_primitives/attention/attn_pool.py` 新增并导出 `clone_attn_pools(pools)`，原位修复全部 **36 / 36** 个未锁定 `make_pools` runner（含修正 `run_v22` / `run_v32_representation_transfer` / `run_v45` 导入顺序与 `run_v43` 显式包装）；`run_v86_ladder_retask.py` 因 `script_sha256` 锁定保持原样。回归锁：`test_chain2_clone_attn_pools_and_runner_isolation`。
+- **链 3（Adult 四格 XOR 均衡）**：`run_v38` / `run_v39` / `run_v56` 默认启用 `balanced_4cell=True`（可通过 `V38/V39/V56_BALANCED_4CELL=0` 复现旧分布）；`run_v56` 默认缓存按 `(dataset, N, big_layers, balanced_4cell)` 分键；`v39_g2_interaction/SPEC.md:64` 就地勘误。独立复跑（`chain3_adult_4cell_rerun.json`）：`Adult balanced_4cell=True` 四格 `[128,128,128,128]`、单侧贝叶斯上限 `0.5000`、加法线性上限 `0.7500`。回归锁：`test_chain3_adult_4cell_balancing_and_runner_defaults`。
+- **链 5（`x_shared.detach()` 梯度截断）**：为全部 12 处训练路径融合层（`v7`/`v8`/`v10`/`v25`/`v33`/`v34` 及 `run_v6`/`run_v20`/`compare_v9_v30_v31`/`run_v22`/`diagnose_v29`/`verify_v29`）新增 `detach_input: bool = False`（传 `True` 复现旧截断）；独立复跑（`chain5_detach_input_rerun.json`）验证全部 6 个子包层非零梯度已恢复（如 `v33/v34` `0.0 → 4.2e-5`、`v25` `0.0 → 0.002512`）。回归锁：`test_chain5_detach_input_gradient_flow`。
+- **遗留测试与离线导入**：修正 `v8_central/tests/test_package.py::test_v8_param_groups`（`13/15 → 14/16`，并断言 `train_aligner=False` 仍为 `13/15`）；将 `v38` / `v39` 的 `paths.py` 与 `__init__.py` 改为 PEP 562 `__getattr__` 惰性解析（`v39` 单测离线 `10/10` 通过；`v38` 的 `MSA_DIR` 命中缓存，本地 `occams/Xiaomi-TabLDM` 快照仍不完整）。

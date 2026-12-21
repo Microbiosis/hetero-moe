@@ -881,4 +881,12 @@ Following the v4--v83 experimental sequence, a comprehensive code-and-methodolog
     \end{itemize}
 \end{enumerate}
 
+\paragraph{Code-level remediation of historical errata chains (2026-12-21).}
+Without creating new subpackages, overwriting historical \texttt{results/*.json} snapshots, or modifying SHA256-locked files (\texttt{v62/measure.py}, \texttt{v75--v85}, \texttt{run\_v86\_ladder\_retask.py}), we remediated the remaining unlocked defect chains in place (commits \texttt{4ccfea9} and \texttt{4dbb9c1}, locked by \texttt{test\_past\_subpackage\_bugfixes.py}, 27/27 passing) and stored independent offline verification outputs in \texttt{docs/rerun\_2026-12-21/}:
+(i)~\emph{Optimizer omissions (Chain~1 follow-up):} \texttt{V7Trainer} now includes \texttt{alphas\_attn} and optional \texttt{aligner}, and the stale \texttt{v8\_central} parameter-group assertion is updated from $13/15$ to $14/16$ (with \texttt{train\_aligner=False} preserving $13/15$).
+(ii)~\emph{Shared mutable \texttt{attn\_pools} (Chain~2):} \texttt{clone\_attn\_pools()} deep-copies each \texttt{AttnPool} (keeping $P_m$ frozen, clearing \texttt{.grad}, and restoring \texttt{W\_o.requires\_grad\_(True)}) across all 36 unlocked \texttt{make\_pools} runners.
+(iii)~\emph{Adult 4-cell XOR balancing and lazy paths (Chain~3):} \texttt{run\_v38}, \texttt{run\_v39}, and \texttt{run\_v56} now default to \texttt{balanced\_4cell=True} (with config-keyed caching in \texttt{run\_v56} and PEP~562 lazy path resolution in \texttt{v38}/\texttt{v39}). Offline checks confirm exact $[128,128,128,128]$ cells with single-side Bayes ceilings $0.5000$ and additive linear ceiling $0.7500$ (vs.\ historical $[221,142,114,35]$, $0.7090/0.6543$, and $0.9316$).
+(iv)~\emph{Detached residual-input gradients (Chain~5):} 12 training-path layers now expose \texttt{detach\_input=False} by default (\texttt{True} reproduces legacy truncation), restoring nonzero gradients to $x_{\text{shared}}$ (e.g., \texttt{v33}/\texttt{v34}: $0.0 \to 4.2\times 10^{-5}$; \texttt{v25}: $0.0 \to 0.002512$). In a frozen random-SwiGLU \texttt{v33} trainable-projector probe ($\mathrm{std}{=}0.02$, $\alpha{=}0.05$, 5 seeds $\times$ 100 steps), the residual skip dominates gradient magnitude and mean MSE shifts only from $0.099214/0.216774$ to $0.099211/0.216779$.
+All historical tables above remain untouched as archived snapshot records.
+
 \end{document}
