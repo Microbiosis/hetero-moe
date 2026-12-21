@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "version": "87.0",
+  "package": "v87_g3_submoe_entry",
+  "line": "weight_fusion",
+  "title": "G3-v2 替代入口：同构 BERT-L4 FFN 功能相似性权重合并（Sub-MoE + TIES 相消相融）",
+  "generation": {
+    "one_mechanism_added": "首次在仓库内执行真实权重级“相消相融产出新权重”（Sub-MoE 功能输出余弦冗余反比加权 + TIES 幅值裁剪与符号冲突投票消解），作为 v75 证伪异构槽共轭后的同构 G3-v2 替代入口，并显式测算成员共同错误尾 β。",
+    "parent": "85.0",
+    "children": [
+      "91.0"
+    ]
+  },
+  "lineage": {
+    "line_parent": "75.0",
+    "line_children": [],
+    "note": "因 v75 证伪异构槽共轭 (G2, p=0.3318) 且 v81–v83 判 A1 跨层流未过，按 PROBLEM_REPORT P0-2 重设 G3-v2 替代入口：先在同构 BERT-L4 第 3 层真实 FFN 上检验权重级相消相融。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "g3_submoe_merge.py"
+    ],
+    "note": "完全自包含，仅依赖 torch/numpy/transformers 与 hetero_moe.eval。"
+  },
+  "claim": {
+    "asserts": "在 AG_News 640 篇 (320/128/192 文档级零重叠) 与真实 BERT-L4 第 3 层 FFN 上，G3-v2 产出单一非零新权重且取得全场 7 臂最低 CE (1.0407 vs naive 1.0804 / best_single 1.0726 / joint 1.2709)，准确率 0.7760 高于 naive_weight_avg (0.7708) 与 random_sign_merge (0.7656)；但在严格 3/5 种子配对 CI 判据下未稳定击败 best_single (0.7812, 含 test argmax 乐观偏倚) 或 random_sign_merge，亦未突破 β 墙 (β=0.1667 vs G3 err=0.2240)，诚实裁决为 G3_V2_FAIL。",
+    "metric": "g3_submoe_ties_heldout_ce_median",
+    "direction": "lower_is_better",
+    "value": 1.0407,
+    "baseline": {
+      "ref": "naive_weight_avg_ce_median",
+      "value": 1.0804
+    },
+    "delta_pct": 3.67,
+    "seeds": 5,
+    "outcome_label": "falsified",
+    "note": "严格保持预登记判据不放宽：C1=False, C2=False, C3_ge_naive=True, C3_ce=False (2/5 seeds CI low>0), C4_dw=True, breaks_beta=False。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇平衡语料 (160/类)，SplitGuard 320 train / 128 val / 192 test 零重叠；density/scale 仅在 val CE 上选择。",
+    "input": "真实预训练 google/bert_uncased_L-4_H-256_A-4 第 3 层 FFN 权重与激活；4 个领域特化 rank-8 LoRA 专家。",
+    "caveat": "共享冻结底座已达 0.7604，单层 FFN 增量空间仅 ~1.5-2pp；best_single 按 test 取 argmax 构成保守上界。未突破 β 墙。"
+  },
+  "acceptance": {
+    "criterion": "C1 (3/5 seeds CI>0 vs best_single) ∧ C2 (3/5 seeds CI>0 vs random_merge) ∧ C4 (real ΔW≠0) ∧ (C3_acc≥naive ∨ C3_ce 3/5 CI>0)",
+    "outcome": "fail",
+    "note": "G3_V2_FAIL: C1/C2 未达标，仅获全场最低 CE 校准改善与 ≥naive_avg 准确率。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "SplitGuard 零文档重叠；功能相似性探针仅取自训练集前 64 篇；超参 density/scale 仅在 val CE 选定；test 仅单次报告。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "同构单层 BERT-L4 FFN 上 4 个话题特化专家经 Sub-MoE + TIES 合并即可稳定突破 β 墙并显著击败 best_single",
+      "verdict": "证伪 (G3_V2_FAIL) —— 虽获全场最低 CE (1.0407)，但准确率 0.7760 未过 3/5 种子 CI 门禁，且错误率 0.2240 > β=0.1667。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/weight_fusion/test_v87_g3_submoe_entry.py",
+    "forwarder_spec": "docs/V87_0_G3_SUBMOE_ENTRY.md"
+  },
+  "tests_status": "present"
+}

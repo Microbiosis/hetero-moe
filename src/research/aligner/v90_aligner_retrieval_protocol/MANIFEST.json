@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "version": "90.0",
+  "package": "v90_aligner_retrieval_protocol",
+  "line": "aligner",
+  "title": "检索 Recall@K / 单位球余弦主判据下的等容量内容级语义对齐协议",
+  "generation": {
+    "one_mechanism_added": "将对齐器主判据与早停选模从非单位化 MSE 地板彻底改为 192-way 检索 Recall@1 与单位球余弦，加入零参数单位质心余弦基线，复核等容量 attn≡mix_n1 与半参 mean。",
+    "parent": "88.0",
+    "children": []
+  },
+  "lineage": {
+    "line_parent": "88.0",
+    "line_children": [],
+    "note": "直接承接 v88 口径修正，正式确证 attn 与 mean 在内容级语义对齐下显著优于等容量 mix_n1。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "protocol.py"
+    ],
+    "note": "protocol.py 纯 torch 自包含；实验脚本位于 src/examples/research_lines/aligner/run_v90_aligner_retrieval_protocol.py。"
+  },
+  "claim": {
+    "asserts": "在 640 篇 AG_News 内容级零重叠留出 (320/128/192) 与独立 MiniLM 语义目标下，使用检索 Recall@1 与单位球余弦作为主判据：等容量 attn (769,792) 以 4/5 种子严格击败 mix_n1 (769,792)，R@1 0.875 vs 0.786 (ΔR@1 CI [+0.0667,+0.1250], Δcos CI [+0.0258,+0.0336])；半参 mean (375,552) 亦以 4/5 种子击败 mix_n1，R@1 0.885 (ΔR@1 CI [+0.0718,+0.1323], Δcos CI [+0.0227,+0.0303])。",
+    "metric": "attn_minus_mix_n1_recall_at_1_5seed",
+    "direction": "higher_is_better",
+    "value": 0.0885,
+    "baseline": {
+      "ref": "mix_n1_r1_median (0.786)",
+      "value": 0.0
+    },
+    "delta_pct": 11.26,
+    "seeds": 5,
+    "outcome_label": "confirmed",
+    "note": "裁决 RETRIEVAL_PROTOCOL_ATTN_AND_MEAN_BEAT_MIX_N1。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇内容级零重叠 (320/128/192)，val Recall@1 (tie-break: val Cos) 选模。",
+    "input": "BERT-L4 (256d) + TinyBERT (312d) + Qwen2.5-0.5B (896d) -> 独立 all-MiniLM-L6-v2 PCA-256 单位球。",
+    "caveat": "仍为单语文本多骨干对齐 (AG_News 640 篇)；跨模态图文大样本内容级验证留作后续。"
+  },
+  "acceptance": {
+    "criterion": "C1 (beats controls) ∧ C2 (attn 4/5 seeds 胜 mix_n1 且 Δcos/ΔR@1 CI>0) ∧ C3 (mean 4/5 seeds 胜 mix_n1 且 Δcos CI>0)",
+    "outcome": "pass",
+    "note": "RETRIEVAL_PROTOCOL_ATTN_AND_MEAN_BEAT_MIX_N1 (C1/C2/C3 全过)。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "SplitGuard 零文档重叠；归一化与 PCA 仅用训练集；含 shuffled_pair_mix_n1 与零参单位质心基线。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "等容量条件下 MixtureAligner(n=1) 在真实内容级语义检索上仍优于 CrossArchAttnAligner 与 CrossArchMeanAligner",
+      "verdict": "证伪 —— attn (R@1 0.875) 与半参 mean (R@1 0.885) 均在 4/5 种子及逐文档 CI 上严格击败 mix_n1 (0.786)。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/aligner/test_v90_aligner_retrieval_protocol.py",
+    "forwarder_spec": "docs/V90_0_ALIGNER_RETRIEVAL_PROTOCOL.md"
+  },
+  "tests_status": "present"
+}

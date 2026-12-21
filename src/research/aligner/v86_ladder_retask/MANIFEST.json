@@ -8,7 +8,9 @@
   "generation": {
     "one_mechanism_added": "任务构造: t=normalize(mean_m Q_m h_m) 的非退化目标 + 训练集中心化 + 噪声级留出评估 + 显式常值地板",
     "parent": "41.0",
-    "children": []
+    "children": [
+      "88.0"
+    ]
   },
   "lineage": {
     "line_parent": "10.0",

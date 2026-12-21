@@ -7,7 +7,10 @@
   "generation": {
     "one_mechanism_added": "完成真预训练模型、真实文本语料、hetero_moe v5.1 核心包与幻脑线去坍缩算子 (DeCollapsedLocalInterface) 的全面合龙: ① 彻底摒弃人造高斯锚点玩具，直接装载 24 层全模型 Qwen/Qwen2.5-0.5B-Instruct (因果 GQA 解码器, D=896, SwiGLU) 与 4 层 google/bert_uncased_L-4_H-256_A-4 (双向 MHA 编码器, D=256, GELU) 的真实激活与预训练 FFN 权重切片；② 严格在真实 AG_News 文档级执行三集零重叠划分 (SplitGuard 64/26/38 篇，384 视角样本跨集交集严格为 0)，仅在训练集内执行去常数中心化、安全秩主子空间与任务锚定判别对齐 (IdentifiabilityGuard dof/sample<=0.42)；③ 利用各底座自身观测张量的内生中心化跨层/跨窗口余弦自洽度驱动 HeteroFusionLayer (v5.1) 稀疏路由与低秩向量门控（零人工域 ID、零位置索引）；④ hetero_moe 升级至 v5.1（内部非线性子层 LoRA、向量化预筛真稀疏、训练期容量截断 STE、权重+激活双端 INT4 量化、可微 TensorParallelSwiGLU、Phase 1->2 Adam 动量无损保留），并导出与主线去 Massive-Activation 数学同构的 DeCollapsedLocalInterface。",
     "parent": "84.0",
-    "children": []
+    "children": [
+      "87.0",
+      "89.0"
+    ]
   },
   "lineage": {
     "line_parent": "84.0",

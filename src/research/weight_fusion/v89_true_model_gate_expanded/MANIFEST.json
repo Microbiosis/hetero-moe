@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "version": "89.0",
+  "package": "v89_true_model_gate_expanded",
+  "line": "weight_fusion",
+  "title": "真预训练异构底座门禁扩充重跑 (AG_News 640 篇 → 192 测试文档簇)",
+  "generation": {
+    "one_mechanism_added": "保持 v85 全部模型、算子、路由与判据严格不变，将平衡真实 AG_News 语料扩充 5× 至 640 篇（文档级零重叠 320/128/192，192 测试文档簇 ≥ 150），消除 v85 在 38 簇下的统计功效不足。",
+    "parent": "85.0",
+    "children": [
+      "92.0"
+    ]
+  },
+  "lineage": {
+    "line_parent": "85.0",
+    "line_children": [],
+    "note": "承接 v85（38 簇 FAIL）并保留其历史快照不可变；本代证明 v85 的分类门禁 FAIL 源自样本量功效不足而非机制失效。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "true_downstream_gate_expanded.py"
+    ],
+    "note": "完全自包含，直接调用 hetero_moe v5.1 主包 API；LF 归一化脚本 SHA256 与 agnews_640.json 语料 SHA256 锁定于 results/metrics.json。"
+  },
+  "claim": {
+    "asserts": "在 192 个测试文档簇 (576 视角) 上，v5.1 分类准确率 0.7830 显著高于最强静态基线 static_unrouted_equal_average 0.7257 (+5.73pp，文档簇 95% CI [+0.0243, +0.0868]，CE CI [+0.1091, +0.2252])，Exp 1 PASS；Exp 2 (16 类潜状态探针，非词表 PPL) NLL 2.5273 vs 2.6423 (-10.87%，CI [+0.0971, +0.1341]) PASS；Exp 3 工程审计 (一致性 0.0093<0.05，幅值比 1.0000) PASS；总裁决 EXPANDED_TRUE_MODEL_GATE_PASS。",
+    "metric": "real_agnews_640_classification_accuracy_gain_pp",
+    "direction": "higher_is_better",
+    "value": 5.73,
+    "baseline": {
+      "ref": "static_unrouted_equal_average_acc (0.7257)",
+      "value": 0.0
+    },
+    "delta_pct": 5.73,
+    "seeds": 1,
+    "outcome_label": "confirmed",
+    "note": "Exp 2 明确标注为 latent_next_state_prediction_probe，不是词表级 LM PPL。v5.1 属激活级 + 可微内部子层 LoRA，不构成权重级异构合并证据。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇平衡语料 (160/类)，SplitGuard 文档级 320/128/192 (192 测试簇 ≥ 150)，分类 576 测试视角按文档簇 Bootstrap (n_boot=2000)。",
+    "input": "真实 Qwen/Qwen2.5-0.5B-Instruct (24L) + google/bert_uncased_L-4_H-256_A-4 (4L) + hetero_moe v5.1。",
+    "caveat": "单种子 seed=42 对齐 v85 协议；Exp 2 属潜在簇探针而非词表级 PPL。"
+  },
+  "acceptance": {
+    "criterion": "verdict == EXPANDED_TRUE_MODEL_GATE_PASS (Exp1 分类文档簇 CI 下界>0 ∧ Exp2 探针 PASS ∧ Exp3 工程审计 PASS)",
+    "outcome": "pass",
+    "note": "三项分实验全部 PASS，总裁决 EXPANDED_TRUE_MODEL_GATE_PASS。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "文档级零重叠划分；全部均值、主子空间、任务锚定矩阵与潜状态码本仅在训练集拟合。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "v85 分类门禁 FAIL (CI 下界 0.0000) 说明 Top-1 内生层间自洽度路由在真实模型上无效",
+      "verdict": "证伪 —— 仅将测试文档簇从 38 扩至 192（保持算子与超参完全不变），95% CI 即收窄为 [+0.0243, +0.0868] 并通过门禁。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/weight_fusion/test_v89_true_model_gate_expanded.py",
+    "forwarder_spec": "docs/V89_0_TRUE_MODEL_GATE_EXPANDED.md"
+  },
+  "tests_status": "present"
+}

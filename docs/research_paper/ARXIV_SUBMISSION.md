@@ -10,7 +10,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| **`docs/research_paper/arxiv_package.tar.gz`** | **上传这个**（0.28 MB, 10 个文件）。arXiv 收 LaTeX 源并用自己的 TeX Live 重编译 → 源必须自包含。 |
+| **`docs/research_paper/arxiv_package.tar.gz`** | **上传这个**（0.29 MB, 10 个文件）。arXiv 收 LaTeX 源并用自己的 TeX Live 重编译 → 源必须自包含。 |
 | `docs/research_paper/arxiv/` | 上传目录的展开形态（`main.tex` 在顶层, arXiv 默认认它）; 打包工具从这里取文件。 |
 | `docs/research_paper/arxiv/main.pdf` | 预览用（**28 页含参考文献**, 全矢量, 四张图齐全）。arXiv 会用自己的编译器重新生成, 这里的只作核对。 |
 

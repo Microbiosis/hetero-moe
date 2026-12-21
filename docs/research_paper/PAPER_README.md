@@ -32,9 +32,9 @@ This README is the entry point for everything paper-related under `<repo>/docs/r
 | [`reconstruct.bib`](./reconstruct.bib) | BibTeX | **43 条**(microfusion 37 + paper 10 去重) |
 | [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 614 KB,**28 页** |
 | [`reconstruct_arxiv.pdf`](./reconstruct_arxiv.pdf) | arXiv 版 PDF | 890 KB,**28 页** |
-| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | 1796 KB,**28 页** |
+| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | **29 页** |
 | [`reconstruct_tmlr.pdf`](./reconstruct_tmlr.pdf) | TMLR 备用版式 PDF | 887 KB,**28 页** |
-| [`arxiv/`](./arxiv/) + [`arxiv_package.tar.gz`](./arxiv_package.tar.gz) | **arXiv 投稿包**(上传这个) | 10 个文件,0.28 MB,干净目录试编译通过(28 页) |
+| [`arxiv/`](./arxiv/) + [`arxiv_package.tar.gz`](./arxiv_package.tar.gz) | **arXiv 投稿包**(上传这个) | 10 个文件,0.29 MB,干净目录试编译通过(28 页) |
 | [`ARXIV_SUBMISSION.md`](./ARXIV_SUBMISSION.md) | arXiv 表单清单 | Title / Abstract / Categories / License;作者真名待填 |
 | [`MERGED_OUTLINE.md`](./MERGED_OUTLINE.md) | 合并大纲 | 合并来源、章节结构、关键改动表、venue 决策 |
 
@@ -245,7 +245,7 @@ docs/research_paper/
 ├── reconstruct_tmlr.pdf            TMLR 备用版式 PDF, 887 KB, 28 页
 ├── reconstruct.aux/.out/.log       构建产物
 ├── arxiv/                          ★ arXiv 投稿包展开形态(main.tex / main.bbl / main.pdf / figs)
-├── arxiv_package.tar.gz            ★ arXiv 上传物, 10 个文件, 0.28 MB
+├── arxiv_package.tar.gz            ★ arXiv 上传物, 10 个文件, 0.29 MB
 ├── ARXIV_SUBMISSION.md             arXiv 表单清单(标题/摘要/分类/许可证;作者待填)
 ├── MERGED_OUTLINE.md               合并大纲: 来源、章节结构、关键改动表、venue 决策
 │

@@ -302,7 +302,7 @@ PYEOFCHK
 
 当前入口:
   setup       一键重建环境 (幂等, rootfs 重置后执行此命令即可恢复)
-  test        全套 V&V 测试 (100 个测试文件，自动识别脚本 / pytest 风格并严格检查退出码)
+  test        全套 V&V 测试 (109 个测试文件，自动识别脚本 / pytest 风格并严格检查退出码)
   core        v5.1 核心 / 评测 / 审计回归 (66 项)
   v84         v84 固有缺陷修复权威测试 (10 项)
   v85         v85 真模型分类 + 潜在下一状态 + 工程审计 (12 项)
@@ -311,7 +311,7 @@ PYEOFCHK
   doccheck    文档口径一致性检查 (版本/裁决/指标/页数/命令)
   smoke       最小冒烟测试 (验证依赖 + 包版本)
   importcheck 从临时目录验证全局 import
-  generations L2 交付自包含 (79 世代包 + 治理范围审计)
+  generations L2 交付自包含 (88 世代包 + 治理范围审计)
   selfcontain L1 import 自包含 (--strict)
   verify      验收组合: doccheck + test + selfcontain + generations
   clean       清理 __pycache__

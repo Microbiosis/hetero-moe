@@ -19,6 +19,9 @@
 | v52 | 独立复算 v50/v51 的探针结论 (重写实现 + 预登记判决) | `audit.py` (新数据/新抬升/岭回归探针) |
 | v53 | 第三审: 独立复算 v52 + 跨底座一致性 (首个正面量) | `audit.py` (值域分割/三族探针/残差抬升) |
 | v55 | 中枢带宽: 融合算子的秩判据 (定理 + 只读实测) — 给出 v48–v53 的机制: 跨专家通道秩 ≡ `min(top_k, M-1)` | `measure.py` (雅可比秩实测, 不训练) |
+| v86 | 对齐器阶梯任务重构 (非退化目标 + 噪声级留出，非语义对齐) | `v86_ladder_retask/task.py` |
+| **v88** | **等容量 (`769,792 ≡ 769,792`) + 内容级留出 (640 AG_News 320/128/192) + 独立 `all-MiniLM-L6-v2` 语义对齐**：**反转旧阶梯**（`mix_n1` `0/5` 负于 `attn`，R@1 `0.792 vs 0.875`；极简 `mean` CKA `0.7542`；预登记单位球 MSE 触发 `SEMANTIC_ALIGN_FAIL`） | `v88_capacity_content_align/task.py` |
+| **v90** | **检索 Recall@K / 单位球余弦主判据协议**：等容量 `attn`（R@1 `0.875`）与半参 `mean`（`0.885`）在 `4/5` 种子上严格击败 `mix_n1`（`0.786`）（`RETRIEVAL_PROTOCOL_ATTN_AND_MEAN_BEAT_MIX_N1`） | `v90_aligner_retrieval_protocol/protocol.py` |
 
 ## 对齐器能力严格排序
 

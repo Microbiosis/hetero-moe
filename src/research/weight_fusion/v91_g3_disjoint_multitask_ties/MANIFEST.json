@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "version": "91.0",
+  "package": "v91_g3_disjoint_multitask_ties",
+  "line": "weight_fusion",
+  "title": "强分化盲区 + 2:1 冗余簇下的 Sub-MoE + TIES 权重合并 (G3-v2 压力测试)",
+  "generation": {
+    "one_mechanism_added": "构造严格互有盲区 (WS0/WS1_dup 仅见 {0,1}, BS 仅见 {2,3}) 且含 2:1 冗余簇的专家池，补齐 ties_uniform 消融、val 选择 best_single 与 val 早停 joint 上界，直接检验 Sub-MoE 去重与 TIES 符号冲突消解。",
+    "parent": "87.0",
+    "children": [
+      "93.0"
+    ]
+  },
+  "lineage": {
+    "line_parent": "87.0",
+    "line_children": [],
+    "note": "回应 v87 弱分化瓶颈；成功证实 Sub-MoE 冗余去重有效，同时揭露反类抑制偏置碰撞导致 TIES 负于退回底座的随机翻号对照。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "g3_disjoint_merge.py"
+    ],
+    "note": "完全自包含，直接复用 v87 缓存的 BERT-L4 第 3 层真实 FFN 与 AG_News 640 篇特征。"
+  },
+  "claim": {
+    "asserts": "Sub-MoE 精确识别 2:1 冗余簇 (sim(WS0,WS1)=0.800 vs sim(WS0,BS)=-0.049，权重 0.264/0.264/0.472)，将 naive_weight_avg (0.4479, CE 22.97) 提升至 0.5625 (CE 6.15)；但因无约束盲区专家产生破坏性反类抑制偏置 (CE 8-15)，TIES 在 scale>=0.5 下严重过饱和，负于随机翻号退回底座的 random_sign_merge (0.7656, CE 1.08)，裁决 G3_DISJOINT_FAIL。",
+    "metric": "g3_submoe_ties_vs_naive_acc_gain_pp",
+    "direction": "higher_is_better",
+    "value": 11.46,
+    "baseline": {
+      "ref": "naive_weight_avg_acc_median (0.4479)",
+      "value": 0.0
+    },
+    "delta_pct": 25.58,
+    "seeds": 5,
+    "outcome_label": "falsified",
+    "note": "严格保留预登记裁决 G3_DISJOINT_FAIL (C1/C2/C3/SubMoE_vs_unif 均未过 3/5 种子 CI 门禁)。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇零重叠划分 (320/128/192)，5 种子；best_single、TIES density/scale 及 joint 早停全部仅用 val。",
+    "input": "真实预训练 BERT-L4 第 3 层 FFN 权重与激活；3 个严格盲区/冗余 rank-16 LoRA 专家。",
+    "caveat": "TIES scale 候选集下限为 0.5，未包含接近底座的小缩放；反类抑制偏置导致单专家自身 CE 高达 8–15。"
+  },
+  "acceptance": {
+    "criterion": "C1 (3/5 CI>0 vs best_single_val) ∧ C2 (3/5 CI>0 vs naive_avg) ∧ C3 (3/5 CI>0 vs random_merge) ∧ C4 (ΔW≠0)",
+    "outcome": "fail",
+    "note": "G3_DISJOINT_FAIL：random_sign_merge 因抵消破坏性 ΔW 安全退回底座 (0.7656)，胜过 G3 (0.5625)。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "SplitGuard 零文档重叠；所有超参与 best_single 严格在 val 选择。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "强分化盲区专家仅靠 Sub-MoE 去重 + TIES 符号投票即可稳定击败底座与阴性对照",
+      "verdict": "证伪 (G3_DISJOINT_FAIL) —— 无锚定正则的盲区专家含破坏性反类抑制偏置，TIES 无法过滤，反被随机翻号退回底座 (0.7656) 击败。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/weight_fusion/test_v91_g3_disjoint_multitask_ties.py",
+    "forwarder_spec": "docs/V91_0_G3_DISJOINT_MULTITASK_TIES.md"
+  },
+  "tests_status": "present"
+}

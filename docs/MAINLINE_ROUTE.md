@@ -108,10 +108,11 @@ v62 的 `proj[s|m]` / `align[s|a>b]` 全部作用在**激活空间**上：它们
 
 | 关卡 | 要求 | 现状 |
 |---|---|---|
-| **A1 激活级信息流 → v84 范式转向** | 一道信息流能从模型 A 的第 l 层流到模型 B 的第 j 层，且流过去对 B 有用；或通过可微低秩适配与高带宽门控突破纯冻结瓶颈 | ✅ **v83 S4-AP 推进至 5/6（`S4AP_FAIL`）→ v84 系统审计与 `hetero_moe v5.0` 修复（`REMEDIATION_PASS`）**（§4.15–§4.16）：v83 通过第 0 层闭式 Q-K 接收场正交对齐与同层 Q/O 解耦使 P5a/P5b/P5c/P5d/P3① 5/6 通过（双向槽特异全通，同层>跨层倒挂逆转，仅 P2′ `p=0.1256` 受 Qwen L0 GQA 谱瓶颈限制）；**v84 进一步揭露 v83 P5d 同时正交化评估标签人为压低 85.5% 串扰及 `O(256)` 欠定性（`510 dof/sample`），并在 `hetero_moe v5.0` 通过真异构专家 + 真稀疏分派 + 低秩向量门控（破 `v55` 定理 3）+ 原生 LoRA（破纯冻结 $\beta$ 墙）在严格三集下游分类（`0.9111` vs `v4_2exp 0.5889` / `best_single 0.4778`）与序列 LM PPL（`4.259` vs `best_single 8.054`, `-47.1%`）门禁上双 `PASS`** |
-| **G1 权重级共轭** | 从 `proj/align` 导出作用在权重上的映射：`W'_s = A_s · P_s · W_s · P_s⁻¹`，且共轭后同槽跨架构权重确实可比 | 🟡 v75 导出了**单边**输出基搬运 `N = M1·Aᵀ`（权重级映射确实存在）；但本表写的**双边**共轭未实现，且它要的「共轭后可比」那一半未成立 |
-| **G2 共轭有效性** | 共轭后「同槽跨架构」的权重相似度显著高于「异槽跨架构」——把 §1.2② 的结论从激活搬到权重 | ❌ v75 实测：G2-a **不可判定**（原生基线无功效）、G2-b **证伪**（§4.7） |
-| **G3 合并可用性** | 合并出的权重在 held-out 上超过激活级融合与单底座 | ⬜ 全新（G2 未过 ⇒ 按 §4.6 不进 G3） |
+| **A1 激活级信息流** | 一道信息流能从模型 A 的第 l 层流到模型 B 的第 j 层，且流过去对 B 有用 | ❌ **判死（跨层流）** | `v81` `S3_FAIL`（无槽对应、无深度对应）→ `v82` `S4PIPE_FAIL` → `v83` 5/6 但 `S4AP_FAIL`（且 `v84` 揭露 `P5d` 标签覆盖循环论证、`O(256)` `510 dof/sample` 欠定及 `TEST[64:128]` 泄漏）。**`v84` 的 `REMEDIATION_PASS` 属范式转向（激活级 + 可微内部 LoRA），并非证明 A1 跨层流成立**（§4.16） |
+| **G1 权重级共轭** | 从 `proj/align` 导出作用在权重上的映射：`W'_s = A_s · P_s · W_s · P_s⁻¹`，且共轭后同槽跨架构权重确实可比 | 🟡 | `v75` 仅导出了**单边**输出基搬运 `N = M1·Aᵀ`；双边共轭未实现，且共轭后可比未成立 |
+| **G2 共轭有效性** | 共轭后「同槽跨架构」的权重相似度显著高于「异槽跨架构」——把 §1.2② 的结论从激活搬到权重 | ❌ **证伪** | `v75` 实测：G2-a **不可判定**（原生基线无功效）、G2-b **证伪**（族平衡后 `p=0.3318`，§4.7） |
+| **G3 合并可用性（原异构入口）** | 异构槽级合并权重在 held-out 上超过激活级融合与单底座 | ⛔ 阻塞 | G2 未过 ⇒ 按 §4.6 原异构入口关闭 |
+| **G3-v2 替代入口（同构 Sub-MoE + TIES）** | 先在**同构预训练底座**（`BERT-L4` 第 3 层真实 FFN）上验证功能相似性加权 + 符号冲突消解 (“相消相融”) 产出单一新权重，检验是否击败 `best_single` / `random_merge` / `naive_avg` 并测算共同错尾 β | 🟢 **已立项执行** | 见 `src/research/weight_fusion/v87_g3_submoe_entry/`（§4.18）；通过后再考虑跨架构扩展 |
 
 G2 是整条主线的**生死线**：如果槽级共轭后权重不再保持功能相似性，那么「按槽解体再融合」失去依据，第 3 步的符号消解就退化成噪声相加。
 
@@ -175,11 +176,11 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 | 2 | 共享空间的半径必须「刚好」 | ✅ | 等维 256 保真 0.9998；24 维 0.165；CKA 与维度无关（SPEC §5） |
 | 3 | 同功能跨架构权重谱更相似（=内切） | ⚠️ 需限定 | headline 显著（JS 0.0302 vs 0.0401，p=0.0002），但族平衡后不显著（族分层 p=0.3318）⇒ 主要是族/形状效应（v75 SPEC §3） |
 | 4 | N 球不能共用一个变换（N>2 过定） | ✅ | 三模型 Q 0.6767 / O 0.7168；成对可复合后 0.9925（SPEC §3–4） |
-| 5 | 资源共享、互相持有一部分 | ✅ | `canonical [B,S,4,256]`；槽门控熵 0.647（SPEC §8–9） |
-| 6 | 绕球心轨道运行 | ✅ | 稀疏 top-k 路由 + 负载均衡；专家均衡 0.612（v62.3） |
+| 5 | 资源共享、互相持有一部分 | ⚠️ 需限定 | `canonical [B,S,4,256]`；但仅顶层聚合、中途不互持（§1.3.1），且 v62 无约束 `fit_shared` 已被 `v84` 判定为随机矩阵秩塌缩伪像（`CKA=0.9714`） |
+| 6 | 绕球心轨道运行 | ⚠️ 需限定 | 现状仅有顶层槽门控 + 专家 top-k，无跨模型跨层环道（§1.3.1）；原证据专家均衡 `0.612` 来自 `v62.3` |
 | 7 | 该体系等同普通 MoA，有 SMoA/Self-MoA/RouteMoA/Attention-MoA/RMoA/MMoA 变体 | ✅ | 变体均为**输出/激活级**组合（§1.5 表） |
 | 8 | 变体搬进训练 | 🟡 | 算子已在仓：`moa_operators.py`（HeterogeneousProposerOp / SparseGatedAggregatorOp / CrossProposalAggregatorOp / IterativeMoAOperatorBlock / MixtureOfAttentionOp）；`moa_fusion.py` 已可替换融合层；`train_v2.py` 有 `USE_MOA=1` / `MOA_MODE` / `MOA_STEPS` 开关。**未登记进世代包，无对照实验** |
-| 9 | 结合 MoE 后小球需解体、重组，权重相消相融出新权重 | 🟡 | 路线唯一真正的新东西。G1/G2 已实测（v75，**负结果**：G2-a 不可判定 / G2-b 证伪）；G3 未动（§4.7） |
+| 9 | 结合 MoE 后小球需解体、重组，权重相消相融出新权重 | 🟡 | 路线唯一真正的新东西。异构槽共轭 G1/G2 已实测（`v75`，**负结果**：G2-a 不可判定 / G2-b 证伪）；**2026-12-21 已重设 G3-v2 替代入口**（同构底座 Sub-MoE + TIES 功能相似性权重合并 `v87_g3_submoe_entry/`） |
 | 10 | 权重级是突破 β 天花板的唯一层级 | ✅ | 外部实测 2606.27288（§1.5） |
 
 ---
@@ -484,6 +485,30 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 - **Exp 2（16 类潜在下一状态预测，非词表级 LM PPL）**：`NLL=2.4551`、`perplexity=11.6478`，优于最强单底座 `12.7528`（`-8.67%`），文档级 95% CI `[+0.0540,+0.1303]` ⇒ **PASS**。
 - **Exp 3（工程审计）**：内部子层 LoRA、Top-K 容量预算、custom 权重量化（最大差异 `2.84e-4`）、TP 等价性、Adam 动量保留与 `DeCollapsedLocalInterface`（一致性 `0.0374<0.05`、幅值比 `1.0000`）全部通过。
 - **产物治理**：canonical `results/metrics.json` 与详细结果 `results/v85_true_model_downstream_gate.json` 内容一致；总裁决按三个分实验实际结果计算，不硬编码 PASS。
+
+### 4.18 v87.0：G3-v2 替代入口 — 同构 `BERT-L4` FFN 功能相似性权重合并（Sub-MoE + TIES，裁决 `G3_V2_FAIL`）
+
+因 `v75` 证伪异构槽共轭（G2，族平衡 `p=0.3318`）且 `v81–v83` 判 A1 跨层流未过，本代重设 G3-v2 替代入口，首次在同构真实预训练底座（`BERT-L4` 第 3 层 FFN）上执行真实权重级“相消相融产出新权重”（详见 [`src/research/weight_fusion/v87_g3_submoe_entry/`](../src/research/weight_fusion/v87_g3_submoe_entry/)）：
+
+- **实测（5 种子中位数，192 篇 held-out）**：`g3_submoe_ties` 产出单一非零新权重（`‖ΔW‖_F ≈ 2.19`），取得全场 7 臂最低 CE **`1.0407`**（优于 `naive_weight_avg 1.0804` / `best_single 1.0726` / `joint_upper_bound 1.2709`），准确率 `0.7760` 高于 `naive_weight_avg` (`0.7708`)、`output_ensemble_avg` (`0.7708`) 与 `random_sign_merge` (`0.7656`)。
+- **诚实裁决**：在严格 3/5 种子配对 CI 下未击败 `best_single`（`0.7812`，含 test argmax 保守偏倚）或 `random_sign_merge`，且错误率 `0.2240 > β=0.1667`（未突破 β 墙）⇒ 保留 **`G3_V2_FAIL`**（不事后放宽阈值）。
+
+### 4.19 v89.0：`v85` 扩充至 192 测试文档簇重跑（裁决 `EXPANDED_TRUE_MODEL_GATE_PASS`）
+
+保持 `v85` 全部模型、算子、路由与门禁判据不变（保留 `v85` 历史快照不可变），仅将平衡真实 `AG_News` 扩充 5× 至 640 篇（文档级零重叠 `320/128/192`，**192 测试文档簇 ≥ 150**，576 测试视角；详见 [`src/research/weight_fusion/v89_true_model_gate_expanded/`](../src/research/weight_fusion/v89_true_model_gate_expanded/)）：
+
+- **Exp 1（分类门禁）**：`v5.1=0.7830` (`CE=0.6045`) vs 最强静态基线 `static_unrouted_equal_average=0.7257` (`CE=0.7725`)，**`+5.73pp`**，文档簇 95% CI **`[+0.0243, +0.0868]`**、CE CI **`[+0.1091, +0.2252]`** ⇒ **PASS**（证明 `v85` 的分类 FAIL 源自 38 簇样本量功效不足）。
+- **Exp 2（16 类潜在下一状态探针，非词表级 LM PPL）**：`NLL=2.5273` vs `2.6423`（**`-10.87%`**，文档级 95% CI **`[+0.0971, +0.1341]`**）⇒ **PASS**。
+- **Exp 3（工程与脑接口同构）**：一致性 `0.0093 < 0.05`、幅值比 `1.0000` ⇒ **PASS**。
+
+> 另：`aligner` 线 [`v88_capacity_content_align/`](../src/research/aligner/v88_capacity_content_align/) 与 [`v90_aligner_retrieval_protocol/`](../src/research/aligner/v90_aligner_retrieval_protocol/) 在等容量（`769,792 ≡ 769,792`）+ 内容级留出 + 独立 `all-MiniLM-L6-v2` 语义目标上确证 `attn`（R@1 `0.875`）与半参 `mean`（`0.885`）在 `4/5` 种子上严格胜出 `mix_n1`（`0.786`），反转了 `v41`/`v86` 的旧阶梯。
+
+### 4.20 v91.0, v92.0 & v93.0：强分化 G3-v2 压力测试、5 种子 + 151k 词表级 LM 门禁与锚定消融
+
+- **`v91.0`（[`v91_g3_disjoint_multitask_ties/`](../src/research/weight_fusion/v91_g3_disjoint_multitask_ties/)，裁决 `G3_DISJOINT_FAIL`）**：构造严格盲区 + `2:1` 冗余簇（`WS0`, `WS1_dup`, `BS`）；Sub-MoE 精准识别冗余（`sim 0.800 vs -0.049`，权重 `0.264/0.264/0.472`）并将 `naive_weight_avg`（`0.4479`, CE `22.97`）拉升至 `0.5625`（CE `6.15`）；但无锚定盲区专家携带破坏性反类抑制偏置（CE `8–15`），导致 `TIES` 在 `scale>=0.5` 下过饱和，负于因随机翻号抵消破坏性 `ΔW` 而安全退回底座的 `random_sign_merge`（`0.7656`, CE `1.08`）。
+- **`v92.0`（[`v92_true_model_vocab_lm_multiseed/`](../src/research/weight_fusion/v92_true_model_vocab_lm_multiseed/)，裁决 `MULTISEED_VOCAB_LM_GATE_PASS`）**：① Exp 1 真实 `AG_News` 分类门禁（5 粒独立划分种子 × 192 文档簇）**`5/5 PASS`**（中位 `+5.73pp`，全部 CI 下界 > 0）；② Exp 2 真实 `Qwen2.5-0.5B` **`151,936` 词表级**因果 LM PPL（`max_char_leak=0`, `3,648 tok/种子`）：Setting B 非对称退化下 **`5/5 PASS`**（中位 PPL `484.54` vs `1028.20`, `-52.9%`）；Setting A Clean Native 下 `qwen+bert`（`97.58`）`5/5` 胜未适配原生 `Qwen`（`140.11`），但 **`0/5` 胜同等域适配 `qwen_adapter`（`96.02`）**。
+- **`v93.0`（[`v93_g3_anchored_ties/`](../src/research/weight_fusion/v93_g3_anchored_ties/)，裁决 `G3_ANCHORED_FAIL`）**：针对 `v91` 死穴对比 A 无锚定复现 / B 无锚定小步长（`scale∈[0.05..1.5]`）/ C `KL(1.0)+L2(5e-3)+masked 2类CE` 锚定。仅缩步长 B（`0.7031, CE 1.8154`）仍 `0/5` 胜底座；锚定 C 彻底治愈偏置（`exp_CE: 11.867→1.053`, `ce_cured=True`）并令 **`naive_weight_avg` 跃升至 `0.7708 (CE 1.0537)` 追平 `joint_upper_bound`**，但强锚定压缩分化（`β: 0.1354→0.2292`）致 `3/5` 种子选 `scale=0.05` 退回底座（`G3=0.7604, CE 1.0632`, `0/5` CI 门禁）。
+- **`v94.0`（[`v94_paper_aligned_g3_merge/`](../src/research/weight_fusion/v94_paper_aligned_g3_merge/)，裁决 `G3_V94_PARTIAL_GAIN`）**：按 2026-11/12 arXiv e-print 源码精确实现 `GTA` (`2612.30663`)、`CUSD` (`2611.04108`)、`HR-Merge` (`2611.27377`) 与 `ΔNLL` 留存审计/Allocation Law (`2612.30467`)：Pool A 中 `cusd_ties`（`0.7656, CE 1.1214`）与 `cusd_mean`（`0.7604, CE 1.1043`）仅剔除 `w1` 顶部 `0–2%` 高分散方向即 `5/5` 胜 `bs/naive`、**`3/5` 显著胜 `ties_uniform`**；Pool C 中 `cusd_ties` 在 `4/5` 种子以满步长 `scale=1.0` 达全场合并最低 CE **`1.0497`**（且 `retWS=1.0000, retBS=0.9855`，证 `v93-C` 无静默子集丢失）；Pool D 等分曝光（Allocation Law）将 `naive` 条件独有留存从 `0.4545` 拉至 **`0.9630`（`gap_closed=93.2%`）**。
 
 ---
 

@@ -17,15 +17,17 @@ import torch.nn.functional as F
 
 from .fusion import CrossArchAttnFFNFusionLayer
 
-# ---- 学习率隔离常量 (与 v4 §4.2/§4.3 保持一致语义) ----
+# ---- 学习率隔离常量 (与 v4 §4.2/§4.3 与 V8Trainer 保持一致语义) ----
 LR_ROUTER = 1e-4     # W_router_attn / W_router_ffn
 LR_ADAPTER = 1e-2    # attn W_o / ffn γ, β
 LR_ALPHA = 1e-3      # α_attn / α_ffn
+LR_ALIGNER = 1e-3    # aligner (对齐器子类, 与 V8Trainer 一致)
 
 
 def build_v7_param_groups(
     layer: CrossArchAttnFFNFusionLayer,
     phase: int,
+    train_aligner: bool = True,
 ) -> List[Dict]:
     """构造优化器参数组: 每 expert 一个 group。
 
@@ -34,6 +36,9 @@ def build_v7_param_groups(
         1..M_attn:                    每 attn 专家的 W_o
         M_attn+1:                     W_router_ffn (若 phase=2)
         M_attn+2..M_attn+1+M_ffn:     每 ffn 专家的 γ/β/α
+        尾部 (train_aligner=True):    aligner (若存在) 与 alphas_attn (修复勘误链 1)
+
+    train_aligner=False 仅用于复现勘误链 1 修复前的旧 (缺陷) 行为。
 
     Returns:
         list[dict], 每 dict 含 {"params": [...], "lr": float, "expert": str}
@@ -77,6 +82,27 @@ def build_v7_param_groups(
             "expert": f"ffn_{m}_alpha",
         })
 
+    # 修复勘误链 1: 纳入 alphas_attn 与子类可能携带的 aligner
+    if train_aligner:
+        aligner = getattr(layer, "aligner", None)
+        if aligner is not None:
+            aligner_params = [p for p in aligner.parameters() if p.requires_grad]
+            if aligner_params:
+                groups.append({
+                    "params": aligner_params,
+                    "lr": LR_ALIGNER,
+                    "expert": "aligner",
+                })
+        alphas_attn = getattr(layer, "alphas_attn", None)
+        if alphas_attn is not None:
+            alpha_params = [p for p in alphas_attn.parameters() if p.requires_grad]
+            if alpha_params:
+                groups.append({
+                    "params": alpha_params,
+                    "lr": LR_ALPHA,
+                    "expert": "alphas_attn",
+                })
+
     return groups
 
 
@@ -88,13 +114,15 @@ class V7Trainer:
         layer: CrossArchAttnFFNFusionLayer,
         lr: float = 1e-2,
         phase: int = 2,
+        train_aligner: bool = True,
     ):
         self.layer = layer
         self.lr = lr
         self.phase = phase
+        self.train_aligner = train_aligner
         self._set_router_grad(phase)
         self.optimizer = torch.optim.AdamW(
-            build_v7_param_groups(layer, phase), lr=lr
+            build_v7_param_groups(layer, phase, train_aligner=train_aligner), lr=lr
         )
 
     def _set_router_grad(self, phase: int) -> None:
@@ -109,7 +137,7 @@ class V7Trainer:
         self.phase = phase
         self._set_router_grad(phase)
         self.optimizer = torch.optim.AdamW(
-            build_v7_param_groups(self.layer, phase), lr=self.lr
+            build_v7_param_groups(self.layer, phase, train_aligner=self.train_aligner), lr=self.lr
         )
 
     def step(

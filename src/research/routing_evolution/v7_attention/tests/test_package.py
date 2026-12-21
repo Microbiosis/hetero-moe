@@ -105,16 +105,19 @@ def test_ffn_expert_gradient_flow():
 
 
 def test_per_expert_param_groups():
-    """5. build_v7_param_groups 返回的 group 数 = M_attn + M_ffn*2 + (1 or 2 routers)"""
+    """5. build_v7_param_groups 返回的 group 数 = M_attn + M_ffn*2 + (1 or 2 routers) + alphas_attn"""
     layer, D_shared, D_m = _build_layer()
-    # phase=2: 2 router + M_attn + M_ffn*2 (adapter + alpha 各一组)
+    # phase=2: 2 router + M_attn + M_ffn*2 (adapter + alpha 各一组) + alphas_attn 1 组 (修复勘误链 1)
     groups2 = build_v7_param_groups(layer, phase=2)
-    expected2 = 2 + 3 + 3 * 2  # = 11
+    expected2 = 2 + 3 + 3 * 2 + 1  # = 12
     assert len(groups2) == expected2, f"phase=2 groups={len(groups2)}, 应为 {expected2}"
-    # phase=1: 0 router + M_attn + M_ffn*2
+    # phase=1: 0 router + M_attn + M_ffn*2 + alphas_attn 1 组
     groups1 = build_v7_param_groups(layer, phase=1)
-    expected1 = 0 + 3 + 3 * 2  # = 9
+    expected1 = 0 + 3 + 3 * 2 + 1  # = 10
     assert len(groups1) == expected1, f"phase=1 groups={len(groups1)}, 应为 {expected1}"
+    # train_aligner=False 复现旧缺陷行为 (11 / 9)
+    assert len(build_v7_param_groups(layer, phase=2, train_aligner=False)) == 11
+    assert len(build_v7_param_groups(layer, phase=1, train_aligner=False)) == 9
     # 每组都有 'expert' 标识
     for g in groups2:
         assert "expert" in g, "缺少 expert 标识"

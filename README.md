@@ -2,7 +2,7 @@
 
 > 异构架构底座做专家的 MoE — Heterogeneous-Bases Mixture-of-Experts
 > 核心主包: **hetero_moe v5.1**（向下兼容 v4.0/v5.0，包含真异构专家内部非线性子层 LoRA、向量化预筛真稀疏、训练容量截断 STE、双端 INT4 伪量化、可微 TensorParallelSwiGLU、Phase 1→2 动量保留、脑启发去坍缩局部接口 `DeCollapsedLocalInterface` 及防泄漏门禁 `DownstreamEvalGate`）
-> 研究演进: **v4.0 → v86 (9 条治理研究线 + 1 个脑启发独立实验域, 80 个世代包: research 77 + archive 3)**
+> 研究演进: **v4.0 → v94 (9 条治理研究线 + 1 个脑启发独立实验域, 88 个世代包: research 85 + archive 3)**
 > GitHub: https://github.com/Microbiosis/hetero-moe
 
 **产物入口**
@@ -30,7 +30,7 @@
   - 早期纯冻结随机投影增益（`v6/v7/v33`）与单师蒸馏 `+47.5%/+50%`（`v16/v21`）已分别被 `v50/v51/v54` 与 `v32/v42` 审计撤回；`v62` 无约束 `fit_shared` 也被 `v84` 证伪为随机矩阵可复现的秩塌缩伪像
   - `hetero_moe v5.1` + `v84/v85` 建立**真异构专家内部非线性子层 LoRA + Top-1 真稀疏 + 低秩向量门控 + 训练去常数锁相/脑启发 `DeCollapsedLocalInterface` + 内生跨层自洽度路由 + 强制防泄漏门禁 `DownstreamEvalGate`**。修正口径后，v85 真实 `AG_News` 分类准确率 `0.7018` 高于最强静态基线 `0.6140`，但文档簇 CI 下界为 0，未达显著；16 类潜在下一状态预测显著优于最强单底座（`-8.67%`），工程审计通过；总裁判为 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`
 - **测试状态**: 核心主包 `tests/core/` + `tests/governance/` + `tests/research/` + `tests/regressions/` 全绿；由 `./run.sh` 递归扫描 `tests/**/test_*.py`
-- **结构与自包含校验**: `python -m tools.governance.validate_generations` → **80 包 / 错误 0**（含非治理子域/内嵌 `.venv`/膨胀包透明审计）；`python -m tools.governance.check_self_containment --strict` → **77/77**（含静态 + 动态加载全扫描，历史 SHA256 锁定包的动态依赖公开登记在案，新增未登记动态跨线直接判红）
+- **结构与自包含校验**: `python -m tools.governance.validate_generations` → **88 包 / 错误 0**（含非治理子域/内嵌 `.venv`/膨胀包透明审计）；`python -m tools.governance.check_self_containment --strict` → **85/85**（含静态 + 动态加载全扫描，历史 SHA256 锁定包的动态依赖公开登记在案，新增未登记动态跨线直接判红）
 - **泄漏审计**: **76/76 全部结清**（`src/research/` 下 76 个世代包全有 `leakage_audit.status`，无 pending；`src/archive/` 下 3 个老包不计入）。见 [`docs/LEAKAGE_AUDIT_CHAIN.md`](docs/LEAKAGE_AUDIT_CHAIN.md)
 - **注**(2026-10-11 更新):`src/research/scale_heterogeneous/`、`results/`、`src/archive/`、`docs/_archive/` 原为公开排除(理由是依赖专有辅助模型)。经核实所依赖的四个模型 (EverMind-AI/MSA-4B、skillcorpus-embedding-0.6b、skillcorpus-reranker-0.6b、occams/Xiaomi-TabLDM) **全部公开可下**,排除理由已不成立,四个目录均已恢复入库。
 - **论文**(2026-10-12 更新):`microfusion` + `paper` 已合并重构为单一长稿 `docs/research_paper/reconstruct.tex` / `reconstruct_zh.tex`(23 / 24 页),旧稿三份 `.tex` 标记 DEPRECATED。v47 审计使摘要里一条无支撑的「规模异构增益存活」主张暴露出来,已补 §6.3 实验。入口见 [`docs/research_paper/PAPER_README.md`](docs/research_paper/PAPER_README.md)。
@@ -132,7 +132,7 @@ bash run.sh v85                                        # v85 真模型权威测�
 bash run.sh eval-gate                                  # 防泄漏下游门禁自检
 bash run.sh status                                     # 重建 docs/CURRENT_STATUS.md
 bash run.sh doccheck                                   # 文档口径一致性检查
-bash run.sh test                                       # 全仓 100 个测试文件
+bash run.sh test                                       # 全仓 109 个测试文件
 bash run.sh verify                                     # doccheck + test + L1 + L2 综合验收
 ```
 
@@ -144,7 +144,7 @@ bash run.sh verify                                     # doccheck + test + L1 + 
 | 沙箱维度 | D ≤ 128 |
 | §8.1 真实验收 | 需 A100-80G + 0.5B 模型 (本沙箱不替代) |
 | 运行底座 | Linux / Windows (Python 3.11+, PyTorch 2.x, CPU-only 可复现) |
-| 测试 | 100 个测试文件；最近一次全量 868 项 ALL GREEN（2026-12-03，新增回归测试后未复跑全量）；80/80 世代包治理校验通过 |
+| 测试 | 109 个测试文件；最近一次全量 868 项 ALL GREEN（2026-12-03，新增回归测试后未复跑全量）；88/88 世代包治理校验通过 |
 
 ## V&V 矩阵
 
