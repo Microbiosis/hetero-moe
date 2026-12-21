@@ -1,10 +1,10 @@
 # V51.0 — 架构异构线 (v6/v7) 融合收益审计
 
-> **薄指针层**: 权威正文在 `research/aligner/v51_arch_fusion_audit/SPEC.md`。
+> **薄指针层**: 权威正文在 `src/research/aligner/v51_arch_fusion_audit/SPEC.md`。
 >
-> - 规范: [`research/aligner/v51_arch_fusion_audit/SPEC.md`](../research/aligner/v51_arch_fusion_audit/SPEC.md)
-> - 机器可读声明: `research/aligner/v51_arch_fusion_audit/MANIFEST.json`
-> - 指标快照: `research/aligner/v51_arch_fusion_audit/results/metrics.json`
+> - 规范: [`src/research/aligner/v51_arch_fusion_audit/SPEC.md`](../src/research/aligner/v51_arch_fusion_audit/SPEC.md)
+> - 机器可读声明: `src/research/aligner/v51_arch_fusion_audit/MANIFEST.json`
+> - 指标快照: `src/research/aligner/v51_arch_fusion_audit/results/metrics.json`
 > - 复现: `bash run.sh v51` / HF Space `redmingwei/hetero-moe`
 >
 > **一句话**: 这条线的**目标块就是模态下标** → 任务是"识别来自哪个底座"; 目标置换后

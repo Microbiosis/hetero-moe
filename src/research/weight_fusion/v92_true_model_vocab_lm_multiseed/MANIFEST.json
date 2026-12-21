@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "version": "92.0",
+  "package": "v92_true_model_vocab_lm_multiseed",
+  "line": "weight_fusion",
+  "title": "5 种子 AG_News 分类门禁 + 真实 Qwen 151,936 词表级因果 LM PPL 门禁",
+  "generation": {
+    "one_mechanism_added": "补齐 v89 两项缺口：(1) Exp1 扩至 5 粒独立文档划分种子 (每次 192 测试簇/576 视角)；(2) Exp2 摒弃 16 类潜状态簇代理，接入真实 Qwen2.5-0.5B 冻结 lm_head (151,936 词表) + 字符对齐严格因果 BERT-L4 (max_char_leak=0)，同时报告 Clean Native 与 Asymmetric Degradation 双设定。",
+    "parent": "89.0",
+    "children": []
+  },
+  "lineage": {
+    "line_parent": "89.0",
+    "line_children": [],
+    "note": "直接补齐 v89 的单种子与非词表级 LM 探针缺口，在 5/5 种子与真实 151,936 词表 PPL 上完成验证。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "vocab_lm_multiseed_gate.py"
+    ],
+    "note": "完全自包含，直接调用 hetero_moe v5.1 与本地离线 Qwen2ForCausalLM / BertModel。"
+  },
+  "claim": {
+    "asserts": "Exp1 真实 AG_News 分类门禁 5/5 种子全部 PASS (中位 +5.73pp，每次 192 文档簇 CI 下界>0)；Exp2 在真实 Qwen 151,936 词表级 PPL 上 (max_char_leak=0, 3,648 token/种子)：Setting B 非对称退化下 v5.1 内生自洽度路由 5/5 种子 PASS (中位 PPL 484.54 vs static_equal_blend 1028.20, -52.9%)；Setting A Clean Native 下 qwen+bert 5/5 胜未适配原生 Qwen (97.58 vs 140.11)，但 0/5 胜同等域适配 Qwen-only (96.02)。",
+    "metric": "exp2_asym_151k_vocab_ppl_reduction_pct_median",
+    "direction": "higher_is_better",
+    "value": 52.87,
+    "baseline": {
+      "ref": "static_equal_blend_ppl_median (1028.20)",
+      "value": 0.0
+    },
+    "delta_pct": 52.87,
+    "seeds": 5,
+    "outcome_label": "confirmed",
+    "note": "如实并报 Setting A (Clean Native 0/5 胜 qwen_adapter) 与 Setting B (Asym 5/5 PASS)。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇, 5 粒独立 SplitGuard 划分种子 (42..46), 每次 320/128/192 文档簇; Exp2 每种子 3,648 个真实 Qwen BPE 下一 token。",
+    "input": "Qwen/Qwen2.5-0.5B-Instruct (24L CausalLM, 151,936 词表) + 字符偏移严格因果对齐 google/bert_uncased_L-4_H-256_A-4。",
+    "caveat": "Setting A 显示在强解码器完好时叠加弱 4 层 BERT-L4 无净增益；收益集中于非对称信道退化互补场景 (Setting B)。"
+  },
+  "acceptance": {
+    "criterion": "Exp1 >=4/5 seeds PASS ∧ Exp2 Setting B >=4/5 seeds PASS (词表级 151,936, max_char_leak<=0)",
+    "outcome": "pass",
+    "note": "Exp1 5/5 PASS 且 Exp2 Setting B 5/5 PASS -> MULTISEED_VOCAB_LM_GATE_PASS。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "文档级零重叠划分；BERT 使用下三角因果掩码与字符偏移约束，实测 max_char_leak=0。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "在 Qwen2.5-0.5B 信道完全无损的 Clean Native 设定下，叠加 4 层 BERT-L4 仍能在 151k 词表 PPL 上显著击败同等域适配的 Qwen-only",
+      "verdict": "证伪 —— Setting A 中 qwen+bert (97.58) 在 0/5 种子击败 qwen_adapter (96.02)。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/weight_fusion/test_v92_true_model_vocab_lm_multiseed.py",
+    "forwarder_spec": "docs/V92_0_TRUE_MODEL_VOCAB_LM_MULTISEED.md"
+  },
+  "tests_status": "present"
+}

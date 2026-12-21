@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "version": "94.0",
+  "package": "v94_paper_aligned_g3_merge",
+  "line": "weight_fusion",
+  "title": "严格按 2026-11/12 论文公式实现的 GTA / CUSD / HR-Merge 对照与静默丢失审计",
+  "generation": {
+    "one_mechanism_added": "依据 arXiv 源码精确实现 GTA (2612.30663)、CUSD (2611.04108)、HR-Merge (2611.27377) 与逐样本 ΔNLL 留存审计/Allocation Law (2612.30467)，在 Pool A/C/D 上与 TIES/naive/random/base 同台对照。",
+    "parent": "93.0",
+    "children": []
+  },
+  "lineage": {
+    "line_parent": "93.0",
+    "line_children": [],
+    "note": "证实 CUSD 剔除 1-2% 高分散 w1 方向即显著优于 TIES (3/5 CI>0)，并验证 Allocation Law 闭合 93.2% 独有留存缺口。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "paper_aligned_merge.py"
+    ],
+    "note": "完全自包含，直接复用 v87 缓存的 BERT-L4 第 3 层真实 FFN 与 AG_News 640 篇特征。"
+  },
+  "claim": {
+    "asserts": "在 Pool A 上 CUSD+TIES (0.7656, CE 1.1214) 与 CUSD+Mean (0.7604, CE 1.1043) 仅靠剔除 w1 顶部 0-2% 高分散方向即在 5/5 种子胜 best_single/naive、3/5 种子 CI>0 胜 ties_uniform (0.7031)；在 Pool C 上 cusd_ties 在 4/5 种子以满步长 scale=1.0 达全场最低合并 CE 1.0497；Allocation Law (Pool D) 将 naive 条件独有留存从 0.4545 拉至 0.9630 (gap_closed=93.2%)；HR-Merge 将 TIES 最弱子集从 0.5269 提至 0.5806。",
+    "metric": "allocation_law_retention_gap_closed",
+    "direction": "higher_is_better",
+    "value": 0.932,
+    "baseline": {
+      "ref": "pool_a_naive_cond_ret_mean (0.4545)",
+      "value": 0.4545
+    },
+    "delta_pct": 111.88,
+    "seeds": 5,
+    "outcome_label": "partially_confirmed",
+    "note": "严格保留预登记裁决 G3_V94_PARTIAL_GAIN (full_pass=[], partial=7 arms on Pool A, alloc_verified=True)。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇零重叠划分 (320/128/192)，5 种子 × 3 池 (A/C/D)；所有超参严格仅在 val 选择。",
+    "input": "真实预训练 BERT-L4 第 3 层 FFN 权重与激活；4 篇 2026-11/12 arXiv e-print 源码公式。",
+    "caveat": "Pool A 中 CUSD+TIES 虽显著胜 TIES (3/5)，但仍 0/5 胜 base_frozen (0.7604) 与 random_sign_merge (0.7656)；Pool C 中 ret=1.0 部分源于 KL 强锚定贴近底座 (base_mean_dnll=0.004/0.008)。"
+  },
+  "acceptance": {
+    "criterion": "G3_V94_PASS 需任一论文方法在盲区池 A/C 上 3/5 CI>0 同时胜 base/bs/naive/rand 且 f>2<0.20；PARTIAL 需 3/5 胜 TIES/bs 或 Allocation Law gap_closed>=0.50。",
+    "outcome": "partial",
+    "note": "G3_V94_PARTIAL_GAIN：full_pass=[]，cusd_ties/cusd_mean 3/5 胜 TIES，Allocation Law gap_closed=0.932。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "SplitGuard 零文档重叠；所有超参与 α1 fail-closed 选择严格在 val 完成。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "事后 GTA/CUSD/HR-Merge 单靠权重合并即可在严格盲区池 A/C 上 3/5 显著超越强底座与随机翻号对照",
+      "verdict": "未达成 full_pass (G3_V94_PARTIAL_GAIN) —— 无锚定盲区下 GTA 保留主任务的同时保留反类抑制；CUSD 剔除 1-2% 高分散方向显著胜 TIES 但未显著越过强底座；真正闭合 93.2% 独有留存缺口的是合并前曝光分配律。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/weight_fusion/test_v94_paper_aligned_g3_merge.py",
+    "forwarder_spec": "docs/V94_0_PAPER_ALIGNED_G3_MERGE.md"
+  },
+  "tests_status": "present"
+}

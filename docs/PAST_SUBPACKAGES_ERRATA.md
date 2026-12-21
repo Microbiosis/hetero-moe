@@ -1,11 +1,11 @@
 # 历史子包全量 BUG 排查与勘误总账（`v5_alpha` – `v83`）
 
 > 审计日期：2026-11-19（合并第一轮初审 + 第二轮盲区全覆盖深度复查）  
-> 审计范围：全仓 77 个历史版本子包（`research/<line>/v*` 不含 `v84`、`archive/`、`research/_primitives/` 全部 18 文件、全部关联 `examples/run_v*.py` 与已落盘 `results/*.json` / `*.jsonl`，共 434 个核心/归档 `.py` 文件），另对 `research/brain_domains/` 257 文件完成静态扫描。
+> 审计范围：全仓 77 个历史版本子包（`src/research/<line>/v*` 不含 `v84`、`src/archive/`、`src/research/_primitives/` 全部 18 文件、全部关联 `src/examples/run_v*.py` 与已落盘 `results/*.json` / `*.jsonl`，共 434 个核心/归档 `.py` 文件），另对 `src/research/brain_domains/` 257 文件完成静态扫描。
 >
 > **处理原则**：遵循仓库“不静默改写已封存历史快照与 SHA256 锁定文件”的纪律：
 > 1. **溯源锁恢复**：恢复 `v62/measure.py` 原文件以保证 `v75–v83` 溯源链零断裂，修复版独立维护于 `v62/measure_v2.py`；
-> 2. **公共与解锁模块原位修复（路线 A）**：对无 SHA256 锁定的 `_primitives/`、`v50/v52/v53/v57/v58/v62/v63/v79/v81/v82/v83` 可复用组件与诊断脚本做兼容修复，并配 `tests/test_past_subpackage_bugfixes.py` 全量回归锁死；
+> 2. **公共与解锁模块原位修复（路线 A）**：对无 SHA256 锁定的 `_primitives/`、`v50/v52/v53/v57/v58/v62/v63/v79/v81/v82/v83` 可复用组件与诊断脚本做兼容修复，并配 `tests/regressions/test_past_subpackage_bugfixes.py` 全量回归锁死；
 > 3. **误导性元数据纠偏与已封存子包勘误（路线 B）**：修复已确认自相矛盾的元数据（`v7/v10/v17/v18/v36–v39/v47/v56/v57`），保持已封存/SHA256 锁定源码与原始实验数字原貌不动，在此完整登记 6 条跨包系统性 P0 根因链与逐包缺陷对历史结论的精确边界影响。
 
 ---
@@ -13,19 +13,23 @@
 ## 一、六条贯穿多个历史版本的系统性 P0 根因链
 
 1. **链 1 — `V8Trainer` 彻底遗漏 `layer.aligner` 与 `layer.alphas_attn`（波及 `v7–v41`）**
-   - `research/routing_evolution/v8_central/trainer.py:26–88`（及 `v7_attention/trainer.py:26–80`）的优化器参数组从未纳入 `layer.aligner.parameters()` 与 `layer.alphas_attn`。导致 `v10, v12, v13, v14, v15, v16, v17, v18, v32, v40, v41` 中全部对齐器（`CrossArchMeanAligner`/`CrossArchAttnAligner`/`MixtureAligner`/`MoMAligner`）均处于 **100% 未训练的随机初始化状态**。
-   - **直接影响**：`v10` 对齐器阶梯及 `v41_capacity_audit` 号称“等容量 `mixture-n1` 胜 `attn` +25%”实为两个未训练随机投影器的比较（叠加链 2 串扰与多层线性方差收缩）。
-2. **链 2 — 全局可变 `attn_pools = make_pools(encoders)` 跨臂 / 跨 seed 权重串扰与提前冻结（波及 `v8–v47` 约 35 个 runner）**
-   - `examples/run_v*.py`（`v8, v8.1, v9, v10, v12–v22, v25–v29, v32(×4), v40–v45, v47`）均在 `main()` 顶层仅调用一次 `make_pools(encoders)`，各层按引用持有可变 `AttnPool.W_o`。
+   - `src/research/routing_evolution/v8_central/trainer.py:26–88`（及 `v7_attention/trainer.py:26–80`）的优化器参数组从未纳入 `layer.aligner.parameters()` 与 `layer.alphas_attn`。导致 `v10, v12, v13, v14, v15, v16, v17, v18, v32, v40, v41` 中全部对齐器（`CrossArchMeanAligner`/`CrossArchAttnAligner`/`MixtureAligner`/`MoMAligner`）均处于 **100% 未训练的随机初始化状态**。
+   - **直接影响**：`v10` 对齐器阶梯及 `v41_capacity_audit` 号称“等容量 `mixture-n1` 胜 `attn` +25%”实为两个未训练随机投影器的比较（叠加链 2 串扰与多层线性方差收缩）。   - **修复状态（2026-12-13 / 2026-12-21）**：`build_v8_param_groups` 已于 2026-12-13 补 `layer.aligner` / `layer.alphas_attn` 参数组（`LR_ALIGNER=1e-3`，`train_aligner=False` 可逐位复现旧行为），回归测试 `tests/regressions/test_v8_trainer_aligner_regression.py`（修复前 2 红 / 修复后 2 绿）。重跑 v10/v14/v15/v41 的结论比缺陷本身更重：**训练后四个臂全部塌到常值（类别先验）预测器的解析地板 `0.221354`**，即「对齐器阶梯」这根尺子本身退化，记录值 0.48/0.34/0.26 量的是随机初始化离平凡解的距离。详见 `docs/rerun_2026-12-13/FINDINGS.md`。**2026-12-21 已同步修复 `v7_attention/trainer.py`**（`build_v7_param_groups` 与 `V7Trainer` 现已纳入 `alphas_attn` 与可选 `aligner`，并保留 `train_aligner=False` 复现开关），回归测试见 `tests/regressions/test_v7_trainer_regression.py`（3 项全绿）。
+
+2. **链 2 — 全局可变 `attn_pools = make_pools(encoders)` 跨臂 / 跨 seed 权重串扰与提前冻结（波及 `v8–v47` 共 36 个未锁定 runner，另 `run_v86_ladder_retask.py` 受 `script_sha256` 锁保持原样）**
+   - `src/examples/research_lines/**` 下调用 `make_pools(encoders)` 的 runner 均在 `main()` 顶层仅调用一次 `make_pools(encoders)`，各层按引用持有可变 `AttnPool.W_o`。
    - 一方面，后续臂/seed 继承前臂已训练（或在 `v47` `v12/v20` 中发散至 `MSE=83,678`）的 `W_o`；另一方面，蒸馏线（`v16, v17, v18, v32, v40`）在首个教师训完后设置 `p.requires_grad = False`，**永久冻结后续全部臂与 `seed >= 1` 的 `W_o`**。
    - **直接影响**：证伪 `v40` §5.5“第三道容量天花板”（在唯一测得教师侧 `__consensus_mean__ = 0.27645` 的 **seed 0** 上，`consensus-target = 0.2656 < 0.27645` 已吸收 >100% 余量，仅因 `W_o` 冻结导致 seeds 1–4 飙升至 `0.330–0.360`），并使 `v43/v44/v45/v47` 的跨臂/跨尺度对比产生顺序依赖污染。
+   - **修复状态（2026-12-21）**：已在 `src/research/_primitives/attention/attn_pool.py` 新增并导出 `clone_attn_pools(pools)`（深拷贝每个 `AttnPool`，保持 `P_m` 冻结，清空 `W_o.grad` 并恢复 `W_o.requires_grad_(True)`），完成 **36 / 36** 个未锁定 `make_pools` runner 的原位隔离修复（`run_v86_ladder_retask.py` 因 `v86_ladder_retask/results/metrics.json` 的 `script_sha256` 锁定保留原文件不动），`run_v22_theory_compare.py` / `run_v32_representation_transfer.py` / `run_v45_scale_boundary_audit.py` 的导入顺序已修正至 `sys.path.insert` 之后，`run_v43_central_audit.py` 已补显式 `clone_attn_pools` 包装。回归锁见 `tests/regressions/test_past_subpackage_bugfixes.py::test_chain2_clone_attn_pools_and_runner_isolation`。历史落盘 JSON 未覆写；重跑完整多编码器实验仍需单独执行。
 3. **链 3 — `load_adult_crossmodal` 缺失四格 XOR 均衡采样（波及 `v38 / v39 / v56`）**
-   - `research/_primitives/tabular_data.py:198–206` 仅按 `y ∈ {0, 1}` 做 50/50 平衡，未平衡四格 `(occ in HIGH_PAY, hours >= 45)`；实测 `n=512, seed=42` 四格为 `(221, 142, 114, 35)`，`(True, True)` 仅占 **6.8%**。
+   - `src/research/_primitives/tabular_data.py:198–206` 仅按 `y ∈ {0, 1}` 做 50/50 平衡，未平衡四格 `(occ in HIGH_PAY, hours >= 45)`；实测 `n=512, seed=42` 四格为 `(221, 142, 114, 35)`，`(True, True)` 仅占 **6.8%**。
    - 理论单侧贝叶斯上限高达 `occ_only = 0.7090`、`hours_only = 0.6543`，纯加法线性分类器上限达 `0.9316`。直接证伪 `v39/SPEC.md:64` 称 Adult 已做四格均衡（仅 `shoppers_loader.py` 做了四格均衡，故 `shoppers` 主结论仍成立），并更正 `v38`/`v56` 将 `P1` 失败误归咎于 `decouple=True` 的诊断。
+   - **修复状态（2026-12-21）**：`load_adult_crossmodal` 已提供 `balanced_4cell` 参数；`run_v38_g_adult_boundary.py` / `run_v39_g2_interaction.py` / `run_v56_capacity_allocation.py` 现已默认启用 `balanced_4cell=True`（可通过 `V38_BALANCED_4CELL=0` / `V39_BALANCED_4CELL=0` / `V56_BALANCED_4CELL=0` 复现旧不均衡采样），`run_v56` 默认缓存路径已按 `(dataset, N, big_layers, balanced_4cell)` 分键，`v39/SPEC.md:64` 已就地勘误。原始 `results/*.json` 未覆写；独立复跑统计落盘于 `docs/rerun_2026-12-21/`，回归锁见 `tests/regressions/test_past_subpackage_bugfixes.py::test_chain3_adult_4cell_balancing_and_runner_defaults`。
 4. **链 4 — `forward()` 内 `.data` 原地 EMA 静默破坏 autograd 梯度 + 2D 输入标量塌缩（波及 `v8 / v10 / v12 / v22–v31`）**
-   - `workspace.py` / `theory.py` 在 `forward()` 尾部经 `self.c.data.mul_(...).add_(...)` 原地修改 `self.c`，绕过 PyTorch 版本计数器，使 `backward()` 用 `c_{t+1}` 错算 `dL/dW_t` 与 `dL/dU`；且 `mean(dim=(0, 1, 2))` 在 2D `[S, D]` 输入下将 `self.c` 塌缩为标量。（**已在路线 A 修复 `research/_primitives/` 原语。**）
-5. **链 5 — 融合层 `x_shared.detach()` 切断路由与专家梯度（波及 `v7 / v10 / v33 / v34 / v49 / v51`）**
+   - `workspace.py` / `theory.py` 在 `forward()` 尾部经 `self.c.data.mul_(...).add_(...)` 原地修改 `self.c`，绕过 PyTorch 版本计数器，使 `backward()` 用 `c_{t+1}` 错算 `dL/dW_t` 与 `dL/dU`；且 `mean(dim=(0, 1, 2))` 在 2D `[S, D]` 输入下将 `self.c` 塌缩为标量。（**已在路线 A 修复 `src/research/_primitives/` 原语。**）
+5. **链 5 — 融合层 `x_shared.detach()` 切断路由与专家梯度（波及 `v6 / v7 / v8 / v10 / v20 / v22 / v25 / v29 / v30 / v31 / v33 / v34 / v49 / v51`）**
    - `v33/fusion.py:58`、`v7/fusion.py:106,118` 等在路由与 FFN 分支前执行 `x_det = x_shared.detach()`，使 `v49`/`v51` 的可训练投影器无法收到任何路由/专家梯度，只能沿残差直连单独拟合目标，机械制造“投影可训则融合增益归零”。
+   - **修复状态（2026-12-21）**：已为全部 12 处训练路径融合层（`v7_attention/fusion.py`、`v8_central/fusion.py`、`v10_embedding/fusion.py`、`v25_corpus_central/layer.py`、`v33_scale_hetero/fusion.py`、`v34_dmn_subconscious/fusion.py` 及 `run_v6_cross_modal_fusion.py`、`run_v20_h5_compare.py`、`compare_v9_v30_v31.py`、`run_v22_theory_compare.py`、`diagnose_v29_gate_regression.py`、`verify_v29_temperature_noise.py`）新增 `detach_input: bool = False`（默认修复梯度回流，传 `detach_input=True` 可逐位复现旧截断行为）；其余 4 处位于 `with torch.no_grad():` 评估块内未改动。原始 `results/*.json` 未覆写；梯度对比复跑落盘于 `docs/rerun_2026-12-21/`，回归锁见 `tests/regressions/test_past_subpackage_bugfixes.py::test_chain5_detach_input_gradient_flow`。
 6. **链 6 — `weight_fusion` 线（`v75–v83`）统计检验、池化与 train/test 泄漏**
    - `v75` `(0.0 or 1.0)` 把 `family` 粒度 `B_slot` 的 `permutation_p = 0.0` 错判成 `FAIL`；
    - `v76` `ridge_fit_r2` 在 $d=256 > N=128$ 欠定区样本内拟合、`eff_rank` 用 `sv` 非 `sv²`（方差坍缩下高估 >10×）；
@@ -41,7 +45,7 @@
 
 | 项目 | 变更说明 | 验证结果 |
 |---|---|---|
-| `v62/measure.py` → `v62/measure_v2.py` | 恢复 `research/aligner/v62_dimension_projection_space/measure.py` 至原 SHA256 `8a20d007f5a42340ee89713512c089f81157d92101610c17f92f7ae6077aa349`，正交 Procrustes + 同输入随机权重阴性对照迁入 `measure_v2.py`。 | `v75–v84` 全部 **PASS** |
+| `v62/measure.py` → `v62/measure_v2.py` | 恢复 `src/research/aligner/v62_dimension_projection_space/measure.py` 至原 SHA256 `8a20d007f5a42340ee89713512c089f81157d92101610c17f92f7ae6077aa349`，正交 Procrustes + 同输入随机权重阴性对照迁入 `measure_v2.py`。 | `v75–v84` 全部 **PASS** |
 | `v18_real_corpus/MANIFEST.json` | 修正虚假 `leakage_audit.status: "clean"` → `"invalidated"`，登记 `beta_h=0.3` 目标泄漏、常数目标与死分支 `"v16-fake"`。 | `validate_generations --require-leakage-audit` 0 错误 |
 | `v57_adaptive_dimension/MANIFEST.json` & `results/STATUS.md` | 修正 `claim.outcome_label: "positive"` → `"mixed"`，纳入已落盘 `results/metrics.json`（实测 `V2_collapse: false, r_final=292`），更正 `effective_params = r²`（25 非 1,255）及过时的“暂无 `metrics.json`”。 | 与落盘产物完全一致 |
 | `v47_heldout_audit/results/metrics.json` & `MANIFEST.json` | 从同目录 `results/central_heldout.json` 无损恢复此前被 `scale_hetero` runner 覆写丢失的 6 个中枢包（`v8/v12/v19/v20/v30/v31`），合并完整 9 包记录；同步更正 `MANIFEST.json` 过时的 `v35 pending` 描述。 | 全部 9 包 `per_package` 完整恢复 |
@@ -49,17 +53,17 @@
 
 ---
 
-## 三、公共与可复用模块原位修复清单（路线 A，已由 `tests/test_past_subpackage_bugfixes.py` 19 项回归锁死）
+## 三、公共与可复用模块原位修复清单（路线 A，已由 `tests/regressions/test_past_subpackage_bugfixes.py` 19 项回归锁死）
 
 | 模块 | 原缺陷 | 修复方案 |
 |---|---|---|
-| `research/_primitives/central_mechanism/workspace.py` | eval 期改写 `c`；`freeze_c` 未阻断 EMA；`forward` 内 `.data` 原地 EMA 静默破坏 `W_t`/`U` 梯度；2D 输入将 `c` 塌成标量；`alpha>=1` 可致负温度/除零；`make_workspace` 跨模式 kwargs 抛 `TypeError`。 | 增 `self.training`/`freeze_c`/`c.requires_grad` 保护；`augment_router_logits` 使用可微 `self.c.clone()` 与 `clamp(min=1e-4)`；`ema_update` 改用 `tuple(range(stacked.ndim - 1))`；`make_workspace` 兼容两模式 kwargs。 |
-| `research/_primitives/central_theory/theory.py` | `gate` 模式漏传 `ema_decay`；`ema_update` 硬编码 `0.9` 且 2D 塌标量；`freeze_c()` 不阻断 EMA；`.data` 原地改 `c` 污染 `dL/dU`。 | 透传 `ema_decay`、`freeze_c()` 联动冻结并阻断 EMA、`augment_router_logits` 用 `self.c.clone()`、`ema_update` 支持 2D/3D。 |
-| `research/_primitives/scale_hetero_loaders/` (`paths.py`, `__init__.py`, `encoders.py`, `entries.py`, `eval.py`, `arm.py`) | `paths.py` 导入即触发联网下载/`git clone`；`encoders`/`entries` 漏 `attention_mask`；`entries` 硬编码 2 分片名；`eval.knn_acc` 硬编码 1-NN；`arm.train_arm` 在全量 `train+test` 算 k-NN 泄漏。 | `paths.py`/`__init__.py` 改为 `__getattr__` 延迟解析；`entries.py` 改用动态 `*.safetensors` + 掩码均值池化；`eval.py` 实现真 `k`-NN 多数投票；`arm.py` 严格仅在留出集 `te_idx` 评估 k-NN。 |
-| `research/_primitives/tabular_data.py` & `aligners.py` & `real_corpus/corpus.py` | `load_online_shoppers` 列索引错位且未读 `ADULT_DATA_DIR`；`load_adult_crossmodal` 缺四格均衡选项；`aligners` 静默 `zip` 截断；`MiniCorpus` 丢弃 `attention_mask`。 | `load_online_shoppers` 改用 `csv.DictReader` + `ADULT_DATA_DIR`；`load_adult_crossmodal` 新增 `balanced_4cell` 参数；`aligners` 校验模态数；`MiniCorpus` 新增 `return_mask` 与 `batch_size > 0` 校验。 |
-| `research/aligner/v57_adaptive_dimension/operators.py` | Gavish–Donoho 阈值双重除 $c_\beta$（+23.8%）；`_below` 永不复位；$r \ge d/2$ 残差中位数塌零炸满秩；扩张漏 `device=` 致 CUDA 崩溃；`effective_params` 虚算 ~50×；`forward` 断梯度；`events()` 死分支。 | 改为精确 `omega(beta) * median(s)`；`torch.where` 复位 `_below`；在 $n\times(d-r)$ 剔除结构零奇异值；补 `device=`；`effective_params = r*r`；保留输入梯度并修正 `events()`。 |
-| `research/aligner/v58_entanglement_area/brane.py` | `cross_spectrum` 对 `10240×10240` 做稠密 SVD 致单测 >60s 超时。 | `n < min(da, db)` 且 `da*db > 4e6` 时走数学等价 `float64` $n\times n$ Gram 特征分解（单测降至 ~3–7s）。 |
-| `research/aligner/v62_dimension_projection_space/`（25 个解锁模块 + 重生成 `modeling_hetero_moe_projspace.py`） | 首轮修复：`hebbian_align`、`hyper_proj`、`memory_router`、`feedback_head`、`sparse_block_fusion`、`self_repair`、`learned_optimizer`、`build_modeling`。<br>二轮修复：`train_v2`（`ABL='image'` 无效、丢弃 `moa_aux_loss`、`PM_RECONCILE` 叠 `USE_VL`/`USE_FB` 与异长序列崩溃、默认 `MODAL_DIMS` 崩溃）、`projspace`（`use_hyper+adapter` 断梯度、缺模态 `fuse_w` 错位、`align` 漏正交、`recombine` 负索引崩溃）、`modality_adapter`（异维槽）、`vl_fusion`（64.5% 死 `in_proj`）、`moa_operators`/`moa_fusion`/`zerooom`/`fast`（ACT 零梯度与步数 +1、`f_i` 和为 `top_k`、`alpha` 无梯度、SSM 死 `in_proj`）、`moa_triton_kernels`/`zerooom`（NaN 毒化、K4 字节账低估、SSM 反向核全零桩）、`slot_independence_audit`（维度 II 旋转盲、缺 `P_m` 形状校验）、`extract_*`（fp32/fp16 崩溃与 `.vision_model`）、`model.py`（ViT 4.x hook）、`raster3d`/`acts`/`check_layout`。 | 全部原位修复并重生成 `modeling_hetero_moe_projspace.py`（`build_modeling.py --check` 一致），且 `v62 + v64–v74` 全部 12 套单测 100% 通过。 |
+| `src/research/_primitives/central_mechanism/workspace.py` | eval 期改写 `c`；`freeze_c` 未阻断 EMA；`forward` 内 `.data` 原地 EMA 静默破坏 `W_t`/`U` 梯度；2D 输入将 `c` 塌成标量；`alpha>=1` 可致负温度/除零；`make_workspace` 跨模式 kwargs 抛 `TypeError`。 | 增 `self.training`/`freeze_c`/`c.requires_grad` 保护；`augment_router_logits` 使用可微 `self.c.clone()` 与 `clamp(min=1e-4)`；`ema_update` 改用 `tuple(range(stacked.ndim - 1))`；`make_workspace` 兼容两模式 kwargs。 |
+| `src/research/_primitives/central_theory/theory.py` | `gate` 模式漏传 `ema_decay`；`ema_update` 硬编码 `0.9` 且 2D 塌标量；`freeze_c()` 不阻断 EMA；`.data` 原地改 `c` 污染 `dL/dU`。 | 透传 `ema_decay`、`freeze_c()` 联动冻结并阻断 EMA、`augment_router_logits` 用 `self.c.clone()`、`ema_update` 支持 2D/3D。 |
+| `src/research/_primitives/scale_hetero_loaders/` (`paths.py`, `__init__.py`, `encoders.py`, `entries.py`, `eval.py`, `arm.py`) | `paths.py` 导入即触发联网下载/`git clone`；`encoders`/`entries` 漏 `attention_mask`；`entries` 硬编码 2 分片名；`eval.knn_acc` 硬编码 1-NN；`arm.train_arm` 在全量 `train+test` 算 k-NN 泄漏。 | `paths.py`/`__init__.py` 改为 `__getattr__` 延迟解析；`entries.py` 改用动态 `*.safetensors` + 掩码均值池化；`eval.py` 实现真 `k`-NN 多数投票；`arm.py` 严格仅在留出集 `te_idx` 评估 k-NN。 |
+| `src/research/_primitives/tabular_data.py` & `aligners.py` & `real_corpus/corpus.py` | `load_online_shoppers` 列索引错位且未读 `ADULT_DATA_DIR`；`load_adult_crossmodal` 缺四格均衡选项；`aligners` 静默 `zip` 截断；`MiniCorpus` 丢弃 `attention_mask`。 | `load_online_shoppers` 改用 `csv.DictReader` + `ADULT_DATA_DIR`；`load_adult_crossmodal` 新增 `balanced_4cell` 参数；`aligners` 校验模态数；`MiniCorpus` 新增 `return_mask` 与 `batch_size > 0` 校验。 |
+| `src/research/aligner/v57_adaptive_dimension/operators.py` | Gavish–Donoho 阈值双重除 $c_\beta$（+23.8%）；`_below` 永不复位；$r \ge d/2$ 残差中位数塌零炸满秩；扩张漏 `device=` 致 CUDA 崩溃；`effective_params` 虚算 ~50×；`forward` 断梯度；`events()` 死分支。 | 改为精确 `omega(beta) * median(s)`；`torch.where` 复位 `_below`；在 $n\times(d-r)$ 剔除结构零奇异值；补 `device=`；`effective_params = r*r`；保留输入梯度并修正 `events()`。 |
+| `src/research/aligner/v58_entanglement_area/brane.py` | `cross_spectrum` 对 `10240×10240` 做稠密 SVD 致单测 >60s 超时。 | `n < min(da, db)` 且 `da*db > 4e6` 时走数学等价 `float64` $n\times n$ Gram 特征分解（单测降至 ~3–7s）。 |
+| `src/research/aligner/v62_dimension_projection_space/`（25 个解锁模块 + 重生成 `modeling_hetero_moe_projspace.py`） | 首轮修复：`hebbian_align`、`hyper_proj`、`memory_router`、`feedback_head`、`sparse_block_fusion`、`self_repair`、`learned_optimizer`、`build_modeling`。<br>二轮修复：`train_v2`（`ABL='image'` 无效、丢弃 `moa_aux_loss`、`PM_RECONCILE` 叠 `USE_VL`/`USE_FB` 与异长序列崩溃、默认 `MODAL_DIMS` 崩溃）、`projspace`（`use_hyper+adapter` 断梯度、缺模态 `fuse_w` 错位、`align` 漏正交、`recombine` 负索引崩溃）、`modality_adapter`（异维槽）、`vl_fusion`（64.5% 死 `in_proj`）、`moa_operators`/`moa_fusion`/`zerooom`/`fast`（ACT 零梯度与步数 +1、`f_i` 和为 `top_k`、`alpha` 无梯度、SSM 死 `in_proj`）、`moa_triton_kernels`/`zerooom`（NaN 毒化、K4 字节账低估、SSM 反向核全零桩）、`slot_independence_audit`（维度 II 旋转盲、缺 `P_m` 形状校验）、`extract_*`（fp32/fp16 崩溃与 `.vision_model`）、`model.py`（ViT 4.x hook）、`raster3d`/`acts`/`check_layout`。 | 全部原位修复并重生成 `modeling_hetero_moe_projspace.py`（`build_modeling.py --check` 一致），且 `v62 + v64–v74` 全部 12 套单测 100% 通过。 |
 | `v50/mechanism.py`、`v52/audit.py`、`v53/audit.py`、`v63/decode_slots.py`、`v79/s2_0_align.py`、`v81/s3_ceiling_diag.py`、`v82/{readout_diag,summarize_v82,carrier_probe,pipe_probe,pipe_probe2}.py`、`v83/diag_mvo_readout.py` | 设备不匹配、`n < k` 越界、负值范数、未定义 `acc_keys`、`v79` 单侧符号检验与 `v75_synth` 转置错用、`v81` 天花板 R² 含训练集、`v82/readout_diag` 4 元组块键把 `n_blocks` 虚增 5× 及独立翻 seed、`v82/summarize_v82` 均代中位、`v82/carrier_probe` 未中心化、`v82/pipe_probe2` `2**n` 溢出、`v83/diag_mvo_readout` 混入训练集 `0..63` 且把 7,680 相关观测当独立。 | 全部原位修复（以上文件均不在任何 SHA256 锁定集合内）。 |
 
 ---
@@ -104,3 +108,17 @@
   - `v81`：`fetch_vit_images` 按类顺序存储致 ViT 臂 train `{0,1}` / test `{2,3}`（0% 准确率）；`L620/723` 将 320 个 seed 级样本误标为 64 个块级中位数；
   - `v82`：`aggregate()` 未刷新 `provenance_sha256` 致快照哈希（`49082c12`）滞后磁盘源码（`d103d05f`）；token 级 `probe_lam` 直接套用样本级 `pooled_r2_multi`（40× 过度正则）；续跑与 `aggregate` 重复键去重策略冲突（首 vs 末）；
   - `v83`：`P5a` 中 `arm1` 经 Procrustes 对齐目标第 0 层 Q-K 接收锥而 `arm3` 未对齐（混杂“接收锥对齐”与“Q 槽语义内容”），叠加 `v84` Exp 2 揭示的 `P5d` 标签覆盖循环论证与 $O(256)$ 欠定性。
+
+---
+
+## 五、2026-12-21 既存子包定向修复补充（零新建子包）
+
+在不改动 SHA256 锁定文件（`v62/measure.py`、`v75–v85` 等）的前提下，已原位修复以下既存缺陷并由 `tests/regressions/test_past_subpackage_bugfixes.py::test_wave_2026_12_21_existing_subpackage_fixes` 回归锁死：
+
+- **`v17_multi_teacher/distill.py`**：`len(teacher_names)` → `len(self.teacher_names)`，修复传入生成器时触发 `TypeError`。
+- **`v24_clip/teacher.py`**：冻结参数后补调 `self.model.eval()`，避免推理编码误留训练态。
+- **`v26_real_corpus/layer.py` 与 `v29_large_corpus/layer.py`**：`sys.path` 注入由上溯 2 层修正为上溯 4 层到达 `src/` 根，修复 `_encode_code_from_strings` / `_encode_image_from_array` 导入失效。
+- **`v54_evaluator_swap/audit.py`**：`gauss_nll` 对 `logvar` 增设 `clamp(min=-20.0, max=20.0)`，防极端值致 `exp(-lv)` 溢出 `inf/nan`（正常误差区间无损）。
+- **`run_v38_g_adult_boundary.py` 与 `run_v39_g2_interaction.py`**：`knn_acc` 改为严格在留出集 `te_idx` 上评估；`run_v39` 改用 `fuse(h_base[te_idx], cin_all[te_idx], mode)`，修复 `concat` 模式硬算加法的缺陷。
+- **`v46_attn_path_audit/{SPEC.md,results/metrics.json}`**：勘误逐 seed held-out 通路差为 `raw.json` 真值 `+68.6 / +65.0 / +74.4 / +78.4 / +70.6`，移除与 `70.6% < 82.7%` 矛盾的“样本外更强”表述。
+- **治理回归与文档卫生**：更新 `tests/governance/test_doc_consistency.py` 包计数断言（`80/77 → 88/85`）；修复 12 个文档中的 23 处真实断链与 57 个文档中的迁移后失效 `python (tools|examples|research|archive)/...` 命令（残留真实断链 **0**、残留旧命令 **0**）。

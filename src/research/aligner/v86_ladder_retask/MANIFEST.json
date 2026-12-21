@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "version": "86.0",
+  "package": "v86_ladder_retask",
+  "line": "aligner",
+  "title": "对齐器阶梯的任务重构 — 非退化目标 + 留出评估",
+  "_note": "旧阶梯(v10/v14/v15/v41)的目标类内恒定、沿序列恒定, 常值预测器 MSE=0.221354 即为最优, 修复 trainer 后四臂全部塌到该地板(docs/rerun_2026-12-13/FINDINGS.md)。本代不改进任何对齐器, 只换任务构造, 用同一批臂验证阶梯是否真实存在。",
+  "generation": {
+    "one_mechanism_added": "任务构造: t=normalize(mean_m Q_m h_m) 的非退化目标 + 训练集中心化 + 噪声级留出评估 + 显式常值地板",
+    "parent": "41.0",
+    "children": [
+      "88.0"
+    ]
+  },
+  "lineage": {
+    "line_parent": "10.0",
+    "line_children": [],
+    "note": "承接 aligner 线; 本代是对 v10/v14/v15/v41 阶梯度量的再审计, 父代为 v41(容量审计)"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "task.py"
+    ],
+    "note": "task.py 只依赖 torch, 不 import 任何 research.* 子包; 模型与训练留在 examples/research_lines/aligner/run_v86_ladder_retask.py(L1 不扫 examples/)"
+  },
+  "claim": {
+    "asserts": "在非退化目标与留出评估下, 对齐器阶梯严格成立(mixture < attn < mean < linear), 且常值预测器不再是任何被训练臂的下界",
+    "metric": "heldout_mse_median",
+    "direction": "lower_is_better",
+    "value": 2.618e-05,
+    "baseline": {
+      "ref": "attn",
+      "value": 0.00036698
+    },
+    "delta_pct": 92.87,
+    "seeds": 5,
+    "outcome_label": "confirmed",
+    "note": "mixture 2.62e-5 < attn 3.67e-4 < mean 1.38e-3 < 常值地板 3.84e-3 < linear 3.95e-2; 相邻档差 3.8x-14x"
+  },
+  "protocol": {
+    "eval_set": "held_out",
+    "input": "同类 8 个噪声抽样, 前 6 训练 / 后 2 留出; 目标由固定半正交投影 Q_m 从输入生成; 中心化只用训练集统计",
+    "arms": [
+      "linear",
+      "mean",
+      "attn",
+      "mixture"
+    ],
+    "floor": "只用训练集均值、与(样本,位置)无关的常值预测器",
+    "caveat": "留出是 noise-level holdout(同一批底座输入的不同抽样), 不是内容级留出; 目标为固定投影, 度量的是表征拟合而非语义对齐"
+  },
+  "acceptance": {
+    "criterion": "若四臂 held-out MSE 严格排序且可训练臂全部低于常值地板, 则阶梯在非退化任务上成立",
+    "outcome": "pass",
+    "note": "mixture 2.62e-5 / attn 3.67e-4 / mean 1.38e-3 均低于地板 3.84e-3; linear 3.95e-2 高于地板"
+  },
+  "leakage_audit": {
+    "required": false,
+    "status": "not_applicable",
+    "audited_in": null,
+    "leak_term": null,
+    "leak_free_value": null,
+    "note": "本代无蒸馏/重建损失; 目标由输入经固定投影生成(不存在目标泄漏), 且中心化统计量只取自训练集"
+  },
+  "falsified": [
+    {
+      "hypothesis": "v10/v14/v15/v41 的 0.48/0.34/0.26 反映对齐器质量",
+      "verdict": "证伪",
+      "evidence": "docs/rerun_2026-12-13/FINDINGS.md: 目标类内恒定, 常值预测器 MSE=0.221354 即为最优; 修复 trainer 后四臂塌到 0.2214-0.2222"
+    },
+    {
+      "hypothesis": "阶梯只能在旧任务上观察到",
+      "verdict": "证伪",
+      "evidence": "本代 metrics.json: 非退化目标下四臂严格排序, 相邻档差 3.8x-14x"
+    }
+  ],
+  "tests_status": "present",
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/aligner/test_v86_ladder_retask.py",
+    "forwarder_spec": "docs/V86_0_LADDER_RETASK.md"
+  }
+}

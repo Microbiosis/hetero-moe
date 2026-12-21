@@ -1,4 +1,4 @@
-# 异构微观融合系统 v4.0 依赖
+# 异构 Mixture-of-Experts (Hetero-MoE) v5.1 依赖
 # CPU 版即可验证梯度流与协议; §8.1 的 0.5B 级验证需 A100-80G (规范原文)
 torch>=2.0
 numpy>=1.24

@@ -2,8 +2,9 @@
 
 > **状态**: 路线正本（设计方向），**非实验事实来源**。所有实测数字以对应世代包的 `SPEC.md` / `results/metrics.json` / `MANIFEST.json` 为准。
 > **起草**: 2026-11-12（用户口述路线 → 工程语言翻译）　**更新**: 2026-11-12（v75 实测回填：§1.2② 限定、§1.4 G 表、§3 表、§4.7、§5 计数、§6 第 1 项）；2026-11-13（补 §1.3.1「轨道的新定义」、§1.1 三行降级、§1.4 加 A1 关卡、§4.8 A1 设计；v76 S1 实测回填：§1.4 A1 状态、§4.8 重写、§5 计数、§6 第 4 项落定）；2026-11-13（v77 路线 β 回填：新增 §4.9、§1.4 A1 状态、§5 计数、§6 第 4 项）；2026-11-16（v78 前置诊断回填：新增 §4.10、§5 计数、§6 第 4 项；S3 四个范围拍板并落成 `docs/S3_PROTOCOL.md`）；2026-11-17（v79 S2-0 回填：新增 §4.11、§5 计数、§6 第 4 项；**S3 注入算子口径已拍板**：保留共享空间载体、不学映射）；2026-11-17（v80 S2 回填：新增 §4.12、§5 计数、§6 第 4 项）；2026-11-17（v80 **三步链**回填：§4.12 重写、§1.4 A1 状态、§5 计数、§6 第 4 项；**λ 口径已定死 λ\* = 0.03**）；2026-11-17（v81 **S3 语义判据**回填：新增 §4.13、§1.4 A1 状态改为 🔴、§5 计数、§6 第 4 项 —— **裁决 `S3_FAIL`**：P1a 穿透通过（信息流存在且内容特异），P1b/P2/P3② 未过 ⇒ **没有槽对应、没有深度对应** ⇒ A1 激活级核心前提被证伪）；2026-11-18（v82 **S4-P 管道**回填：新增 §4.14、§1.4 A1 状态、§5 计数、§6 第 4 项 —— **裁决 `S4PIPE_FAIL`**：P5b 通道寻址 / P5c 贯通 / P3① 守门 通过，但 P5a 管道连通 / P5d 选择性 / P2′ 深度语义 未过）；2026-11-18（v83 **S4-AP 正交对齐管道**回填：新增 §4.15 —— **5/6 主判据通过**，裁决 `S4AP_FAIL`，仅 P2′ `p=0.1256` 因 Qwen L0 GQA 谱瓶颈未达 0.01）；2026-11-19~21（v84 **全历史固有缺陷审计与 `hetero_moe v5.0` 系统修复**回填：新增 §4.16、更新 §1.4/§5/§6 —— 揭露 v62 随机矩阵假象与 v83 P5d 循环论证/欠定性，主包升级 `v5.0` 并在含全部单专家无融合消融基线的下游分类与 LM PPL 门禁上双 `PASS` ⇒ **裁决 `REMEDIATION_PASS`**）
+> **2026-12-03 更新**: v85 修正 Top-1 路由、custom 权重量化、文档簇 Bootstrap 与潜在下一状态口径；分类门禁 FAIL、潜在下一状态 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`。
 > **定位**: 主线的**唯一正本**。后续文档只写指针，不复述本文事实。
-> **关系**: 本文是「主线」的路线层正本；[`docs/ROADMAP.md`](ROADMAP.md) 是**脑机制验证维度**的路线（互补，不是替代）；实验事实层是 `research/<line>/v<N>_<name>/` 与 `archive/` 的 79 个世代包。
+> **关系**: 本文是「主线」的路线层正本；[`docs/ROADMAP.md`](ROADMAP.md) 是**脑机制验证维度**的路线（互补，不是替代）；实验事实层是 `src/research/<line>/v<N>_<name>/` 与 `src/archive/` 的 79 个世代包。
 
 ---
 
@@ -52,11 +53,11 @@
 | **256** | 0.9982 | **0.9998** |
 | 768 | 0.9983 | 1.0000 |
 
-CKA 从 8 维到 768 维**全程 0.998**——对齐质量与维度无关；**保真度才是维度的函数**。所以「刚好」不是拍脑袋，是有实测支撑的精确刻度。（证据：`research/aligner/v62_dimension_projection_space/SPEC.md` §5）
+CKA 从 8 维到 768 维**全程 0.998**——对齐质量与维度无关；**保真度才是维度的函数**。所以「刚好」不是拍脑袋，是有实测支撑的精确刻度。（证据：`src/research/aligner/v62_dimension_projection_space/SPEC.md` §5）
 
 **② 「内切」＝同功能权重谱相似 —— ⚠️ v75 实测后必须加族构成限定。** JS 散度：同功能 **0.0302** vs 不同功能 **0.0401**，置换检验 p=**0.0002**（n=1728 对），Cohen d=0.252。各槽通用性差异很大：`contract` 0.0087 最通用，`K` 0.0504 最特异。
 
-但这条 headline 混入了**族/形状构成**：「异功能」一侧的 1440 对里有 768 对是**跨族**（同槽对按构造必同族）⇒ 族平衡分离度仅 **+0.00104**，族分层置换 **p=0.3318 不显著**；函数相似度（CKA）口径的原生基线同样不显著（p=0.7014）。⇒ **它是族/形状效应的证据，不是功能槽对应的证据**。（证据：`research/weight_fusion/v75_weight_conjugation/SPEC.md` §3）
+但这条 headline 混入了**族/形状构成**：「异功能」一侧的 1440 对里有 768 对是**跨族**（同槽对按构造必同族）⇒ 族平衡分离度仅 **+0.00104**，族分层置换 **p=0.3318 不显著**；函数相似度（CKA）口径的原生基线同样不显著（p=0.7014）。⇒ **它是族/形状效应的证据，不是功能槽对应的证据**。（证据：`src/research/weight_fusion/v75_weight_conjugation/SPEC.md` §3）
 
 **③ 类比本身要求对「共用一个变换」打补丁。** 一个全局变换对齐 3 个模型必然过定失败：Q **0.6767** / O **0.7168**；去掉 Qwen 就回到 0.988 ⇒ 失败变量是**模型数**不是功能类型。改成成对对齐（`A_ac = A_bc ∘ A_ab`）+ 环路一致性后，三模型对齐 **0.9925**，直达与复合路径差 0.0038。
 
@@ -107,10 +108,11 @@ v62 的 `proj[s|m]` / `align[s|a>b]` 全部作用在**激活空间**上：它们
 
 | 关卡 | 要求 | 现状 |
 |---|---|---|
-| **A1 激活级信息流 → v84 范式转向** | 一道信息流能从模型 A 的第 l 层流到模型 B 的第 j 层，且流过去对 B 有用；或通过可微低秩适配与高带宽门控突破纯冻结瓶颈 | ✅ **v83 S4-AP 推进至 5/6（`S4AP_FAIL`）→ v84 系统审计与 `hetero_moe v5.0` 修复（`REMEDIATION_PASS`）**（§4.15–§4.16）：v83 通过第 0 层闭式 Q-K 接收场正交对齐与同层 Q/O 解耦使 P5a/P5b/P5c/P5d/P3① 5/6 通过（双向槽特异全通，同层>跨层倒挂逆转，仅 P2′ `p=0.1256` 受 Qwen L0 GQA 谱瓶颈限制）；**v84 进一步揭露 v83 P5d 同时正交化评估标签人为压低 85.5% 串扰及 `O(256)` 欠定性（`510 dof/sample`），并在 `hetero_moe v5.0` 通过真异构专家 + 真稀疏分派 + 低秩向量门控（破 `v55` 定理 3）+ 原生 LoRA（破纯冻结 $\beta$ 墙）在严格三集下游分类（`0.9111` vs `v4_2exp 0.5889` / `best_single 0.4778`）与序列 LM PPL（`4.259` vs `best_single 8.054`, `-47.1%`）门禁上双 `PASS`** |
-| **G1 权重级共轭** | 从 `proj/align` 导出作用在权重上的映射：`W'_s = A_s · P_s · W_s · P_s⁻¹`，且共轭后同槽跨架构权重确实可比 | 🟡 v75 导出了**单边**输出基搬运 `N = M1·Aᵀ`（权重级映射确实存在）；但本表写的**双边**共轭未实现，且它要的「共轭后可比」那一半未成立 |
-| **G2 共轭有效性** | 共轭后「同槽跨架构」的权重相似度显著高于「异槽跨架构」——把 §1.2② 的结论从激活搬到权重 | ❌ v75 实测：G2-a **不可判定**（原生基线无功效）、G2-b **证伪**（§4.7） |
-| **G3 合并可用性** | 合并出的权重在 held-out 上超过激活级融合与单底座 | ⬜ 全新（G2 未过 ⇒ 按 §4.6 不进 G3） |
+| **A1 激活级信息流** | 一道信息流能从模型 A 的第 l 层流到模型 B 的第 j 层，且流过去对 B 有用 | ❌ **判死（跨层流）** | `v81` `S3_FAIL`（无槽对应、无深度对应）→ `v82` `S4PIPE_FAIL` → `v83` 5/6 但 `S4AP_FAIL`（且 `v84` 揭露 `P5d` 标签覆盖循环论证、`O(256)` `510 dof/sample` 欠定及 `TEST[64:128]` 泄漏）。**`v84` 的 `REMEDIATION_PASS` 属范式转向（激活级 + 可微内部 LoRA），并非证明 A1 跨层流成立**（§4.16） |
+| **G1 权重级共轭** | 从 `proj/align` 导出作用在权重上的映射：`W'_s = A_s · P_s · W_s · P_s⁻¹`，且共轭后同槽跨架构权重确实可比 | 🟡 | `v75` 仅导出了**单边**输出基搬运 `N = M1·Aᵀ`；双边共轭未实现，且共轭后可比未成立 |
+| **G2 共轭有效性** | 共轭后「同槽跨架构」的权重相似度显著高于「异槽跨架构」——把 §1.2② 的结论从激活搬到权重 | ❌ **证伪** | `v75` 实测：G2-a **不可判定**（原生基线无功效）、G2-b **证伪**（族平衡后 `p=0.3318`，§4.7） |
+| **G3 合并可用性（原异构入口）** | 异构槽级合并权重在 held-out 上超过激活级融合与单底座 | ⛔ 阻塞 | G2 未过 ⇒ 按 §4.6 原异构入口关闭 |
+| **G3-v2 替代入口（同构 Sub-MoE + TIES）** | 先在**同构预训练底座**（`BERT-L4` 第 3 层真实 FFN）上验证功能相似性加权 + 符号冲突消解 (“相消相融”) 产出单一新权重，检验是否击败 `best_single` / `random_merge` / `naive_avg` 并测算共同错尾 β | 🟢 **已立项执行** | 见 `src/research/weight_fusion/v87_g3_submoe_entry/`（§4.18）；通过后再考虑跨架构扩展 |
 
 G2 是整条主线的**生死线**：如果槽级共轭后权重不再保持功能相似性，那么「按槽解体再融合」失去依据，第 3 步的符号消解就退化成噪声相加。
 
@@ -170,24 +172,24 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 | # | 主张 | 状态 | 证据 / 缺口 |
 |---:|---|---|---|
-| 1 | N 个模型构成体系，几何上是「大球内切 N 小球」 | ✅ | 槽轴 × 模型轴 × 对齐轴三正交轴（`research/aligner/v62_dimension_projection_space/SPEC.md` §0） |
+| 1 | N 个模型构成体系，几何上是「大球内切 N 小球」 | ✅ | 槽轴 × 模型轴 × 对齐轴三正交轴（`src/research/aligner/v62_dimension_projection_space/SPEC.md` §0） |
 | 2 | 共享空间的半径必须「刚好」 | ✅ | 等维 256 保真 0.9998；24 维 0.165；CKA 与维度无关（SPEC §5） |
 | 3 | 同功能跨架构权重谱更相似（=内切） | ⚠️ 需限定 | headline 显著（JS 0.0302 vs 0.0401，p=0.0002），但族平衡后不显著（族分层 p=0.3318）⇒ 主要是族/形状效应（v75 SPEC §3） |
 | 4 | N 球不能共用一个变换（N>2 过定） | ✅ | 三模型 Q 0.6767 / O 0.7168；成对可复合后 0.9925（SPEC §3–4） |
-| 5 | 资源共享、互相持有一部分 | ✅ | `canonical [B,S,4,256]`；槽门控熵 0.647（SPEC §8–9） |
-| 6 | 绕球心轨道运行 | ✅ | 稀疏 top-k 路由 + 负载均衡；专家均衡 0.612（v62.3） |
+| 5 | 资源共享、互相持有一部分 | ⚠️ 需限定 | `canonical [B,S,4,256]`；但仅顶层聚合、中途不互持（§1.3.1），且 v62 无约束 `fit_shared` 已被 `v84` 判定为随机矩阵秩塌缩伪像（`CKA=0.9714`） |
+| 6 | 绕球心轨道运行 | ⚠️ 需限定 | 现状仅有顶层槽门控 + 专家 top-k，无跨模型跨层环道（§1.3.1）；原证据专家均衡 `0.612` 来自 `v62.3` |
 | 7 | 该体系等同普通 MoA，有 SMoA/Self-MoA/RouteMoA/Attention-MoA/RMoA/MMoA 变体 | ✅ | 变体均为**输出/激活级**组合（§1.5 表） |
 | 8 | 变体搬进训练 | 🟡 | 算子已在仓：`moa_operators.py`（HeterogeneousProposerOp / SparseGatedAggregatorOp / CrossProposalAggregatorOp / IterativeMoAOperatorBlock / MixtureOfAttentionOp）；`moa_fusion.py` 已可替换融合层；`train_v2.py` 有 `USE_MOA=1` / `MOA_MODE` / `MOA_STEPS` 开关。**未登记进世代包，无对照实验** |
-| 9 | 结合 MoE 后小球需解体、重组，权重相消相融出新权重 | 🟡 | 路线唯一真正的新东西。G1/G2 已实测（v75，**负结果**：G2-a 不可判定 / G2-b 证伪）；G3 未动（§4.7） |
+| 9 | 结合 MoE 后小球需解体、重组，权重相消相融出新权重 | 🟡 | 路线唯一真正的新东西。异构槽共轭 G1/G2 已实测（`v75`，**负结果**：G2-a 不可判定 / G2-b 证伪）；**2026-12-21 已重设 G3-v2 替代入口**（同构底座 Sub-MoE + TIES 功能相似性权重合并 `v87_g3_submoe_entry/`） |
 | 10 | 权重级是突破 β 天花板的唯一层级 | ✅ | 外部实测 2606.27288（§1.5） |
 
 ---
 
 ## 4. 第一代实验设计（把预测变成可证伪）
 
-> ⚠️ **本节是执行前的设计稿，已被 v75 实际执行的协议取代**：实际跑了 5 臂（多「错槽搬运」「槽无关搬运」两个对照）、主口径从 JS 改成函数相似度（CKA）、拟合方式定为跨层拟合。改动理由与完整协议见 `research/weight_fusion/v75_weight_conjugation/SPEC.md` §1；**执行结果见本节 §4.7**。
+> ⚠️ **本节是执行前的设计稿，已被 v75 实际执行的协议取代**：实际跑了 5 臂（多「错槽搬运」「槽无关搬运」两个对照）、主口径从 JS 改成函数相似度（CKA）、拟合方式定为跨层拟合。改动理由与完整协议见 `src/research/weight_fusion/v75_weight_conjugation/SPEC.md` §1；**执行结果见本节 §4.7**。
 
-**代号**：v75（实际落号，见 `research/weight_fusion/v75_weight_conjugation/`）　**线**：新开 `research/weight_fusion/`（已开）
+**代号**：v75（实际落号，见 `src/research/weight_fusion/v75_weight_conjugation/`）　**线**：新开 `src/research/weight_fusion/`（已开）
 
 ### 4.1 目标
 
@@ -242,11 +244,11 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 ⇒ 按 §4.6，**不进 G3**；主线要往下走，先得回答「槽对应在权重级如何跨深度成立」。
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v75_weight_conjugation/SPEC.md` 与其 `results/metrics.json`。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v75_weight_conjugation/SPEC.md` 与其 `results/metrics.json`。
 
 ### 4.8 下一关：A1（激活级跨模型跨层信息流）—— 设计已定，S1 已跑（v76）
 
-按 §1.3.1，权重级之前要先过激活级信息流关。**协议正本**：[`docs/A1_DESIGN.md`](A1_DESIGN.md)（设计已定稿，四件要件已落成可执行协议：注入算子的完整形式、Qwen↔BERT × Q/O 槽的最小配置、四臂与探针可读性指标、预登记判据 P1a/P1b/P2/P3 + 否决条款 P4、梯度归属原则、排期 S1–S4）。**实验正本**：`research/weight_fusion/v76_cross_layer_flow/`（v76，parent = 75.0）。
+按 §1.3.1，权重级之前要先过激活级信息流关。**协议正本**：[`docs/A1_DESIGN.md`](A1_DESIGN.md)（设计已定稿，四件要件已落成可执行协议：注入算子的完整形式、Qwen↔BERT × Q/O 槽的最小配置、四臂与探针可读性指标、预登记判据 P1a/P1b/P2/P3 + 否决条款 P4、梯度归属原则、排期 S1–S4）。**实验正本**：`src/research/weight_fusion/v76_cross_layer_flow/`（v76，parent = 75.0）。
 
 **S1（机械可行性）已完成，结论是两面**：
 
@@ -264,11 +266,11 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **下一步顺序**：先做路线 β 的真模型逐层状态提取（S3 的硬前提），同时补 ViT 的残差缩放；S2 的注入算子两条路线共用。
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v76_cross_layer_flow/SPEC.md` 与其 `results/metrics.json`。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v76_cross_layer_flow/SPEC.md` 与其 `results/metrics.json`。
 
 ### 4.9 路线 β 的第一步（v77）：真模型可用性 —— **4/5 判据通过**
 
-**实验正本**：`research/weight_fusion/v77_true_model_flow/`（v77，parent = 76.0）。
+**实验正本**：`src/research/weight_fusion/v77_true_model_flow/`（v77，parent = 76.0）。
 
 | 面 | 裁决 |
 |---|---|
@@ -285,13 +287,13 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 ⇒ **S2/S3/S4 未做 ⇒ A1 整体仍未判定。**
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v77_true_model_flow/SPEC.md` 与其 `results/metrics.json`。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v77_true_model_flow/SPEC.md` 与其 `results/metrics.json`。
 
 ---
 
 ### 4.10 S3 前置诊断（v78）：把 v77 的缺陷归因清楚 ⇒ **S3 的口径已可预登记**
 
-**实验正本**：`research/weight_fusion/v78_s3_preflight/`（v78，parent = 77.0，机器裁决 `PREFLIGHT_DIAGNOSED`）。本代是**诊断代**：不产生任何 P1a/P1b/P2/P3 判据，**不改动 v77 的裁决**（仍是 `S1B_FAIL`）。
+**实验正本**：`src/research/weight_fusion/v78_s3_preflight/`（v78，parent = 77.0，机器裁决 `PREFLIGHT_DIAGNOSED`）。本代是**诊断代**：不产生任何 P1a/P1b/P2/P3 判据，**不改动 v77 的裁决**（仍是 `S1B_FAIL`）。
 
 | 面 | 结论 |
 |---|---|
@@ -309,13 +311,13 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **未做**：S2/S3/S4 仍未做 ⇒ **A1 整体仍未判定**；S3 的四个范围已于 2026-11-16 拍板，正式预登记协议见 [`docs/S3_PROTOCOL.md`](S3_PROTOCOL.md)。
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v78_s3_preflight/SPEC.md` 与其 `results/metrics.json`。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v78_s3_preflight/SPEC.md` 与其 `results/metrics.json`。
 
 ---
 
 ### 4.11 S2-0（v79）：对齐映射的来源 —— **负结果：没有可用来源**
 
-**实验正本**：`research/weight_fusion/v79_align_source/`（v79，parent = 78.0，机器裁决 `ALIGN_SOURCE_NOT_FOUND`）。本代只回答一个问题：**S3 的注入算子要的 `align[s|A→B]` 从哪来**。
+**实验正本**：`src/research/weight_fusion/v79_align_source/`（v79，parent = 78.0，机器裁决 `ALIGN_SOURCE_NOT_FOUND`）。本代只回答一个问题：**S3 的注入算子要的 `align[s|A→B]` 从哪来**。
 
 | 面 | 结论 |
 |---|---|
@@ -332,15 +334,15 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **未做**：S2/S3/S4 仍未做 ⇒ **A1 整体仍未判定**。
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v79_align_source/SPEC.md` 与其 `results/metrics.json`。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v79_align_source/SPEC.md` 与其 `results/metrics.json`。
 
 ---
 
 ### 4.12 S2 注入算子（v80）：**三步链 —— 先导失败 → λ 标定 → 闸门重跑六项全过**
 
-**实验正本**：`research/weight_fusion/v80_inject_operator/`（v80，parent = 79.0，机器裁决 **`S2_OPERATOR_READY`**）。本代只回答一个问题：**S3 的注入算子能不能真落到真模型层边界、四臂能不能跑通、机械前提过不过**。
+**实验正本**：`src/research/weight_fusion/v80_inject_operator/`（v80，parent = 79.0，机器裁决 **`S2_OPERATOR_READY`**）。本代只回答一个问题：**S3 的注入算子能不能真落到真模型层边界、四臂能不能跑通、机械前提过不过**。
 
-**这一代走的是一条三步链**（完整数字与判据矩阵见 `research/weight_fusion/v80_inject_operator/SPEC.md` §4）：
+**这一代走的是一条三步链**（完整数字与判据矩阵见 `src/research/weight_fusion/v80_inject_operator/SPEC.md` §4）：
 
 | 步 | λ | 裁决 | 快照 |
 |---|---|---|---|
@@ -364,14 +366,14 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **未做**：本代不产生任何 P1a/P1b/P2/P3 语义判据 ⇒ S3 未开跑、A1 整体仍未判定。
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v80_inject_operator/SPEC.md` 与其 `results/metrics.json`（先导失败留档 `results/run_lambda0p1.json`；标定留档 `results/lambda_calibration.json`）。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v80_inject_operator/SPEC.md` 与其 `results/metrics.json`（先导失败留档 `results/run_lambda0p1.json`；标定留档 `results/lambda_calibration.json`）。
 
 
 ---
 
 ### 4.13 S3 语义判据（v81）：**裁决 `S3_FAIL` —— 信息流存在，但没有槽对应、没有深度对应**
 
-**实验正本**：`research/weight_fusion/v81_s3_semantic/`（v81，parent = 80.0，机器裁决 **`S3_FAIL`**，退出码 1 契约内）。本代第一次回答**语义**问题：v77/v79/v80 只回答「机制能不能跑」，本代回答「**注进去的信息，目标模型读不读得出来**」。
+**实验正本**：`src/research/weight_fusion/v81_s3_semantic/`（v81，parent = 80.0，机器裁决 **`S3_FAIL`**，退出码 1 契约内）。本代第一次回答**语义**问题：v77/v79/v80 只回答「机制能不能跑」，本代回答「**注进去的信息，目标模型读不读得出来**」。
 
 **跑批**：四臂 × 5 个 nuisance 种子 × 84 块（文本 64 + ViT 20）× 128 样本 = **1680 行**，22,618.7 s（约 6.3 h，本机 CPU）。阈值与口径全部**跑前写死在源码常量**里，事后未放宽。
 
@@ -399,13 +401,13 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **⚠️ 已知缺陷（留档，未修）**：ViT 臂的图序按类排列而探针按位置切分 ⇒ train 类别 {0,1} 与 test 类别 {2,3} **完全不相交** ⇒ 标签探针恒 0.0000 ⇒ **P1c 不可判定**（不是负结果）。不影响主裁决集（文本臂 4 类全覆盖）。
 
-数字与判据矩阵的唯一正本：`research/weight_fusion/v81_s3_semantic/SPEC.md` 与其 `results/metrics.json`（天花板与槽相似度诊断在 `results/ceiling_diag.json` / `results/qo_similarity.json`，均标 `post_hoc_only`）。
+数字与判据矩阵的唯一正本：`src/research/weight_fusion/v81_s3_semantic/SPEC.md` 与其 `results/metrics.json`（天花板与槽相似度诊断在 `results/ceiling_diag.json` / `results/qo_similarity.json`，均标 `post_hoc_only`）。
 
 ---
 
 ### 4.14 S4-P 管道（v82）：**给信息一条带地址的独立通路**
 
-**实验正本**：`research/weight_fusion/v82_s4_pipe/`（v82，parent = 81.0）。本代按用户指令（「信息流分不清，你就做导流啊，他不知道往哪流你不会做管道吗」）把 S3 的**容器问题**改写成**管道问题**：不再指望信息自发流，改为**显式修管道** —— 在目标模型的正文**之前**开 K=8 个专属位置，把源信息写进去并让模型把它们当真 token，**按通道编号**区分槽身份。
+**实验正本**：`src/research/weight_fusion/v82_s4_pipe/`（v82，parent = 81.0）。本代按用户指令（「信息流分不清，你就做导流啊，他不知道往哪流你不会做管道吗」）把 S3 的**容器问题**改写成**管道问题**：不再指望信息自发流，改为**显式修管道** —— 在目标模型的正文**之前**开 K=8 个专属位置，把源信息写进去并让模型把它们当真 token，**按通道编号**区分槽身份。
 
 **机制**（预登记，见 `SPEC.md` §2；探针实测出来的三条硬约束已写进实现）：
 
@@ -435,17 +437,17 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 **必须成对引用**：①**贯通成立且比 S3 更强**（P5c Δ 中位 +0.004419 vs S3 的 P1a +0.003232，口径不同不可直接比）；②**但信息不是靠「模型注意到管道」过去的**（P5a 块级 p = 0.3108、逐样本 p = 1.0，arm1−arm3 甚至为负）；③**通道寻址只在块级聚合上成立**（P5b 块级 p = 0.0，逐样本 p = 0.787）。
 
-**⚠️ post_hoc 读出端补测（不改裁决，改解释）**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`）。正文侧（token 级 r2_q，与 v81 的 P1a/P1b 同款口径）的读数：**内容特异 arm1−arm3 +0.011373**（块级 +0.013611，281/320 正，置换 **p = 1e-4** = 置换下界，两方向均 p = 1e-4）、**槽特异 arm1−arm2 +0.002700**（块级 +0.003674，置换 **p = 1e-4**，但**只在 BERT→Qwen 成立**：+0.004155, p = 1e-4；Qwen→BERT +0.000788, **p = 0.1486**）、随机噪声 arm3−arm0 **−0.004986**（块级 −0.005161, p = 1.0）⇒ 与 v81 同口径 P1b = −0.002455, p = 0.9521 对照，**管道在 BERT→Qwen 方向把「分不清」变成了「分得清」**。⇒ **更正**：先前「卡点在读出端」的判断**不成立**（读出端没有卡住：注意力权重对内容不敏感，但**值向量**携带内容并被读出）；**容器关与传递关管道都过了**，剩下的是 **P2′（深度对应）** 与 **P5d（非目标槽普涨）**。⚠️ 读数口径：上表给的是**观测级中位**（观测 = 块 × 5 种子，与 `results/metrics.json` 的 `median_delta` 同口径），括号里是 64 块的**块级中位**；置换 p 一律带 **1e-4 下界**（Phipson–Smyth 平滑）。
+**⚠️ post_hoc 读出端补测（不改裁决，改解释）**：留档 `src/research/weight_fusion/v82_s4_pipe/results/diag_readout.json`（脚本 `readout_diag.py`）。正文侧（token 级 r2_q，与 v81 的 P1a/P1b 同款口径）的读数：**内容特异 arm1−arm3 +0.011373**（块级 +0.013611，281/320 正，置换 **p = 1e-4** = 置换下界，两方向均 p = 1e-4）、**槽特异 arm1−arm2 +0.002700**（块级 +0.003674，置换 **p = 1e-4**，但**只在 BERT→Qwen 成立**：+0.004155, p = 1e-4；Qwen→BERT +0.000788, **p = 0.1486**）、随机噪声 arm3−arm0 **−0.004986**（块级 −0.005161, p = 1.0）⇒ 与 v81 同口径 P1b = −0.002455, p = 0.9521 对照，**管道在 BERT→Qwen 方向把「分不清」变成了「分得清」**。⇒ **更正**：先前「卡点在读出端」的判断**不成立**（读出端没有卡住：注意力权重对内容不敏感，但**值向量**携带内容并被读出）；**容器关与传递关管道都过了**，剩下的是 **P2′（深度对应）** 与 **P5d（非目标槽普涨）**。⚠️ 读数口径：上表给的是**观测级中位**（观测 = 块 × 5 种子，与 `results/metrics.json` 的 `median_delta` 同口径），括号里是 64 块的**块级中位**；置换 p 一律带 **1e-4 下界**（Phipson–Smyth 平滑）。
 
-**⚠️ post_hoc 分方向诊断**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_bydirection.json`（脚本 `bydirection_diag.py`）—— P5c / P5d / arm0 基线 / 同层 vs 跨层的**分方向**读数；其 ALL 行与正式判据**逐位一致**（P5c +0.004419 / P5d +0.001921 / 同层 +0.000399 vs 跨层 +0.004495）。
+**⚠️ post_hoc 分方向诊断**：留档 `src/research/weight_fusion/v82_s4_pipe/results/diag_bydirection.json`（脚本 `bydirection_diag.py`）—— P5c / P5d / arm0 基线 / 同层 vs 跨层的**分方向**读数；其 ALL 行与正式判据**逐位一致**（P5c +0.004419 / P5d +0.001921 / 同层 +0.000399 vs 跨层 +0.004495）。
 
-**⚠️ post_hoc 载体性质诊断**：留档 `research/weight_fusion/v82_s4_pipe/results/diag_carrier.json`（脚本 `carrier_probe.py`）。共享对齐空间是 **256 维线性子空间**（v62 `measure.projections()` = 随机正交投影），载体 `Δ = (a_s @ P_Aᵀ) @ P_B` 是**线性**映射，注入端唯一的非线性是**逐样本范数归一化**（只改幅度、不改方向）；实测 BERT→Qwen 方向**等距**（范数比 1.000000、成对夹角差 7.586e-08），Qwen→BERT 方向范数比 **0.531143**（幅度被压、方差保留 0.282257、`r2_project` 中位 0.282114，与 v81 `ceiling_diag.json` 的 0.288 同口径）。⇒ **失败不能归因于「空间是线性的」**：「换非线性」不解决可分性、「扩维度」只补幅度 ⇒ 这两条不再是下一步候选。
+**⚠️ post_hoc 载体性质诊断**：留档 `src/research/weight_fusion/v82_s4_pipe/results/diag_carrier.json`（脚本 `carrier_probe.py`）。共享对齐空间是 **256 维线性子空间**（v62 `measure.projections()` = 随机正交投影），载体 `Δ = (a_s @ P_Aᵀ) @ P_B` 是**线性**映射，注入端唯一的非线性是**逐样本范数归一化**（只改幅度、不改方向）；实测 BERT→Qwen 方向**等距**（范数比 1.000000、成对夹角差 7.586e-08），Qwen→BERT 方向范数比 **0.531143**（幅度被压、方差保留 0.282257、`r2_project` 中位 0.282114，与 v81 `ceiling_diag.json` 的 0.288 同口径）。⇒ **失败不能归因于「空间是线性的」**：「换非线性」不解决可分性、「扩维度」只补幅度 ⇒ 这两条不再是下一步候选。
 
 ---
 
 ### 4.15 S4-AP 正交对齐与同层正交解耦管道（v83）：**5/6 主判据通过 + 双向槽特异全通**
 
-**实验正本**：[`research/weight_fusion/v83_s4_aligned_pipe/`](../research/weight_fusion/v83_s4_aligned_pipe/)（v83，parent = 82.0）。针对 v82（S4-P）暴露的三处算法缺陷做**纯前向、训练集内闭式修复**（零测试集泄漏，不训练任何底座权重）：
+**实验正本**：[`src/research/weight_fusion/v83_s4_aligned_pipe/`](../src/research/weight_fusion/v83_s4_aligned_pipe/)（v83，parent = 82.0）。针对 v82（S4-P）暴露的三处算法缺陷做**纯前向、训练集内闭式修复**（零测试集泄漏，不训练任何底座权重）：
 
 1. **第 0 层闭式 Q-K 接收场拉回 + 训练集正交 Procrustes 对齐**（`target_qk_receptive_field` + `fit_orthogonal_procrustes`）：纯前向闭式计算目标模型第 0 层对管道位的 Q-K 接收场方向（含 Qwen RoPE 正/逆旋转 + GQA 14→2 组平均 + RMSNorm，及 BERT MHA 拉回），并在训练集 `train_idx`（前 64 条）上求解正交 Procrustes 矩阵 `Ω_s ∈ O(256)`（`‖Ω_sᵀΩ_s − I‖_F ≈ 1.97e-05`，严格等距，100% 保持范数与成对夹角）。
 2. **真 O 槽模块输出捕获（`SLOT_SOURCE_V83["O"] = "out"`）+ 训练集内同层 Q/O 正交残差化解耦**（`orthogonalize_slot_pair`）：修正 v77–v82 将 O 槽取为 `o_proj` 输入的缺陷，并在 `train_idx` 上剥离同层 Q/O 共享句子主成分（留出集 `R²(a_{Q⊥O}→a_{O⊥Q})` 从 0.22–0.45 降至 0.01–0.04）。
@@ -468,12 +470,12 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 
 ### 4.16 v84.0：全历史固有缺陷审计与 `hetero_moe v5.0` 范式转向（裁决 `REMEDIATION_PASS`）
 
-在 v83 之后，对 `v4–v83` 全部代码、数学前提、治理脚本与论文进行端到端审计，确认并修复了五层固有缺陷（详见证据包 [`research/weight_fusion/v84_inherent_flaw_remediation/`](../research/weight_fusion/v84_inherent_flaw_remediation/)）：
+在 v83 之后，对 `v4–v83` 全部代码、数学前提、治理脚本与论文进行端到端审计，确认并修复了五层固有缺陷（详见证据包 [`src/research/weight_fusion/v84_inherent_flaw_remediation/`](../src/research/weight_fusion/v84_inherent_flaw_remediation/)）：
 
 - **方法论证伪补齐**：① 证伪 `v62` 无约束单矩阵 `fit_shared`（纯独立高斯随机矩阵即可复现 `2-W CKA=0.9714 / 3-W 0.6582 / full-rank fidelity=0.9994`，源起有效秩塌缩至 `5.36/64` + 无正则 `lstsq` 求逆），保留原 `v62/measure.py`（维持 `v75–v83` SHA256 锁 `8a20d007f5a4...`）并新增 `v62/measure_v2.py` 引入正交 Procrustes 与同输入随机权重阴性对照；② 揭露 `v83` 将正交残差化同时覆盖注入信号与评估标签在无选择性管道上人为压低 `85.5%` 真实串扰，以及 `N_train=64` 拟合 `O(256)`（`510 dof/sample`）严重欠定，引入 `IdentifiabilityGuard`（安全子空间秩 `r_safe=8`）。
 - **核心主包升级至 `hetero_moe v5.0`**：彻底修复伪异构（`ExpertSpec` / `HeteroExpert`）、伪稀疏（`sparse_dispatch=True` 计算量降至 `25%` 且数值零误差）、`x.detach()` 显存陈述错误（`grad_checkpoint=True` 真省显存且梯度零偏差）、`v55` 定理 3 路由带宽上界（低秩向量门控 `gate_rank=8` 将 `rank(J_route)` 从 `1` 提至 `17`）、纯冻结 $\beta$ 墙死锁（可选原生 `LoRALinearAdapter`）、训练/推理幅值对齐（`renorm_topk=True`）、Phase 1 零 `z_loss` 梯度污染与 `InferenceRunner` 单次路由乘 / 多层 `skip_rate ≤ 1.0`。
 - **真实下游防泄漏门禁双 `PASS`（含全部单专家无融合消融闭环）**：建立统一门禁 `DownstreamEvalGate`（严格三集零重叠 + 零参数基线 + 全单底座与单专家无融合消融基线 + 阴性对照 + 序列级 Bootstrap 95% CI），在 64 锚点预训练先验下游分类（`v5 0.9111` vs `v4_2exp 0.5889` / `single_trainable 0.4778` / `single_frozen 0.2611`）与 8 形态变体序列 LM PPL（`v5 4.259` vs `best_single 8.054` / `single_trainable 15.347`, `-47.1%`）均 `PASS`。
-- **治理与文档对齐**：`check_self_containment.py` 补齐动态加载全扫描（75/75，历史动态加载 21 处公开登记），`validate_generations.py` 补齐非治理子域/内嵌 `.venv`/膨胀包审计（78 包 0 错），同步修复 `v62/train_v2.py`、`v65/extract_snli_ve_v65.py`、`reconstruct.tex`、`README.md` 与 `research/README.md`。
+- **治理与文档对齐**：`check_self_containment.py` 补齐动态加载全扫描（75/75，历史动态加载 21 处公开登记），`validate_generations.py` 补齐非治理子域/内嵌 `.venv`/膨胀包审计（78 包 0 错），同步修复 `v62/train_v2.py`、`v65/extract_snli_ve_v65.py`、`reconstruct.tex`、`README.md` 与 `src/research/README.md`。
 
 ### 4.17 v85.0：真预训练异构底座 (`Qwen2.5-0.5B` + `BERT-L4`) 的 `AG_News` 分类与潜在下一状态预测门禁（`hetero_moe v5.1`，裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`）
 
@@ -484,18 +486,42 @@ arXiv **2606.27288**《When Does Combining Language Models Help?》（67 个模�
 - **Exp 3（工程审计）**：内部子层 LoRA、Top-K 容量预算、custom 权重量化（最大差异 `2.84e-4`）、TP 等价性、Adam 动量保留与 `DeCollapsedLocalInterface`（一致性 `0.0374<0.05`、幅值比 `1.0000`）全部通过。
 - **产物治理**：canonical `results/metrics.json` 与详细结果 `results/v85_true_model_downstream_gate.json` 内容一致；总裁决按三个分实验实际结果计算，不硬编码 PASS。
 
+### 4.18 v87.0：G3-v2 替代入口 — 同构 `BERT-L4` FFN 功能相似性权重合并（Sub-MoE + TIES，裁决 `G3_V2_FAIL`）
+
+因 `v75` 证伪异构槽共轭（G2，族平衡 `p=0.3318`）且 `v81–v83` 判 A1 跨层流未过，本代重设 G3-v2 替代入口，首次在同构真实预训练底座（`BERT-L4` 第 3 层 FFN）上执行真实权重级“相消相融产出新权重”（详见 [`src/research/weight_fusion/v87_g3_submoe_entry/`](../src/research/weight_fusion/v87_g3_submoe_entry/)）：
+
+- **实测（5 种子中位数，192 篇 held-out）**：`g3_submoe_ties` 产出单一非零新权重（`‖ΔW‖_F ≈ 2.19`），取得全场 7 臂最低 CE **`1.0407`**（优于 `naive_weight_avg 1.0804` / `best_single 1.0726` / `joint_upper_bound 1.2709`），准确率 `0.7760` 高于 `naive_weight_avg` (`0.7708`)、`output_ensemble_avg` (`0.7708`) 与 `random_sign_merge` (`0.7656`)。
+- **诚实裁决**：在严格 3/5 种子配对 CI 下未击败 `best_single`（`0.7812`，含 test argmax 保守偏倚）或 `random_sign_merge`，且错误率 `0.2240 > β=0.1667`（未突破 β 墙）⇒ 保留 **`G3_V2_FAIL`**（不事后放宽阈值）。
+
+### 4.19 v89.0：`v85` 扩充至 192 测试文档簇重跑（裁决 `EXPANDED_TRUE_MODEL_GATE_PASS`）
+
+保持 `v85` 全部模型、算子、路由与门禁判据不变（保留 `v85` 历史快照不可变），仅将平衡真实 `AG_News` 扩充 5× 至 640 篇（文档级零重叠 `320/128/192`，**192 测试文档簇 ≥ 150**，576 测试视角；详见 [`src/research/weight_fusion/v89_true_model_gate_expanded/`](../src/research/weight_fusion/v89_true_model_gate_expanded/)）：
+
+- **Exp 1（分类门禁）**：`v5.1=0.7830` (`CE=0.6045`) vs 最强静态基线 `static_unrouted_equal_average=0.7257` (`CE=0.7725`)，**`+5.73pp`**，文档簇 95% CI **`[+0.0243, +0.0868]`**、CE CI **`[+0.1091, +0.2252]`** ⇒ **PASS**（证明 `v85` 的分类 FAIL 源自 38 簇样本量功效不足）。
+- **Exp 2（16 类潜在下一状态探针，非词表级 LM PPL）**：`NLL=2.5273` vs `2.6423`（**`-10.87%`**，文档级 95% CI **`[+0.0971, +0.1341]`**）⇒ **PASS**。
+- **Exp 3（工程与脑接口同构）**：一致性 `0.0093 < 0.05`、幅值比 `1.0000` ⇒ **PASS**。
+
+> 另：`aligner` 线 [`v88_capacity_content_align/`](../src/research/aligner/v88_capacity_content_align/) 与 [`v90_aligner_retrieval_protocol/`](../src/research/aligner/v90_aligner_retrieval_protocol/) 在等容量（`769,792 ≡ 769,792`）+ 内容级留出 + 独立 `all-MiniLM-L6-v2` 语义目标上确证 `attn`（R@1 `0.875`）与半参 `mean`（`0.885`）在 `4/5` 种子上严格胜出 `mix_n1`（`0.786`），反转了 `v41`/`v86` 的旧阶梯。
+
+### 4.20 v91.0, v92.0 & v93.0：强分化 G3-v2 压力测试、5 种子 + 151k 词表级 LM 门禁与锚定消融
+
+- **`v91.0`（[`v91_g3_disjoint_multitask_ties/`](../src/research/weight_fusion/v91_g3_disjoint_multitask_ties/)，裁决 `G3_DISJOINT_FAIL`）**：构造严格盲区 + `2:1` 冗余簇（`WS0`, `WS1_dup`, `BS`）；Sub-MoE 精准识别冗余（`sim 0.800 vs -0.049`，权重 `0.264/0.264/0.472`）并将 `naive_weight_avg`（`0.4479`, CE `22.97`）拉升至 `0.5625`（CE `6.15`）；但无锚定盲区专家携带破坏性反类抑制偏置（CE `8–15`），导致 `TIES` 在 `scale>=0.5` 下过饱和，负于因随机翻号抵消破坏性 `ΔW` 而安全退回底座的 `random_sign_merge`（`0.7656`, CE `1.08`）。
+- **`v92.0`（[`v92_true_model_vocab_lm_multiseed/`](../src/research/weight_fusion/v92_true_model_vocab_lm_multiseed/)，裁决 `MULTISEED_VOCAB_LM_GATE_PASS`）**：① Exp 1 真实 `AG_News` 分类门禁（5 粒独立划分种子 × 192 文档簇）**`5/5 PASS`**（中位 `+5.73pp`，全部 CI 下界 > 0）；② Exp 2 真实 `Qwen2.5-0.5B` **`151,936` 词表级**因果 LM PPL（`max_char_leak=0`, `3,648 tok/种子`）：Setting B 非对称退化下 **`5/5 PASS`**（中位 PPL `484.54` vs `1028.20`, `-52.9%`）；Setting A Clean Native 下 `qwen+bert`（`97.58`）`5/5` 胜未适配原生 `Qwen`（`140.11`），但 **`0/5` 胜同等域适配 `qwen_adapter`（`96.02`）**。
+- **`v93.0`（[`v93_g3_anchored_ties/`](../src/research/weight_fusion/v93_g3_anchored_ties/)，裁决 `G3_ANCHORED_FAIL`）**：针对 `v91` 死穴对比 A 无锚定复现 / B 无锚定小步长（`scale∈[0.05..1.5]`）/ C `KL(1.0)+L2(5e-3)+masked 2类CE` 锚定。仅缩步长 B（`0.7031, CE 1.8154`）仍 `0/5` 胜底座；锚定 C 彻底治愈偏置（`exp_CE: 11.867→1.053`, `ce_cured=True`）并令 **`naive_weight_avg` 跃升至 `0.7708 (CE 1.0537)` 追平 `joint_upper_bound`**，但强锚定压缩分化（`β: 0.1354→0.2292`）致 `3/5` 种子选 `scale=0.05` 退回底座（`G3=0.7604, CE 1.0632`, `0/5` CI 门禁）。
+- **`v94.0`（[`v94_paper_aligned_g3_merge/`](../src/research/weight_fusion/v94_paper_aligned_g3_merge/)，裁决 `G3_V94_PARTIAL_GAIN`）**：按 2026-11/12 arXiv e-print 源码精确实现 `GTA` (`2612.30663`)、`CUSD` (`2611.04108`)、`HR-Merge` (`2611.27377`) 与 `ΔNLL` 留存审计/Allocation Law (`2612.30467`)：Pool A 中 `cusd_ties`（`0.7656, CE 1.1214`）与 `cusd_mean`（`0.7604, CE 1.1043`）仅剔除 `w1` 顶部 `0–2%` 高分散方向即 `5/5` 胜 `bs/naive`、**`3/5` 显著胜 `ties_uniform`**；Pool C 中 `cusd_ties` 在 `4/5` 种子以满步长 `scale=1.0` 达全场合并最低 CE **`1.0497`**（且 `retWS=1.0000, retBS=0.9855`，证 `v93-C` 无静默子集丢失）；Pool D 等分曝光（Allocation Law）将 `naive` 条件独有留存从 `0.4545` 拉至 **`0.9630`（`gap_closed=93.2%`）**。
+
 ---
 
-## 5. 登记地基：已补齐（2026-11-12；v84/v85 治理与真模型合龙 2026-11-22）
+## 5. 登记地基：已补齐（2026-11-12；v84/v85 治理与真模型门禁复核 2026-12-03）
 
 v63–v74 这 12 代原本以裸文件堆在 v62 的目录里，没有一个成为世代包——校验器只覆盖**已登记**的包，对它们完全失明。**现已补齐并升级至 79 包**：
 
 | 事实 | 数字 |
 |---|---|
-| 已登记世代包 | **79**（`tools/validate_generations.py --require-leakage-audit` → 错误 0，含治理范围审计） |
+| 已登记世代包 | **79**（`src/tools/validate_generations.py --require-leakage-audit` → 错误 0，含治理范围审计） |
 | v63–v74 每代交付物 | `SPEC.md` + `MANIFEST.json` + `results/metrics.json` + `tests/test_package.py`；另配仓库级薄转发层 `tests/test_v<N>_*.py` 与 `docs/V<N>_0_*.md` |
 | 权威测试断言数 | **84**（v63–v74）+ **11**（v76）+ **12**（v77）+ **13**（v78）+ **13**（v79）+ **18**（v80）+ **21**（v81）+ **15**（v82）+ **10**（v83）+ **10**（v84）+ **12**（v85）= 219（均本地 CPU 通过） |
-| 静态+动态自包含 | `tools/check_self_containment.py --strict` → 76/76 ✓（公开登记 21 处历史动态加载） |
+| 静态+动态自包含 | `src/tools/check_self_containment.py --strict` → 76/76 ✓（公开登记 21 处历史动态加载） |
 
 补登记过程中查出并已处置的三处真实断层：
 
@@ -515,7 +541,7 @@ v63–v74 这 12 代原本以裸文件堆在 v62 的目录里，没有一个成�
 
 | # | 事项 | 影响 |
 |---:|---|---|
-| 1 | ~~主线一是否另开研究线 `research/weight_fusion/`，还是挂到 `aligner` 线下接 v62~~ | **已决定并已执行**：另开 `research/weight_fusion/`，v75 已开线（parent=74.0）。理由：权重级口径与激活级口径混在一线，会让「同槽更相似」这类主张在两套口径之间互相污染 |
+| 1 | ~~主线一是否另开研究线 `src/research/weight_fusion/`，还是挂到 `aligner` 线下接 v62~~ | **已决定并已执行**：另开 `src/research/weight_fusion/`，v75 已开线（parent=74.0）。理由：权重级口径与激活级口径混在一线，会让「同槽更相似」这类主张在两套口径之间互相污染 |
 | 2 | ~~是否先补登记 v63–v74，再开主线~~ | **已决定并已执行**（见 §5） |
 | 3 | 变体对照实验（`moa_fusion` 那批算子）与权重级实验的先后 | 权重级已跑完且为负（§4.7）⇒ 权重级不再是「便宜的前置」，而是「先要解决槽对应跨深度」的新工程；变体对照仍是最容易把 🟡 转正的一项 |
 | 4 | ~~A1（激活级跨模型跨层信息流）的首代实验怎么设计~~ | **已全部执行并由 v84 完成范式收口**：v76（S1 机制 PASS）→ v77（真模型 4/5）→ v78（`PREFLIGHT_DIAGNOSED`）→ v79（`ALIGN_SOURCE_NOT_FOUND`）→ v80（`S2_OPERATOR_READY`, $\lambda^*=0.03$）→ v81（`S3_FAIL`）→ v82（`S4PIPE_FAIL`）→ v83（`S4AP_FAIL`, 5/6 通过）→ **v84（`REMEDIATION_PASS`）**：揭露纯冻结无约束对齐与标签正交覆盖的方法论伪像，将核心主包升级为 `hetero_moe v5.0`（真异构 + 真稀疏 + 低秩向量门控破 `v55` 定理 3 + 原生 LoRA 破 $\beta$ 墙），并在含全部单专家无融合消融基线的严格三集下游分类（`0.9111`）与序列 LM PPL（`4.259`, `-47.1%`）门禁上双 `PASS`（§4.16） |

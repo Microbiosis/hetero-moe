@@ -1,10 +1,10 @@
 # V52.0 — 独立复算 v50/v51 的探针结论
 
-> **薄指针层**: 权威正文在 `research/aligner/v52_independent_audit/SPEC.md`。
+> **薄指针层**: 权威正文在 `src/research/aligner/v52_independent_audit/SPEC.md`。
 >
-> - 规范: [`research/aligner/v52_independent_audit/SPEC.md`](../research/aligner/v52_independent_audit/SPEC.md)
-> - 机器可读声明: `research/aligner/v52_independent_audit/MANIFEST.json`
-> - 指标快照: `research/aligner/v52_independent_audit/results/metrics.json`
+> - 规范: [`src/research/aligner/v52_independent_audit/SPEC.md`](../src/research/aligner/v52_independent_audit/SPEC.md)
+> - 机器可读声明: `src/research/aligner/v52_independent_audit/MANIFEST.json`
+> - 指标快照: `src/research/aligner/v52_independent_audit/results/metrics.json`
 > - 复现: `bash run.sh v52` / HF Space `redmingwei/hetero-moe`
 >
 > **一句话**: 用**重写的实现**(新数据/新抬升/闭式岭回归探针/新种子/三档 D_shared)

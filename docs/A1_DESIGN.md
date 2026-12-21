@@ -180,7 +180,7 @@ B 第 j 层输入    h_B^{j} ← h_B^{j} + λ · Δ_B
 | **S3 指标与判据** | 探针 R² / 选择性 / 守门 + 置换检验 | P1a/P1b/P2/P3 全部给出 p 值 |
 | **S4 真模型复现** | 路线 β 在真 HF 前向上复现 P1/P2 | 真模型上一致（或明确不一致并解释） |
 
-**登记**：实现落在 `research/weight_fusion/v76_cross_layer_flow/`（parent = 75.0），本设计即该包 SPEC §1 的来源；实现完成后本文件只留指针。
+**登记**：实现落在 `src/research/weight_fusion/v76_cross_layer_flow/`（parent = 75.0），本设计即该包 SPEC §1 的来源；实现完成后本文件只留指针。
 
 ---
 
@@ -194,7 +194,7 @@ B 第 j 层输入    h_B^{j} ← h_B^{j} + λ · Δ_B
 
 ## 10. S1 回填：两条设计前提被证伪（2026-11-13）
 
-S1 已跑完（实现与数字正本：[`research/weight_fusion/v76_cross_layer_flow/`](../research/weight_fusion/v76_cross_layer_flow/)，parent = 75.0）。**结论两面**：
+S1 已跑完（实现与数字正本：[`src/research/weight_fusion/v76_cross_layer_flow/`](../src/research/weight_fusion/v76_cross_layer_flow/)，parent = 75.0）。**结论两面**：
 
 | 面 | 结论 |
 |---|---|
@@ -209,7 +209,7 @@ S1 已跑完（实现与数字正本：[`research/weight_fusion/v76_cross_layer_
 
 ## 11. 路线 β 的回填（v77，2026-11-13）
 
-S1β 已在**真 HF 预训练底座**上跑完（实现与数字正本：[`research/weight_fusion/v77_true_model_flow/`](../research/weight_fusion/v77_true_model_flow/)，parent = 76.0）。
+S1β 已在**真 HF 预训练底座**上跑完（实现与数字正本：[`src/research/weight_fusion/v77_true_model_flow/`](../src/research/weight_fusion/v77_true_model_flow/)，parent = 76.0）。
 
 | 面 | 结论 |
 |---|---|
@@ -230,7 +230,7 @@ S1β 已在**真 HF 预训练底座**上跑完（实现与数字正本：[`resea
 
 ## 12. S3 的预登记口径（v78 前置诊断 + 2026-11-16 拍板；**正式协议正本已另立**）
 
-v78 已把 v77 留下的三类缺陷归因清楚（诊断正本：[`research/weight_fusion/v78_s3_preflight/`](../research/weight_fusion/v78_s3_preflight/)）。2026-11-16 拍板四项后，S3 的正式预登记协议已另立：
+v78 已把 v77 留下的三类缺陷归因清楚（诊断正本：[`src/research/weight_fusion/v78_s3_preflight/`](../src/research/weight_fusion/v78_s3_preflight/)）。2026-11-16 拍板四项后，S3 的正式预登记协议已另立：
 
 **⇒ [`docs/S3_PROTOCOL.md`](S3_PROTOCOL.md) 是 S3 的协议正本**（阈值、块数、单位、判据全部跑前写死）。本节只留拍板结果与对 §11 三条要求的处置，不复述协议细节。
 
@@ -253,7 +253,7 @@ v78 已把 v77 留下的三类缺陷归因清楚（诊断正本：[`research/wei
 
 ## 13. S2-0 的回填（v79，2026-11-17）：**对齐映射没有可用来源** —— S3 的注入算子口径**已拍板**（保留共享空间载体、不学映射）
 
-S2-0 已在**真模型激活**上核验完（实验正本：[`research/weight_fusion/v79_align_source/`](../research/weight_fusion/v79_align_source/)，parent = 78.0，机器裁决 `ALIGN_SOURCE_NOT_FOUND`）。
+S2-0 已在**真模型激活**上核验完（实验正本：[`src/research/weight_fusion/v79_align_source/`](../src/research/weight_fusion/v79_align_source/)，parent = 78.0，机器裁决 `ALIGN_SOURCE_NOT_FOUND`）。
 
 **结论**：四个候选来源（v75 合成拟合 / ridge / procrustes / low-rank）在留出集上的 matched−noalign 中位差**全部 ≤ 0** ⇒ **没有任何对齐映射能超过「什么都不做」**；且池化映射在训练集上也不如基线 ⇒ 不是过拟合，是没东西可学。
 
@@ -271,7 +271,7 @@ S2-0 已在**真模型激活**上核验完（实验正本：[`research/weight_fu
 
 ## 14. S2 的回填（v80，2026-11-17）：**注入算子已落地；λ 已标定并重新预登记，闸门六项全过**
 
-S2 已在**真模型层边界**上跑完（实验正本：[`research/weight_fusion/v80_inject_operator/`](../research/weight_fusion/v80_inject_operator/)，parent = 79.0，机器裁决 **`S2_OPERATOR_READY`**）。这一代走的是一条**三步链**：
+S2 已在**真模型层边界**上跑完（实验正本：[`src/research/weight_fusion/v80_inject_operator/`](../src/research/weight_fusion/v80_inject_operator/)，parent = 79.0，机器裁决 **`S2_OPERATOR_READY`**）。这一代走的是一条**三步链**：
 
 | 步 | λ | 裁决 |
 |---|---|---|
@@ -299,7 +299,7 @@ S2 已在**真模型层边界**上跑完（实验正本：[`research/weight_fusi
 
 ## 15. S3 的回填（v81，2026-11-17）：**语义判据已跑完 —— 裁决 `S3_FAIL`**
 
-S3 已按 `docs/S3_PROTOCOL.md` 的预登记协议在真模型上跑完（实验正本：[`research/weight_fusion/v81_s3_semantic/`](../research/weight_fusion/v81_s3_semantic/)，parent = 80.0，机器裁决 **`S3_FAIL`**）。跑批 22,618.7 s（1680 行 = 84 块 × 4 臂 × 5 种子），阈值与口径全部跑前写死在源码常量里，事后未放宽。
+S3 已按 `docs/S3_PROTOCOL.md` 的预登记协议在真模型上跑完（实验正本：[`src/research/weight_fusion/v81_s3_semantic/`](../src/research/weight_fusion/v81_s3_semantic/)，parent = 80.0，机器裁决 **`S3_FAIL`**）。跑批 22,618.7 s（1680 行 = 84 块 × 4 臂 × 5 种子），阈值与口径全部跑前写死在源码常量里，事后未放宽。
 
 | 判据 | 实测 | 结果 |
 |---|---|:--:|
@@ -345,7 +345,7 @@ S3（§15）查清了「信息流分不清」的**根因**：同层内 Q 槽与 
 | `arm2_wrong_slot_O` | 源同层 **O 槽**激活 | 通道 1 |
 | `arm3_random_dir` | 共享空间内随机方向 | 通道 0（与 arm1 同通道 ⇒ 纯内容对照） |
 
-**判据**（全部跑前写死在源码常量 `THRESHOLDS` 里，事后未放宽；正本见 `research/weight_fusion/v82_s4_pipe/SPEC.md` §3）：
+**判据**（全部跑前写死在源码常量 `THRESHOLDS` 里，事后未放宽；正本见 `src/research/weight_fusion/v82_s4_pipe/SPEC.md` §3）：
 
 | 判据 | 内容 | 块集合 |
 |---|---|---|
@@ -377,10 +377,10 @@ S3（§15）查清了「信息流分不清」的**根因**：同层内 Q 槽与 
 
 ⇒ **对 A1 的结论（已按读出端补测更正）**：**容器关与传递关，管道都过了**（贯通 +0.004419, p = 0.0；正文侧内容特异 +0.011373, p = 1e-4；BERT→Qwen 方向槽特异 +0.002700, p = 1e-4）；剩下的是 **P2′ 深度对应**（跨层比同层高 11 倍, p = 0.9351）与 **P5d 非目标槽普涨**（+0.001921, p = 0.0）—— 两者与容器/共享空间的**线性性质无关**（载体实测为线性且 BERT→Qwen 方向等距，`SPEC.md` §4.5）⇒ 指向**源侧语义本身**。下一步战略（攻源侧槽身份 / 放宽深度对应要求 / 换机制 / 转训练版）**待拍板**。
 
-实验正本：`research/weight_fusion/v82_s4_pipe/`；指针文档：`docs/V82_0_S4_PIPE.md`。
+实验正本：`src/research/weight_fusion/v82_s4_pipe/`；指针文档：`docs/V82_0_S4_PIPE.md`。
 
 ---
 
 ---
 
-*本文件是 A1 的协议正本；实验数字出现第二次时，指回 `research/weight_fusion/v76_cross_layer_flow/` / `v77_true_model_flow/` / `v78_s3_preflight/` / `v79_align_source/` / `v80_inject_operator/` / `v81_s3_semantic/`。*
+*本文件是 A1 的协议正本；实验数字出现第二次时，指回 `src/research/weight_fusion/v76_cross_layer_flow/` / `v77_true_model_flow/` / `v78_s3_preflight/` / `v79_align_source/` / `v80_inject_operator/` / `v81_s3_semantic/`。*

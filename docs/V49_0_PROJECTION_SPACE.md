@@ -1,10 +1,10 @@
 # V49.0 — 投影空间三重检验 (非线性 × 条件依赖 × 样本量)
 
-> **薄指针层**: 权威正文在 `research/aligner/v49_projection_space/SPEC.md` (随仓库分发)。
+> **薄指针层**: 权威正文在 `src/research/aligner/v49_projection_space/SPEC.md` (随仓库分发)。
 >
-> - 规范: [`research/aligner/v49_projection_space/SPEC.md`](../research/aligner/v49_projection_space/SPEC.md)
-> - 机器可读声明: `research/aligner/v49_projection_space/MANIFEST.json`
-> - 指标快照: `research/aligner/v49_projection_space/results/metrics.json`
+> - 规范: [`src/research/aligner/v49_projection_space/SPEC.md`](../src/research/aligner/v49_projection_space/SPEC.md)
+> - 机器可读声明: `src/research/aligner/v49_projection_space/MANIFEST.json`
+> - 指标快照: `src/research/aligner/v49_projection_space/results/metrics.json`
 > - 复现: `bash run.sh v49` (本地) / HF Space `redmingwei/hetero-moe` (远端, 每格一跑可续跑)
 >
 > **一句话**: v48 说"让投影可训练"得到的是**拟合能力**; v49 在**参数量对齐**、

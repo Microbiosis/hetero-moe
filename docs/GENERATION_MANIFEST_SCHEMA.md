@@ -1,8 +1,8 @@
 # MANIFEST 规范 — 每一代都是自包含独立子包
 
 > **状态**: 试点 (pilot) — distillation 线 v16 / v17 / v18 三个版本已落地
-> **校验器**: `tools/validate_generations.py`
-> **适用范围**: `research/<line>/v<N>_<name>/` 下的每一个版本包
+> **校验器**: `src/tools/validate_generations.py`
+> **适用范围**: `src/research/<line>/v<N>_<name>/` 下的每一个版本包
 
 ---
 
@@ -13,7 +13,7 @@
 | 产物 | 改造前位置 | 问题 |
 |---|---|---|
 | 规范 | `docs/V<N>_0_*.md` | 34 份,与代码不同处 |
-| 代码 | `research/<line>/v<N>_*/` | 只有实现,无自述 |
+| 代码 | `src/research/<line>/v<N>_*/` | 只有实现,无自述 |
 | 测试 | `tests/test_v<N>_*.py` | 全局扁平,与包解耦 |
 | 结果 | `results/*.json` | **仅 v32 / v39 落盘**,v6~v31 无 |
 
@@ -21,7 +21,7 @@
 `results/` 只有 5 个 JSON。这直接导致:
 
 - 任何一条结论都无法被第三方复核
-- `research/README.md` 里"每代只加一个机制"之类的声明无法机器验证
+- `src/research/README.md` 里"每代只加一个机制"之类的声明无法机器验证
 - **v32 抓到的目标泄漏,靠的是研究者主动提问,而不是机制触发**
 
 本规范把这四类产物收进包内,并要求每代用 `MANIFEST.json` 显式声明
@@ -31,18 +31,18 @@
 
 ## 1. 自包含的两层含义(与已有工具的分工)
 
-项目已存在 `tools/check_self_containment.py`,它检查的是**第一层**。本规范补的是**第二层**。
+项目已存在 `src/tools/check_self_containment.py`,它检查的是**第一层**。本规范补的是**第二层**。
 
 | 层 | 含义 | 检查器 | 状态 |
 |---|---|---|---|
-| **L1 import 自包含** | 包能单独 import;无未声明的跨研究线依赖 | `tools/check_self_containment.py` | **已存在**(但其 docstring 声称检查 `__deps__`,实现中并无此项,见 §6) |
-| **L2 交付自包含** | 包自带 SPEC / MANIFEST / results / tests | `tools/validate_generations.py` | **本规范新增** |
+| **L1 import 自包含** | 包能单独 import;无未声明的跨研究线依赖 | `src/tools/check_self_containment.py` | **已存在**(但其 docstring 声称检查 `__deps__`,实现中并无此项,见 §6) |
+| **L2 交付自包含** | 包自带 SPEC / MANIFEST / results / tests | `src/tools/validate_generations.py` | **本规范新增** |
 
 两层互补:**代码能跑** ≠ **结论可复核**。L1 保证可执行,L2 保证可审计。
 
 L2 还有第三层区分,同样重要:**工作树里合规 ≠ 随仓库分发。**
 校验器按 `git check-ignore` 把包分成"入版本库"与"author-only"两类并分别计数,
-因为本仓库的 `.gitignore` 明确把 `archive/` 与 `research/scale_heterogeneous/`
+因为本仓库的 `.gitignore` 明确把 `src/archive/` 与 `src/research/scale_heterogeneous/`
 标注为 author-only(引用 proprietary 辅助模型,保留本地、available on request)。
 这两类包的自包含只在本地生效,不应与"随仓库分发的自包含保证"混为一谈。
 
@@ -51,7 +51,7 @@ L2 还有第三层区分,同样重要:**工作树里合规 ≠ 随仓库分发�
 ## 2. 包内必备结构
 
 ```
-research/<line>/v<N>_<name>/
+src/research/<line>/v<N>_<name>/
 ├── __init__.py            # 已有,导出 API
 ├── MANIFEST.json          # 【新】机器可读的世代声明
 ├── SPEC.md                # 【新】包内权威规范 (docs/ 退化为指针)
@@ -136,7 +136,7 @@ research/<line>/v<N>_<name>/
     "spec": "SPEC.md",
     "tests": "tests/test_package.py",  // 若该代无测试, 置 null 并声明 tests_status="none"
     "results": "results/metrics.json",
-    "forwarder_tests": "tests/test_v16_bert_student.py",   // 仓库级路径
+    "forwarder_tests": "tests/research/distillation/test_v16_bert_student.py",   // 仓库级路径
     "forwarder_spec": "docs/V16_0_BERT_STUDENT.md"  // 仓库级路径
   }
 }
@@ -197,12 +197,12 @@ v32 消融把损失里的直接目标项去掉(`beta_h=0`)后重测:
 
 ## 6. 已知缺口(本规范未解决)
 
-- `tools/check_self_containment.py` 的 docstring 声称检查"每个外部依赖都在 `__deps__` 列表中显式声明",
+- `src/tools/check_self_containment.py` 的 docstring 声称检查"每个外部依赖都在 `__deps__` 列表中显式声明",
   但其 `check_package()` 实现里**没有任何 `__deps__` 读取或校验逻辑**,该声明目前是无效的。
   本规范未修改该文件的这一项。
 - `ALLOWED_INTRA_LINE` 的键方向疑似写反——它登记的是"v25 允许 v26..v29",
   而检查的是"v26 引用 v25 是否被允许",导致 `corpus_scale` 线内部的合法同线引用被标为 CROSS-LINE。
-- 本规范只覆盖版本包;`_primitives/` 原语包与 `archive/` 的自包含标准未纳入。
+- 本规范只覆盖版本包;`_primitives/` 原语包与 `src/archive/` 的自包含标准未纳入。
 - 尚无机制能在**新结果落盘时自动校验** `claim.value` 与 `results/metrics.json` 是否一致,
   两者目前靠人工保持同步。
 - **28 份骨架的 `claim` / `protocol` / `leakage_audit` 仍为待填**,它们列在各自的
@@ -230,13 +230,13 @@ v32 消融把损失里的直接目标项去掉(`beta_h=0`)后重测:
 
 ```bash
 # 全量:检查所有版本包
-python3 tools/validate_generations.py
+python3 -m tools.governance.validate_generations
 
 # 只查试点
-python3 tools/validate_generations.py v16_bert_student v17_multi_teacher v18_real_corpus
+python3 -m tools.governance.validate_generations v16_bert_student v17_multi_teacher v18_real_corpus
 
 # 查某一世代的 MANIFEST 是否有必备字段
-python3 tools/validate_generations.py --require-lineage
+python3 -m tools.governance.validate_generations --require-lineage
 ```
 
 已接入 `run.sh`:

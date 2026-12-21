@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "version": "88.0",
+  "package": "v88_capacity_content_align",
+  "line": "aligner",
+  "title": "等容量 + 内容级留出的跨架构语义对齐验证（独立 MiniLM 语义目标）",
+  "generation": {
+    "one_mechanism_added": "闭合 v86 §5 全部四项边界：使用独立第 4 模型 all-MiniLM-L6-v2 作为语义目标，640 篇真实 AG_News 内容级零重叠划分 (320/128/192)，严格等容量对 attn≡mix_n1 (769,792≡769,792)，并联合报告 R@1/R@5/Cos/CKA/Probe 与 shuffled 阴性对照。",
+    "parent": "86.0",
+    "children": [
+      "90.0"
+    ]
+  },
+  "lineage": {
+    "line_parent": "86.0",
+    "line_children": [],
+    "note": "直接承接 v86 任务重构，检验对齐器阶梯在等容量与内容级留出语义对齐下是否仍成立。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "task.py"
+    ],
+    "note": "task.py 严格纯 torch 自包含；实验脚本位于 src/examples/research_lines/aligner/run_v88_capacity_content_align.py。"
+  },
+  "claim": {
+    "asserts": "在 640 篇真实 AG_News 内容级零重叠留出与独立 MiniLM 目标下：严格等容量对 (769,792≡769,792) 上 mix_n1 以 0/5 种子完败给 attn (5-seed Δcos 95% CI [-0.02802, -0.02003], R@1 0.792 vs 0.875, Probe 0.854 vs 0.880)，极简 mean (375,552) 取得最高 CKA (0.7542) 与 R@1 (0.870)；因单位球 MSE 与未归一化均值地板 0.003906 数值重合 (beats_floor=False)，按预登记判据保留 SEMANTIC_ALIGN_FAIL。",
+    "metric": "equal_capacity_mix_minus_attn_cos_5seed",
+    "direction": "higher_is_better",
+    "value": -0.0241,
+    "baseline": {
+      "ref": "attn (769,792 params, R@1=0.875, Cos=0.4869)",
+      "value": 0.0
+    },
+    "delta_pct": -4.95,
+    "seeds": 5,
+    "outcome_label": "falsified",
+    "note": "beats_shuffle=True (R@1 0.792-0.875 vs shuffle 0.005)；但旧阶梯 mixture > attn > mean 在等容量与内容级留出语义对齐下被证伪反转。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇内容级零重叠划分 (320 train / 128 val / 192 test)，无噪声克隆；val MSE 选最优 checkpoint。",
+    "input": "BERT-L4 (256d) + TinyBERT-4L-312D (312d) + Qwen2.5-0.5B-Instruct (896d) -> d_shared=256；独立目标 all-MiniLM-L6-v2 PCA-256 单位球。",
+    "caveat": "输出强制单位球归一化且含 0.05×InfoNCE，使单位球 MSE 与非单位化均值地板 0.003906 数值重合；预登记裁决不事后改写。"
+  },
+  "acceptance": {
+    "criterion": "beats_floor ∧ beats_shuffle ∧ (mix_n1 4/5 seeds 胜 attn 且 CI 下界 > 0)",
+    "outcome": "fail",
+    "note": "裁决 SEMANTIC_ALIGN_FAIL：mix_n1 0/5 负于等容量 attn，且 beats_floor=False。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "SplitGuard 零文档重叠；输入归一化统计量与目标 PCA 基底均仅在训练集拟合；包含 shuffled_pair_mix_n1 阴性对照。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "对齐器阶梯 mixture > attn > mean 在等容量与内容级留出真实语义对齐任务上依然成立",
+      "verdict": "证伪 —— 769,792≡769,792 条件下 mix_n1 在 cos/MSE/R@1/CKA/Probe 全部 5 项指标上均劣于 attn（0/5 种子赢）；v86 优势系容量与噪声拟合所致。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/aligner/test_v88_capacity_content_align.py",
+    "forwarder_spec": "docs/V88_0_CAPACITY_CONTENT_ALIGN.md"
+  },
+  "tests_status": "present"
+}

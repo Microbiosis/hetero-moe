@@ -9,7 +9,7 @@
 > `[preprint]` 选项 (显示作者、去掉 TMLR 字样), 见 `reconstruct_arxiv.tex` 与 `ARXIV_SUBMISSION.md`。
 > TMLR/JMLR 版式仍保留 (`reconstruct_tmlr.tex`), 以后若要投随时可用。
 >
-> **Status:** 合并稿已成型(2026-10-11 由 `microfusion` + `paper` 合并重构);2026-10-12 补入 §6.3 规模异构实验并消除一处无支撑主张。2026-11-22 补入 v84/v85 审计附录(`app:v84`:v5.0/v5.1 修复 + 真实预训练异构底座门控)。**2026-12-02 补入 `sec:crossmodel` 一节**——跨模型信息流线 v75–v83 十代证伪链(正文级一节 + `tab:crossmodel`)。**2026-12-03 修正 v85 路由/量化/统计口径并重写结论**：分类门禁 FAIL、16 类潜在下一状态预测 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`；四稿(英 / arXiv / 中文 / TMLR)已同步重编译:`reconstruct.pdf` 27 页 / `reconstruct_arxiv.pdf` 27 页 / `reconstruct_zh.pdf` 28 页 / `reconstruct_tmlr.pdf` 27 页,arXiv 包干净目录试编译通过。venue 已定为 arXiv 预印本,投稿包与表单见 `ARXIV_SUBMISSION.md`。
+> **Status:** 合并稿已成型(2026-10-11 由 `microfusion` + `paper` 合并重构);2026-10-12 补入 §6.3 规模异构实验并消除一处无支撑主张。2026-11-22 补入 v84/v85 审计附录(`app:v84`:v5.0/v5.1 修复 + 真实预训练异构底座门控)。**2026-12-02 补入 `sec:crossmodel` 一节**——跨模型信息流线 v75–v83 十代证伪链(正文级一节 + `tab:crossmodel`)。**2026-12-03 修正 v85 路由/量化/统计口径并重写结论**：分类门禁 FAIL、16 类潜在下一状态预测 PASS、工程审计 PASS，总裁决 `TRUE_MODEL_DOWNSTREAM_GATE_FAIL`；四稿(英 / arXiv / 中文 / TMLR)已同步重编译:`reconstruct.pdf` 27 页 / `reconstruct_arxiv.pdf` 28 页 / `reconstruct_zh.pdf` 28 页 / `reconstruct_tmlr.pdf` 28 页,arXiv 包干净目录试编译通过。venue 已定为 arXiv 预印本,投稿包与表单见 `ARXIV_SUBMISSION.md`。**2026-12-13 撤回对齐器阶梯**：审计发现 v10/v14/v15/v41 的优化器参数组从未包含对齐器（勘误链 1），修复并重跑后四臂全部塌到常值预测器地板 `0.221354`，摘要、贡献条目、§5.2、`tab:oos`、结论与中文稿已同步撤回该证据；四稿重编译 28/28/28/28 页，arXiv 包重建通过。复算记录见 `docs/rerun_2026-12-13/FINDINGS.md`。
 
 > 🚨 **2026-10-12 记录的一处自查**:合并稿曾在摘要与引言声称「scale-heterogeneous fusion gain 样本外存活」,
 > 而正文 v33/v34/v35 出现 0 次、无任何规模异构实验。已补 §6.3 + `tab:scale-hetero` +
@@ -30,11 +30,11 @@ This README is the entry point for everything paper-related under `<repo>/docs/r
 | [`reconstruct_zh.tex`](./reconstruct_zh.tex) | 中文 LaTeX 源 | 797 行,0 编译错误,中英术语对齐 |
 | [`reconstruct_tmlr.tex`](./reconstruct_tmlr.tex) | TMLR/JMLR 备用版式源 | 875 行,0 编译错误 |
 | [`reconstruct.bib`](./reconstruct.bib) | BibTeX | **43 条**(microfusion 37 + paper 10 去重) |
-| [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 607 KB,**27 页** |
-| [`reconstruct_arxiv.pdf`](./reconstruct_arxiv.pdf) | arXiv 版 PDF | 886 KB,**27 页** |
-| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | 1796 KB,**28 页** |
-| [`reconstruct_tmlr.pdf`](./reconstruct_tmlr.pdf) | TMLR 备用版式 PDF | 882 KB,**27 页** |
-| [`arxiv/`](./arxiv/) + [`arxiv_package.tar.gz`](./arxiv_package.tar.gz) | **arXiv 投稿包**(上传这个) | 10 个文件,0.28 MB,干净目录试编译通过(27 页) |
+| [`reconstruct.pdf`](./reconstruct.pdf) | 英文 PDF | 614 KB,**28 页** |
+| [`reconstruct_arxiv.pdf`](./reconstruct_arxiv.pdf) | arXiv 版 PDF | 890 KB,**28 页** |
+| [`reconstruct_zh.pdf`](./reconstruct_zh.pdf) | 中文 PDF | **29 页** |
+| [`reconstruct_tmlr.pdf`](./reconstruct_tmlr.pdf) | TMLR 备用版式 PDF | 887 KB,**28 页** |
+| [`arxiv/`](./arxiv/) + [`arxiv_package.tar.gz`](./arxiv_package.tar.gz) | **arXiv 投稿包**(上传这个) | 10 个文件,0.29 MB,干净目录试编译通过(28 页) |
 | [`ARXIV_SUBMISSION.md`](./ARXIV_SUBMISSION.md) | arXiv 表单清单 | Title / Abstract / Categories / License;作者真名待填 |
 | [`MERGED_OUTLINE.md`](./MERGED_OUTLINE.md) | 合并大纲 | 合并来源、章节结构、关键改动表、venue 决策 |
 
@@ -159,10 +159,10 @@ The paper is a thin slice over a much larger heterogeneous-fusion research proje
 cd <repo>
 bash run.sh v6          # Fusion baseline
 bash run.sh v7a         # Cross-architecture
-bash run.sh v9_gate_layer  # Gate-style routing (C1)
+bash run.sh v8          # Global hub / gate-style routing (C1)
 bash run.sh v33         # 4-mode alignment ladder (C2)
 bash run.sh v37         # Cross-sublayer routing (C4)
-bash run.sh test        # 全部已登记世代包的单元与集成测试(79 包;41 包套件 2026-10-11 实测 430/430)
+bash run.sh test        # 全仓测试（当前文件数与检查项见 docs/CURRENT_STATUS.md）
 ```
 
 Each `bash run.sh v{N}` command runs one v-experiment with 5 seeds.
@@ -171,14 +171,14 @@ Each `bash run.sh v{N}` command runs one v-experiment with 5 seeds.
 
 ```bash
 cd <repo>
-python3 tools/check_self_containment.py
+python3 -m tools.governance.check_self_containment
 ```
 
-This script enforces the cross-research-line independence rule (**76/76** as of 2026-12-02, `--strict`): no research line may import from another research line except through `research/_primitives/` (static reuse) or a registered, SHA256-locked historical dynamic load (21 registered cases).
+This script enforces the cross-research-line independence rule (**76/76** as of 2026-12-02, `--strict`): no research line may import from another research line except through `src/research/_primitives/` (static reuse) or a registered, SHA256-locked historical dynamic load (21 registered cases).
 
 ### 6.3 Model weights
 
-**全部公开可下,无需申请授权。** 路径解析见 `research/_primitives/scale_hetero_loaders/paths.py`:
+**全部公开可下,无需申请授权。** 路径解析见 `src/research/_primitives/scale_hetero_loaders/paths.py`:
 三级回落 **环境变量 → 现存本地候选 → HuggingFace Hub 自动下载**,不依赖任何机构内部布局。
 
 | Model | Source | 用于 |
@@ -224,7 +224,7 @@ The disclosure is also stated in §AI-assistance disclosure of the paper itself.
 ```
 
 ⚠️ **2026-10-12**:条目已随合并稿改标题 —— 旧标题 *Heterogeneous Micro-Fusion: … at the
-Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 arXiv 预印本**(不做会议/期刊投稿; NeurIPS 9 页装不下 27/25 页)。
+Feed-Forward Sublayer* 属 `microfusion` 稿,不要再用。**venue 已定为 arXiv 预印本**(不做会议/期刊投稿; NeurIPS 9 页装不下 27/28 页)。
 
 ---
 
@@ -239,13 +239,13 @@ docs/research_paper/
 ├── reconstruct_zh.tex              ★ 当前中文源, 797 行
 ├── reconstruct_tmlr.tex            TMLR/JMLR 备用版式源, 875 行
 ├── reconstruct.bib                 ★ BibTeX, 43 条
-├── reconstruct.pdf                 ★ 英文 PDF, 607 KB, 27 页
-├── reconstruct_arxiv.pdf           ★ arXiv 版 PDF, 885 KB, 27 页
-├── reconstruct_zh.pdf              ★ 中文 PDF, 1794 KB, 28 页
-├── reconstruct_tmlr.pdf            TMLR 备用版式 PDF, 882 KB, 27 页
+├── reconstruct.pdf                 ★ 英文 PDF, 614 KB, 28 页
+├── reconstruct_arxiv.pdf           ★ arXiv 版 PDF, 890 KB, 28 页
+├── reconstruct_zh.pdf              ★ 中文 PDF, 1796 KB, 28 页
+├── reconstruct_tmlr.pdf            TMLR 备用版式 PDF, 887 KB, 28 页
 ├── reconstruct.aux/.out/.log       构建产物
 ├── arxiv/                          ★ arXiv 投稿包展开形态(main.tex / main.bbl / main.pdf / figs)
-├── arxiv_package.tar.gz            ★ arXiv 上传物, 10 个文件, 0.28 MB
+├── arxiv_package.tar.gz            ★ arXiv 上传物, 10 个文件, 0.29 MB
 ├── ARXIV_SUBMISSION.md             arXiv 表单清单(标题/摘要/分类/许可证;作者待填)
 ├── MERGED_OUTLINE.md               合并大纲: 来源、章节结构、关键改动表、venue 决策
 │
@@ -278,7 +278,7 @@ docs/research_paper/
 
 This paper documents the contributions of the **Hetero-MoE** project (GitHub repo `hetero-moe`; Python package `hetero_moe`, matching the repo name — the earlier `hetero_fusion` name was removed without a compatibility shim). The project-level structure (research lines, primitives, archive) is documented at `<repo>/README.md`.
 
-For questions about a specific research line, see the per-line README at `<repo>/research/{line}/README.md`.
+For questions about a specific research line, see the per-line README at `<repo>/src/research/{line}/README.md`.
 
 ---
 

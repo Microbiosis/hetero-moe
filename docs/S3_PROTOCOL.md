@@ -3,8 +3,8 @@
 > **文档 ID**: HMF-A1-S3-1.0
 > **日期**: 2026-11-16
 > **状态**: ✅ **已预登记并已按本协议执行完毕** —— S3 已跑完（v81，机器裁决 `S3_FAIL`）；本文件继续作为**协议正本**，**不含任何 S3 结果数字**（结果正本见下方「结果正本」）
-> **协议正本**: 本文件　|　> **结果正本**: [`research/weight_fusion/v81_s3_semantic/SPEC.md`](../research/weight_fusion/v81_s3_semantic/SPEC.md) 与其 `results/metrics.json`（v81，裁决 `S3_FAIL`）
-> **诊断正本**: [`research/weight_fusion/v78_s3_preflight/`](../research/weight_fusion/v78_s3_preflight/)（v78，`PREFLIGHT_DIAGNOSED`）
+> **协议正本**: 本文件　|　> **结果正本**: [`src/research/weight_fusion/v81_s3_semantic/SPEC.md`](../src/research/weight_fusion/v81_s3_semantic/SPEC.md) 与其 `results/metrics.json`（v81，裁决 `S3_FAIL`）
+> **诊断正本**: [`src/research/weight_fusion/v78_s3_preflight/`](../src/research/weight_fusion/v78_s3_preflight/)（v78，`PREFLIGHT_DIAGNOSED`）
 > **设计正本**: [`docs/A1_DESIGN.md`](A1_DESIGN.md)；**路线正本**: [`docs/MAINLINE_ROUTE.md`](MAINLINE_ROUTE.md)
 > **一句话**: 把 v78 诊断出来的每一个缺陷都换成一条「跑前写死」的口径，让 S3 开跑时不再留下任何可事后调整的自由度。
 
@@ -13,7 +13,7 @@
 ## 0. 本文件的效力
 
 1. **预登记先于实验**：本文件的全部阈值、块数、单位、口径在 S3 **开跑前**写死；开跑后**不得放宽**（沿用 v75 的 α 纪律：事后拆解只能标 `post_hoc_only`，不得用来翻案）。
-2. **本文件不含结果**：S3 已按本协议执行完毕（v81，裁决 `S3_FAIL`），但**结果数字一律不回写进本文件** —— 结果的正本在 `research/weight_fusion/v81_s3_semantic/SPEC.md` 与其 `results/metrics.json`；本文件继续只充当**协议正本**（阈值、块数、单位、口径）。
+2. **本文件不含结果**：S3 已按本协议执行完毕（v81，裁决 `S3_FAIL`），但**结果数字一律不回写进本文件** —— 结果的正本在 `src/research/weight_fusion/v81_s3_semantic/SPEC.md` 与其 `results/metrics.json`；本文件继续只充当**协议正本**（阈值、块数、单位、口径）。
 3. **上游结论只写结论**：v78 的诊断数字在 v78 的 `SPEC.md` 与 `results/metrics.json`；本文件只引用它们**导出的口径**（奥卡姆：同一事实只写一处）。
 
 ---
@@ -79,7 +79,7 @@ A 第 l 层槽 s 激活   a_s = 抓真模型模块激活（投影类取输出 / 
 >
 > 1. 本节的注入算子形式（`z~ = align[s|A→B]·z`）**按原文不可开跑** ⇒ **已于 2026-11-17 拍板：保留共享空间载体、不学任何映射**（公式见 §2.3），本节已按该口径修订。
 > 2. 一条硬约束：对齐映射**只能在样本级拟合**（两个模型的 token 网格不同，无法逐 token 配对）⇒ 它与 §1 拍板的 **token 级探针口径不相容**。
-> 3. v79 同时留下一件**工程件**：块级 ridge 映射 64 张（`research/weight_fusion/v79_align_source/results/align_maps.pt`，sha256 记在其快照里），**明确标注是 post_hoc 依据、不是裁决产物**；按 2026-11-17 的拍板口径，**本协议不采用它**（只备查）。
+> 3. v79 同时留下一件**工程件**：块级 ridge 映射 64 张（`src/research/weight_fusion/v79_align_source/results/align_maps.pt`，sha256 记在其快照里），**明确标注是 post_hoc 依据、不是裁决产物**；按 2026-11-17 的拍板口径，**本协议不采用它**（只备查）。
 > 4. **未受影响**：§2.1 的块数、§2.6 的探针口径、§3 的判据与阈值、§4 的功效门槛一律照旧（本代没有触碰它们）。
 >
 > 5. ⚠️ **v80（S2 机械闸门）查出的新待决 —— λ 的范数口径**：§2.3 上面的「‖Δ_B‖ = 0.1 · ‖h_B^j‖」有**两种读法**，绝对幅度差 **√D ≈ 30 倍**（Qwen D=896）：
@@ -92,7 +92,7 @@ A 第 l 层槽 s 激活   a_s = 抓真模型模块激活（投影类取输出 / 
 >    - 标定块 = **全部 84 块**（与 S3 同网格），每块只跑 arm1（arm2/arm3 的内容无关性已由 v80 实测覆盖：同块三臂 final 扰动比值 < 1.6）；
 >    - **选择规则** = 取满足「① 84 块上 max final 扰动 ≤ **0.3**（P3① 上限 0.5 的 60%，留 40% 余量给样本量漂移与「强度→放大率」的非线性）且 ② 84 块上 min readout 扰动 ≥ **1e-3**（P3① 下界，不改）」的**最大**候选；无一满足 ⇒ 裁决 `CALIB_NO_FEASIBLE_LAMBDA`（报回，不硬选）；
 >    - 标定在 **16 样本**上做（与 S2 闸门同），S3 用 128 条 ⇒ R1 的余量即为此留。
->    - 标定结果（2026-11-17，裁决 `CALIB_LAMBDA_SELECTED`，1338 s）：**λ* = 0.03**。各候选的（max final / min readout）：0.01 → 0.0911 / 0.001588　·　0.02 → 0.1822 / 0.003183　·　**0.03 → 0.2610 / 0.004790 ✓（选中）**　·　0.04 → 0.3334 / 0.006416（R1 超 0.3 ✗）　·　0.05 → 0.4015 / 0.008064（R1 超 0.3 ✗）。响应近似线性（max_final/λ ≈ 9.1→8.0）⇒ 无阈值效应。**S3 的注入强度据此定为 0.03（块 Frobenius 口径）**（快照：`research/weight_fusion/v80_inject_operator/results/lambda_calibration.json`）。
+>    - 标定结果（2026-11-17，裁决 `CALIB_LAMBDA_SELECTED`，1338 s）：**λ* = 0.03**。各候选的（max final / min readout）：0.01 → 0.0911 / 0.001588　·　0.02 → 0.1822 / 0.003183　·　**0.03 → 0.2610 / 0.004790 ✓（选中）**　·　0.04 → 0.3334 / 0.006416（R1 超 0.3 ✗）　·　0.05 → 0.4015 / 0.008064（R1 超 0.3 ✗）。响应近似线性（max_final/λ ≈ 9.1→8.0）⇒ 无阈值效应。**S3 的注入强度据此定为 0.03（块 Frobenius 口径）**（快照：`src/research/weight_fusion/v80_inject_operator/results/lambda_calibration.json`）。
 >    - **闸门重跑验证**（2026-11-17，λ = 0.03，865 s，退出码 0）：**六项机械闸门全过**，裁决 `S2_OPERATOR_READY` —— 全部 252 臂块的 final 输出相对扰动 ≤ 0.3000（上界 0.5）且无一 < 1e-3；读出层扰动 min 0.00479 / 中位 0.0295 / max 0.0806；注入范数比最大偏差 2.51e-7；arm0 逐位等价（17 个注入点 rel_err 恰为 0.0）。⚠️ **λ = 0.1 会把 Qwen 第 3/6/12 层的最终输出改 55–80% 这条事实未被撤销** ⇒ 引用 v80 必须成对引用先导运行与重跑两次。
 >    - ⇒ 本条只定 λ，**§2.1 / §2.6 / §3 / §4 的其余口径一律照旧**。
 

@@ -1,9 +1,9 @@
 # V42.0 — 多模态蒸馏泄漏审计
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/multimodal/v42_leakage_audit/SPEC.md`](../research/multimodal/v42_leakage_audit/SPEC.md)
-> 机器可读声明: [`research/multimodal/v42_leakage_audit/MANIFEST.json`](../research/multimodal/v42_leakage_audit/MANIFEST.json)
-> 指标快照: [`research/multimodal/v42_leakage_audit/results/metrics.json`](../research/multimodal/v42_leakage_audit/results/metrics.json)
+> 权威规范: [`src/research/multimodal/v42_leakage_audit/SPEC.md`](../src/research/multimodal/v42_leakage_audit/SPEC.md)
+> 机器可读声明: [`src/research/multimodal/v42_leakage_audit/MANIFEST.json`](../src/research/multimodal/v42_leakage_audit/MANIFEST.json)
+> 指标快照: [`src/research/multimodal/v42_leakage_audit/results/metrics.json`](../src/research/multimodal/v42_leakage_audit/results/metrics.json)
 
 ## 一句话结论
 
@@ -12,5 +12,5 @@
 ## 复现
 
 ```bash
-python3 examples/run_v42_leakage_audit.py
+python3 -m examples.research_lines.multimodal.run_v42_leakage_audit
 ```

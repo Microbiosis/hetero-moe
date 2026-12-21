@@ -13,8 +13,8 @@
 |---|---|---|
 | **直接跑模型** | [`HeteroMoEProjSpace-v2`](https://huggingface.co/redmingwei/HeteroMoEProjSpace-v2) | 唯一可 `from_pretrained` 加载的完整模型，645.19M / 2.6 GB |
 | **复算测量数字** | [`backbone-slices`](https://huggingface.co/redmingwei/backbone-slices) + [`hetero-moe-cache`](https://huggingface.co/datasets/redmingwei/hetero-moe-cache) | 权重切片 295 MB（私有）/ 隐藏状态缓存 4.46 GB |
-| **看结论** | [v62 SPEC](aligner/../research/aligner/v62_dimension_projection_space/SPEC.md) | 规范 / 声明 / 指标 / 测试都在子包里 |
-| **验证别人能不能用** | `research/aligner/v62_dimension_projection_space/cleanroom.py` | 干净 clone + 只从 Hub 下载，8 步 |
+| **看结论** | [v62 SPEC](../src/research/aligner/v62_dimension_projection_space/SPEC.md) | 规范 / 声明 / 指标 / 测试都在子包里 |
+| **验证别人能不能用** | `src/research/aligner/v62_dimension_projection_space/cleanroom.py` | 干净 clone + 只从 Hub 下载，8 步 |
 
 ## 二、命名陷阱（已彻底解决）
 
@@ -28,7 +28,7 @@
 
 一个能跑模型，一个存读数。`HeteroMoE-v1` 已删除（见 §三「已删除的仓库」）。
 
-## 二·五、当前版本状态（v62.3）
+## 二·五、HF 主产物版本状态（v62.3）
 
 | 项 | 值 |
 |---|---|

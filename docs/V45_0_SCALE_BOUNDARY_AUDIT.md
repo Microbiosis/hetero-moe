@@ -1,9 +1,9 @@
 # V45.0 — 语料规模边界:方向判定与样本外存活性
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/corpus_scale/v45_scale_boundary_audit/SPEC.md`](../research/corpus_scale/v45_scale_boundary_audit/SPEC.md)
-> 机器可读声明: [`research/corpus_scale/v45_scale_boundary_audit/MANIFEST.json`](../research/corpus_scale/v45_scale_boundary_audit/MANIFEST.json)
-> 指标快照: [`research/corpus_scale/v45_scale_boundary_audit/results/metrics.json`](../research/corpus_scale/v45_scale_boundary_audit/results/metrics.json)
+> 权威规范: [`src/research/corpus_scale/v45_scale_boundary_audit/SPEC.md`](../src/research/corpus_scale/v45_scale_boundary_audit/SPEC.md)
+> 机器可读声明: [`src/research/corpus_scale/v45_scale_boundary_audit/MANIFEST.json`](../src/research/corpus_scale/v45_scale_boundary_audit/MANIFEST.json)
+> 指标快照: [`src/research/corpus_scale/v45_scale_boundary_audit/results/metrics.json`](../src/research/corpus_scale/v45_scale_boundary_audit/results/metrics.json)
 
 ## 一句话结论
 
@@ -12,5 +12,5 @@
 ## 复现
 
 ```bash
-python3 examples/run_v45_scale_boundary_audit.py
+python3 -m examples.research_lines.scale_heterogeneous.run_v45_scale_boundary_audit
 ```

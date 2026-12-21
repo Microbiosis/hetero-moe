@@ -109,7 +109,7 @@ bash run.sh v6            # V6.0 跨架构融合 5 seeds
 
 ## 8. 可追溯文件
 
-- 源码：`examples/run_v6_cross_modal_fusion.py`
+- 源码：`src/examples/run_v6_cross_modal_fusion.py`
 - 规范：`docs/V6_0_SPEC.md`
 - 依赖：`requirements.txt`（仅 torch + numpy；transformers/Pillow 为 v6 额外依赖）
 - 运行入口：`run.sh v6`

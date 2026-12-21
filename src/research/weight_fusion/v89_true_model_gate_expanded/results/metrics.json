@@ -1,0 +1,266 @@
+{
+  "generation": "89.0",
+  "slug": "v89_true_model_gate_expanded",
+  "title": "真预训练异构底座门禁扩充重跑 (AG_News 640 篇 → 192 测试文档簇)",
+  "seed": 42,
+  "script_sha256": "65dcacdef029bd6f03afbc531f69e4234bd6d4c79a096e073c568ef87bf513b0",
+  "corpus_sha256": "160596b67af50e808bb9c5b1d3da9a298360796e60a4ae4bce88476f41ea7017",
+  "comparison_vs_v85": {
+    "v85_test_doc_clusters": 38,
+    "v89_test_doc_clusters": 192,
+    "v85_cls_acc": 0.7018,
+    "v85_cls_ci": [
+      0.0,
+      0.1754
+    ],
+    "v85_cls_verdict": "FAIL"
+  },
+  "exp1_real_agnews_classification": {
+    "doc_split": {
+      "ok": true,
+      "n_train": 320,
+      "n_val": 128,
+      "n_test": 192,
+      "overlap_count": 0
+    },
+    "view_split": {
+      "ok": true,
+      "n_train": 960,
+      "n_val": 384,
+      "n_test": 576,
+      "overlap_count": 0
+    },
+    "n_test_doc_clusters": 192,
+    "identifiability": {
+      "ok": true,
+      "n_train": 960,
+      "dof": 80,
+      "dof_per_sample": 0.08333333333333333,
+      "max_dof_per_sample": 1.0
+    },
+    "real_model_massive_activation_audit": {
+      "bert_l1_rms": 1.1565174566700454,
+      "bert_l3_rms": 1.1311850580082692,
+      "bert_l4_rms": 0.8742605218120537,
+      "bert_l3_max": 11.984759330749512,
+      "qwen_l1_rms": 0.1815817662383794,
+      "qwen_l3_rms": 2.9979832599198826,
+      "qwen_l4_rms": 6.556002361710693,
+      "qwen_l20_rms": 6.786024765330729,
+      "qwen_l24_rms": 10.013332761247248,
+      "qwen_l3_max": 928.0,
+      "qwen_l4_max": 1776.0,
+      "qwen_l20_max": 1800.0,
+      "qwen_l3_to_bert_l3_max_ratio": 77.43167588013334,
+      "qwen_massive_constant_consistency": 0.996980607509613
+    },
+    "classification_gate_report": {
+      "task": "classification",
+      "passed": true,
+      "verdict": "PASS",
+      "reasons": [],
+      "metrics": {
+        "fusion": {
+          "accuracy": 0.7829861044883728,
+          "cross_entropy": 0.6044792532920837
+        },
+        "zero_param": {
+          "majority_class": 0,
+          "majority_accuracy": 0.21875,
+          "uniform_ce": 1.3862943611198906
+        },
+        "singles": {
+          "bert_l4_frozen_probe": {
+            "accuracy": 0.5920138955116272,
+            "cross_entropy": 0.9978669285774231
+          },
+          "qwen_05b_frozen_probe": {
+            "accuracy": 0.640625,
+            "cross_entropy": 1.089472770690918
+          },
+          "naive_unnormalized_massive_qwen_bert": {
+            "accuracy": 0.5451388955116272,
+            "cross_entropy": 2.962761402130127
+          },
+          "static_unrouted_equal_average": {
+            "accuracy": 0.7256944179534912,
+            "cross_entropy": 0.7725245952606201
+          },
+          "bert_l4_single_internal_lora_nofusion": {
+            "accuracy": 0.59375,
+            "cross_entropy": 0.9919736385345459
+          },
+          "qwen_05b_single_internal_lora_nofusion": {
+            "accuracy": 0.6388888955116272,
+            "cross_entropy": 1.0676991939544678
+          }
+        },
+        "best_single_acc": {
+          "name": "static_unrouted_equal_average",
+          "accuracy": 0.7256944179534912
+        },
+        "best_single_ce": {
+          "name": "static_unrouted_equal_average",
+          "cross_entropy": 0.7725245952606201
+        },
+        "margin_vs_best_single_acc": {
+          "mean_delta": 0.057291666666666664,
+          "median_delta": 0.0,
+          "ci_low": 0.024305555555555556,
+          "ci_high": 0.08680555555555555,
+          "p_one_sided": 0.0004997501249375312,
+          "n_items": 576,
+          "n_clusters": 192
+        },
+        "margin_vs_best_single_ce": {
+          "mean_delta": 0.16804537186696203,
+          "median_delta": 0.12307896767742932,
+          "ci_low": 0.1091281752070851,
+          "ci_high": 0.2252099185860945,
+          "p_one_sided": 0.0004997501249375312,
+          "n_items": 576,
+          "n_clusters": 192
+        },
+        "negative_control": {
+          "accuracy": 0.2847222089767456,
+          "cross_entropy": 2.5695271492004395,
+          "fusion_minus_neg_acc": {
+            "mean_delta": 0.4982638888888889,
+            "median_delta": 1.0,
+            "ci_low": 0.43745659722222224,
+            "ci_high": 0.5625,
+            "p_one_sided": 0.0004997501249375312,
+            "n_items": 576,
+            "n_clusters": 192
+          }
+        },
+        "split": {
+          "ok": true,
+          "n_train": 960,
+          "n_val": 384,
+          "n_test": 576,
+          "overlap_count": 0
+        },
+        "identifiability": {
+          "ok": true,
+          "n_train": 960,
+          "dof": 80,
+          "dof_per_sample": 0.08333333333333333,
+          "max_dof_per_sample": 1.0
+        }
+      }
+    }
+  },
+  "exp2_latent_next_state_prediction_probe": {
+    "task": "latent_next_state_prediction_probe",
+    "passed": true,
+    "verdict": "PASS",
+    "reasons": [],
+    "metrics": {
+      "fusion": {
+        "nll": 2.527252197265625,
+        "perplexity": 12.519058926922705
+      },
+      "zero_param": {
+        "uniform_nll": 2.772588722239781,
+        "uniform_ppl": 16.0
+      },
+      "singles": {
+        "bert_l4_causal_prefix_probe": {
+          "nll": 2.6735658433702256,
+          "perplexity": 14.491551774261296
+        },
+        "qwen_05b_causal_prefix_probe": {
+          "nll": 2.660817125108507,
+          "perplexity": 14.307975729528097
+        },
+        "static_unrouted_equal_avg_lm": {
+          "nll": 2.655389404296875,
+          "perplexity": 14.230526408672919
+        },
+        "bert_l4_single_internal_lora_lm": {
+          "nll": 2.6596947564019096,
+          "perplexity": 14.291925913904768
+        },
+        "qwen_05b_single_internal_lora_lm": {
+          "nll": 2.6423126220703126,
+          "perplexity": 14.045648353429986
+        }
+      },
+      "best_single": {
+        "name": "qwen_05b_single_internal_lora_lm",
+        "nll": 2.6423126220703126,
+        "perplexity": 14.045648353429986
+      },
+      "nll_reduction_vs_best_single": {
+        "mean_delta": 0.11506037414073944,
+        "median_delta": 0.11757457256317139,
+        "ci_low": 0.09708673258622488,
+        "ci_high": 0.13411143012344837,
+        "p_one_sided": 0.0004997501249375312,
+        "n_items": 192,
+        "n_clusters": 192
+      },
+      "perplexity_reduction_pct": 10.86877150910932,
+      "negative_control": {
+        "nll": 2.7241056654188367,
+        "perplexity": 15.242775687783269,
+        "nll_reduction_vs_neg": {
+          "mean_delta": 0.19685345018903413,
+          "median_delta": 0.19898128509521484,
+          "ci_low": 0.1733576461362342,
+          "ci_high": 0.22082349310318627,
+          "p_one_sided": 0.0004997501249375312,
+          "n_items": 192,
+          "n_clusters": 192
+        }
+      },
+      "split": {
+        "ok": true,
+        "n_train": 320,
+        "n_val": 128,
+        "n_test": 192,
+        "overlap_count": 0
+      },
+      "identifiability": {
+        "ok": true,
+        "n_train": 5120,
+        "dof": 256,
+        "dof_per_sample": 0.05,
+        "max_dof_per_sample": 1.0
+      },
+      "target_space": "16 latent semantic clusters; not vocabulary-level LM perplexity"
+    }
+  },
+  "exp3_v5_1_engineering_and_brain_isomorphism": {
+    "internal_sublayer_min_grad_norm": 3.0765600058657583e-06,
+    "train_capacity_max_tokens_observed": 20,
+    "train_capacity_bound": 20,
+    "tp_swiglu_vs_single_max_diff": 9.313225746154785e-10,
+    "brain_interface_on_qwen_massive_activations": {
+      "consistency_after": 0.009272490628063679,
+      "token_norm_median": 1.0,
+      "target_norm": 1.0,
+      "amplitude_ratio": 1.0
+    },
+    "all_v5_1_checks_passed": true
+  },
+  "summary": {
+    "cls_fusion_acc": 0.7829861044883728,
+    "cls_best_single_name": "static_unrouted_equal_average",
+    "cls_best_single_acc": 0.7256944179534912,
+    "cls_delta_acc_over_best_single": 0.057291666666666664,
+    "cls_ci_low": 0.024305555555555556,
+    "cls_ci_high": 0.08680555555555555,
+    "cls_ce_ci_low": 0.1091281752070851,
+    "cls_ce_ci_high": 0.2252099185860945,
+    "latent_probe_fusion_nll": 2.527252197265625,
+    "latent_probe_best_single_name": "qwen_05b_single_internal_lora_lm",
+    "latent_probe_best_single_nll": 2.6423126220703126,
+    "latent_probe_reduction_pct": 10.86877150910932,
+    "latent_probe_ci_low": 0.09708673258622488,
+    "latent_probe_ci_high": 0.13411143012344837,
+    "v5_1_engineering_all_passed": true
+  },
+  "verdict": "EXPANDED_TRUE_MODEL_GATE_PASS"
+}

@@ -1,16 +1,16 @@
 # V76.0 — A1 跨层信息流：从权重切片重建逐层前向（S1）
 
 > 本文件是指针。权威规范在
-> [research/weight_fusion/v76_cross_layer_flow/SPEC.md](../research/weight_fusion/v76_cross_layer_flow/SPEC.md)
+> [src/research/weight_fusion/v76_cross_layer_flow/SPEC.md](../src/research/weight_fusion/v76_cross_layer_flow/SPEC.md)
 
 **一句话**：A1 的第一步 —— 先证明「打断 → 注入 → 续跑」在计算图层面真的能这么干；顺带证明「随机输入这条路测不了语义」。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | research/weight_fusion/v76_cross_layer_flow/SPEC.md |
-| 机器可读声明 | research/weight_fusion/v76_cross_layer_flow/MANIFEST.json |
-| 指标快照 | research/weight_fusion/v76_cross_layer_flow/results/metrics.json |
-| 权威测试 | research/weight_fusion/v76_cross_layer_flow/tests/test_package.py |
+| 权威规范 | src/research/weight_fusion/v76_cross_layer_flow/SPEC.md |
+| 机器可读声明 | src/research/weight_fusion/v76_cross_layer_flow/MANIFEST.json |
+| 指标快照 | src/research/weight_fusion/v76_cross_layer_flow/results/metrics.json |
+| 权威测试 | src/research/weight_fusion/v76_cross_layer_flow/tests/test_package.py |
 
 ## ✅ S1 PASS（五项机械自检全过）
 

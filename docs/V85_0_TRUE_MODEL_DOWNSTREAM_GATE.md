@@ -5,8 +5,8 @@
 
 | 角色 | 包内权威路径 |
 |---|---|
-| 规范正本 | [`research/weight_fusion/v85_true_model_downstream_gate/SPEC.md`](../research/weight_fusion/v85_true_model_downstream_gate/SPEC.md) |
-| 机器可读声明 | [`research/weight_fusion/v85_true_model_downstream_gate/MANIFEST.json`](../research/weight_fusion/v85_true_model_downstream_gate/MANIFEST.json) |
-| 指标快照 | [`research/weight_fusion/v85_true_model_downstream_gate/results/metrics.json`](../research/weight_fusion/v85_true_model_downstream_gate/results/metrics.json) |
-| 权威测试 (12 项) | [`research/weight_fusion/v85_true_model_downstream_gate/tests/test_package.py`](../research/weight_fusion/v85_true_model_downstream_gate/tests/test_package.py) |
-| 实现脚本 | [`research/weight_fusion/v85_true_model_downstream_gate/true_downstream_gate.py`](../research/weight_fusion/v85_true_model_downstream_gate/true_downstream_gate.py) |
+| 规范正本 | [`src/research/weight_fusion/v85_true_model_downstream_gate/SPEC.md`](../src/research/weight_fusion/v85_true_model_downstream_gate/SPEC.md) |
+| 机器可读声明 | [`src/research/weight_fusion/v85_true_model_downstream_gate/MANIFEST.json`](../src/research/weight_fusion/v85_true_model_downstream_gate/MANIFEST.json) |
+| 指标快照 | [`src/research/weight_fusion/v85_true_model_downstream_gate/results/metrics.json`](../src/research/weight_fusion/v85_true_model_downstream_gate/results/metrics.json) |
+| 权威测试 (12 项) | [`src/research/weight_fusion/v85_true_model_downstream_gate/tests/test_package.py`](../src/research/weight_fusion/v85_true_model_downstream_gate/tests/test_package.py) |
+| 实现脚本 | [`src/research/weight_fusion/v85_true_model_downstream_gate/true_downstream_gate.py`](../src/research/weight_fusion/v85_true_model_downstream_gate/true_downstream_gate.py) |

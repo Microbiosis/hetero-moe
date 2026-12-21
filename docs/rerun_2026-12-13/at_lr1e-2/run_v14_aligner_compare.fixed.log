@@ -1,0 +1,151 @@
+==== run_v14_aligner_compare ====
+==============================================================================
+V14.0 — MixtureAligner vs CrossArchAttnAligner 端到端对照
+==============================================================================
+3 变体 × 5 seeds = 15 run
+核心判断: mixture < attn < linear ? 更复杂的对齐器是否真的更好?
+
+  加载 HF 模型...
+
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 71/71 [00:00<00:00, 35502.57it/s]
+[transformers] BertModel LOAD REPORT from: huawei-noah/TinyBERT_General_4L_312D
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+cls.seq_relationship.weight                | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.bias            | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED |  | 
+fit_denses.{0, 1, 2, 3, 4}.weight          | UNEXPECTED |  | 
+cls.predictions.decoder.weight             | UNEXPECTED |  | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED |  | 
+cls.predictions.transform.dense.bias       | UNEXPECTED |  | 
+cls.seq_relationship.bias                  | UNEXPECTED |  | 
+cls.predictions.bias                       | UNEXPECTED |  | 
+cls.predictions.transform.dense.weight     | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/110 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 110/110 [00:00<00:00, 20343.64it/s]
+[transformers] LlamaModel LOAD REPORT from: nickypro/tinyllama-110M
+Key            | Status     |  | 
+---------------+------------+--+-
+lm_head.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 198/198 [00:00<00:00, 4583.38it/s]
+[transformers] ViTModel LOAD REPORT from: WinKawaks/vit-tiny-patch16-224
+Key                 | Status     | 
+--------------------+------------+-
+classifier.bias     | UNEXPECTED | 
+classifier.weight   | UNEXPECTED | 
+pooler.dense.weight | MISSING    | 
+pooler.dense.bias   | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+
+每个 mode × 5 seeds
+  [seed 0] aligner=linear ...
+  [  linear seed 0] FAILED: TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+Traceback (most recent call last):
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 155, in main
+    fuse = run_seed(mode, seed, encoders, attn_pools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 133, in run_seed
+    layer = make_layer(aligner_kind, attn_pools, encoders)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 42, in make_layer
+    return CentralAugmentedFusionLayer(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+  [seed 1] aligner=linear ...
+  [  linear seed 1] FAILED: TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+Traceback (most recent call last):
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 155, in main
+    fuse = run_seed(mode, seed, encoders, attn_pools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 133, in run_seed
+    layer = make_layer(aligner_kind, attn_pools, encoders)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 42, in make_layer
+    return CentralAugmentedFusionLayer(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+  [seed 2] aligner=linear ...
+  [  linear seed 2] FAILED: TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+Traceback (most recent call last):
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 155, in main
+    fuse = run_seed(mode, seed, encoders, attn_pools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 133, in run_seed
+    layer = make_layer(aligner_kind, attn_pools, encoders)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 42, in make_layer
+    return CentralAugmentedFusionLayer(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+  [seed 3] aligner=linear ...
+  [  linear seed 3] FAILED: TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+Traceback (most recent call last):
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 155, in main
+    fuse = run_seed(mode, seed, encoders, attn_pools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 133, in run_seed
+    layer = make_layer(aligner_kind, attn_pools, encoders)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 42, in make_layer
+    return CentralAugmentedFusionLayer(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+  [seed 4] aligner=linear ...
+  [  linear seed 4] FAILED: TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+Traceback (most recent call last):
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 155, in main
+    fuse = run_seed(mode, seed, encoders, attn_pools)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 133, in run_seed
+    layer = make_layer(aligner_kind, attn_pools, encoders)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 42, in make_layer
+    return CentralAugmentedFusionLayer(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CentralAugmentedFusionLayer.__init__() got an unexpected keyword argument 'c1_alpha'
+  [seed 0] aligner=attn ...
+  [    attn seed 0] fuse=258.6100
+  [seed 1] aligner=attn ...
+  [    attn seed 1] fuse=0.3142
+  [seed 2] aligner=attn ...
+  [    attn seed 2] fuse=102.1522
+  [seed 3] aligner=attn ...
+  [    attn seed 3] fuse=0.9268
+  [seed 4] aligner=attn ...
+  [    attn seed 4] fuse=0.4593
+  [seed 0] aligner=mixture ...
+  [ mixture seed 0] fuse=0.2241
+  [seed 1] aligner=mixture ...
+  [ mixture seed 1] fuse=0.2222
+  [seed 2] aligner=mixture ...
+  [ mixture seed 2] fuse=0.2318
+  [seed 3] aligner=mixture ...
+  [ mixture seed 3] fuse=0.2249
+  [seed 4] aligner=mixture ...
+  [ mixture seed 4] fuse=0.2273
+
+==============================================================================
+      mode |  fuse MSE |   vs linear
+------------------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 199, in <module>
+    main()
+  File "E:\hetero-moe\src\examples\research_lines\aligner\run_v14_aligner_compare.py", line 168, in main
+    linear_mean = statistics.mean([m for m in results["linear"] if not np.isnan(m)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\scoop\apps\python312\current\Lib\statistics.py", line 486, in mean
+    raise StatisticsError('mean requires at least one data point')
+statistics.StatisticsError: mean requires at least one data point

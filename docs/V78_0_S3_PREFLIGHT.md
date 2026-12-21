@@ -1,16 +1,16 @@
 # V78.0 — A1/S3 前置诊断：把 v77 留下的缺陷归因清楚
 
 > 本文件是指针。权威规范在
-> [`research/weight_fusion/v78_s3_preflight/SPEC.md`](../research/weight_fusion/v78_s3_preflight/SPEC.md)
+> [`src/research/weight_fusion/v78_s3_preflight/SPEC.md`](../src/research/weight_fusion/v78_s3_preflight/SPEC.md)
 
 **一句话**：v77 留下三类缺陷/未知（token 级有效秩塌陷、B5 功效不足、O 槽不成立），本代把它们的**根因**查清楚，并据此给出 S3 的**可预登记口径**；顺带**订正了 v77 的一条过强推论**。
 
 | 入口 | 位置 |
 |---|---|
-| 权威规范 | `research/weight_fusion/v78_s3_preflight/SPEC.md` |
-| 机器可读声明 | `research/weight_fusion/v78_s3_preflight/MANIFEST.json` |
-| 指标快照 | `research/weight_fusion/v78_s3_preflight/results/metrics.json` |
-| 权威测试 | `research/weight_fusion/v78_s3_preflight/tests/test_package.py` |
+| 权威规范 | `src/research/weight_fusion/v78_s3_preflight/SPEC.md` |
+| 机器可读声明 | `src/research/weight_fusion/v78_s3_preflight/MANIFEST.json` |
+| 指标快照 | `src/research/weight_fusion/v78_s3_preflight/results/metrics.json` |
+| 权威测试 | `src/research/weight_fusion/v78_s3_preflight/tests/test_package.py` |
 
 ## ✅ 本代是诊断代（机器裁决 `PREFLIGHT_DIAGNOSED`）
 

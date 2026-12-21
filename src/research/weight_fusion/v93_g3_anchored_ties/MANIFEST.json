@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "version": "93.0",
+  "package": "v93_g3_anchored_ties",
+  "line": "weight_fusion",
+  "title": "G3-v2 锚定正则 + 小步长 scale 消融（消解反类抑制偏置碰撞）",
+  "generation": {
+    "one_mechanism_added": "在 v91 严格盲区 + 2:1 冗余簇上做 3 条件受控消融：A 无锚定 v91 复现、B 无锚定小步长 scale∈[0.05..1.5]、C KL-to-base + L2 ΔW + 局部 2 类 masked CE 锚定 + 小步长，定位“缩步长 vs 锚定正则”各自边界。",
+    "parent": "91.0",
+    "children": [
+      "94.0"
+    ]
+  },
+  "lineage": {
+    "line_parent": "91.0",
+    "line_children": [],
+    "note": "直接检验 v91 定位的反类抑制偏置死穴；证实锚定彻底治愈 exp_CE 爆炸并救活 naive_weight_avg (0.4479→0.7708)，但强锚定同时压缩分化使 β 从 0.1354 升至 0.2292，G3 仍以诚实负结果收口。"
+  },
+  "implementation": {
+    "location": "self",
+    "lifted_to": null,
+    "modules": [
+      "g3_anchored_merge.py"
+    ],
+    "note": "完全自包含，直接复用 v87 缓存的 BERT-L4 第 3 层真实 FFN 与 AG_News 640 篇特征。"
+  },
+  "claim": {
+    "asserts": "KL+L2+masked 2 类 CE 锚定将盲区专家 CE 从 11.867 压至 1.053（ce_cured=True，低于 base_frozen 1.0648），并让 naive_weight_avg 从 0.4479 (CE 22.9729) 跃升至 0.7708 (CE 1.0537) 追平 joint_upper_bound；仅缩步长 B (0.7031, CE 1.8154) 仍 0/5 胜底座；强锚定下 C 因 β 升至 0.2292 且 3/5 种子选 scale=0.05 退回底座，g3_submoe_ties=0.7604 (CE 1.0632)，0/5 项 CI 门禁通过，裁决 G3_ANCHORED_FAIL。",
+    "metric": "condition_c_expert_ce_reduction",
+    "direction": "lower_is_better",
+    "value": 1.053,
+    "baseline": {
+      "ref": "condition_a_expert_mean_ce_median (11.867)",
+      "value": 11.867
+    },
+    "delta_pct": -91.13,
+    "seeds": 5,
+    "outcome_label": "falsified",
+    "note": "严格保留预登记裁决 G3_ANCHORED_FAIL (ce_cured=True, beats_base_ce/acc/bs/naive/rand 全 False)。"
+  },
+  "protocol": {
+    "eval_set": "AG_News 640 篇零重叠划分 (320/128/192)，5 种子；best_single、TIES density/scale 与 joint 早停全部仅用 val。",
+    "input": "真实预训练 BERT-L4 第 3 层 FFN 权重与激活；3 个严格盲区/冗余 rank-16 LoRA 专家。",
+    "caveat": "固定单点超参 λ_kl=1.0, λ_l2=5e-3 过强，压缩了互补多样性（β: 0.1354→0.2292）并在 seed 3 削弱了 Sub-MoE 探针区分度（sim=-0.124）；未扫描中等锚定帕累托前沿。"
+  },
+  "acceptance": {
+    "criterion": "G3_ANCHORED_PASS 需 3/5 种子 CI>0 同时胜 base_acc、best_single、naive 与 random 且 ΔW≠0；局部治愈需 ce_cured ∧ 3/5 胜 base_ce ∧ acc≥base。",
+    "outcome": "fail",
+    "note": "G3_ANCHORED_FAIL：ce_cured=True，但 beats_base_ce/acc/bs/naive/rand 全部 0/5。"
+  },
+  "leakage_audit": {
+    "required": true,
+    "status": "clean",
+    "audited_in": "SPEC.md",
+    "note": "SplitGuard 零文档重叠；所有超参与 best_single 严格在 val 选择。"
+  },
+  "falsified": [
+    {
+      "hypothesis": "仅靠小步长缩放或强 KL(1.0)+L2(5e-3)+masked CE 锚定即可让 Sub-MoE + TIES 显著超越底座、naive 与阴性对照",
+      "verdict": "证伪 (G3_ANCHORED_FAIL) —— 小步长 alone 无法越过底座 (0.7031 vs 0.7604)；强锚定治愈偏置并救活 naive (0.7708)，但抹平互补性 (β 0.1354→0.2292) 致 TIES 退缩回底座。",
+      "evidence": "results/metrics.json"
+    }
+  ],
+  "superseded_by": null,
+  "artifacts": {
+    "spec": "SPEC.md",
+    "tests": "tests/test_package.py",
+    "results": "results/metrics.json",
+    "forwarder_tests": "tests/research/weight_fusion/test_v93_g3_anchored_ties.py",
+    "forwarder_spec": "docs/V93_0_G3_ANCHORED_TIES.md"
+  },
+  "tests_status": "present"
+}

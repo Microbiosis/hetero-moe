@@ -1,0 +1,176 @@
+{
+  "adult_seed42": {
+    "balanced_4cell=False": {
+      "n": 512,
+      "pos_rate": 0.5,
+      "cells_FF_TF_FT_TT": [
+        221,
+        142,
+        114,
+        35
+      ],
+      "bayes_occ_only": 0.709,
+      "bayes_hours_only": 0.6543,
+      "additive_linear_ceiling": 0.9316
+    },
+    "balanced_4cell=True": {
+      "n": 512,
+      "pos_rate": 0.5,
+      "cells_FF_TF_FT_TT": [
+        128,
+        128,
+        128,
+        128
+      ],
+      "bayes_occ_only": 0.5,
+      "bayes_hours_only": 0.5,
+      "additive_linear_ceiling": 0.75
+    }
+  },
+  "adult_5seeds": {
+    "false": [
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          213,
+          137,
+          119,
+          43
+        ],
+        "bayes_occ_only": 0.6836,
+        "bayes_hours_only": 0.6484,
+        "additive_linear_ceiling": 0.916
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          204,
+          127,
+          129,
+          52
+        ],
+        "bayes_occ_only": 0.6465,
+        "bayes_hours_only": 0.6504,
+        "additive_linear_ceiling": 0.8984
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          203,
+          127,
+          129,
+          53
+        ],
+        "bayes_occ_only": 0.6445,
+        "bayes_hours_only": 0.6484,
+        "additive_linear_ceiling": 0.8965
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          212,
+          135,
+          121,
+          44
+        ],
+        "bayes_occ_only": 0.6777,
+        "bayes_hours_only": 0.6504,
+        "additive_linear_ceiling": 0.9141
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          203,
+          132,
+          124,
+          53
+        ],
+        "bayes_occ_only": 0.6543,
+        "bayes_hours_only": 0.6387,
+        "additive_linear_ceiling": 0.8965
+      }
+    ],
+    "true": [
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "bayes_occ_only": 0.5,
+        "bayes_hours_only": 0.5,
+        "additive_linear_ceiling": 0.75
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "bayes_occ_only": 0.5,
+        "bayes_hours_only": 0.5,
+        "additive_linear_ceiling": 0.75
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "bayes_occ_only": 0.5,
+        "bayes_hours_only": 0.5,
+        "additive_linear_ceiling": 0.75
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "bayes_occ_only": 0.5,
+        "bayes_hours_only": 0.5,
+        "additive_linear_ceiling": 0.75
+      },
+      {
+        "n": 512,
+        "pos_rate": 0.5,
+        "cells_FF_TF_FT_TT": [
+          128,
+          128,
+          128,
+          128
+        ],
+        "bayes_occ_only": 0.5,
+        "bayes_hours_only": 0.5,
+        "additive_linear_ceiling": 0.75
+      }
+    ]
+  },
+  "shoppers_seed42": {
+    "n": 512,
+    "pos_rate": 0.5,
+    "cells_FF_TF_FT_TT": [
+      128,
+      128,
+      128,
+      128
+    ]
+  }
+}

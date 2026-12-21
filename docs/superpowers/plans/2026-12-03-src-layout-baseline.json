@@ -1,0 +1,7259 @@
+{
+  "captured_at": "2026-12-03",
+  "baseline_tests": {
+    "tests/test_doc_consistency.py": "4 passed",
+    "tests/test_fusion.py tests/test_router.py tests/test_quant.py tests/test_losses.py tests/test_train_infer.py": "32 passed"
+  },
+  "public_imports": [
+    "hetero_moe",
+    "hetero_moe.core",
+    "hetero_moe.train",
+    "hetero_moe.infer",
+    "hetero_moe.eval",
+    "research",
+    "archive",
+    "tools",
+    "examples"
+  ],
+  "state_dict_keys": [
+    "W_router",
+    "alphas.0",
+    "alphas.1",
+    "alphas.2",
+    "betas.0",
+    "betas.1",
+    "betas.2",
+    "gammas.0",
+    "gammas.1",
+    "gammas.2",
+    "w_downs.0",
+    "w_downs.1",
+    "w_downs.2",
+    "w_gates.0",
+    "w_gates.1",
+    "w_gates.2",
+    "w_ups.0",
+    "w_ups.1",
+    "w_ups.2"
+  ],
+  "file_count": 913,
+  "file_counts_by_root": {
+    "hetero_moe": 15,
+    "research": 680,
+    "archive": 18,
+    "tools": 28,
+    "examples": 76,
+    "tests": 96
+  },
+  "path_map": {
+    "hetero_moe": "src/hetero_moe",
+    "research": "src/research",
+    "archive": "src/archive",
+    "tools": "src/tools",
+    "examples": "src/examples"
+  },
+  "test_path_map": {
+    "tests": "tests (grouped, recursive)"
+  },
+  "imports": {
+    "hetero_moe/__init__.py": [
+      "core",
+      "eval",
+      "infer",
+      "train"
+    ],
+    "hetero_moe/core/__init__.py": [
+      "experts",
+      "fusion",
+      "interface",
+      "losses",
+      "parallel",
+      "quant",
+      "router"
+    ],
+    "hetero_moe/core/experts.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "quant",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "hetero_moe/core/fusion.py": [
+      "__future__",
+      "experts",
+      "math",
+      "quant",
+      "router",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "torch.utils.checkpoint",
+      "typing"
+    ],
+    "hetero_moe/core/interface.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "hetero_moe/core/losses.py": [
+      "__future__",
+      "torch",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "hetero_moe/core/parallel.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "hetero_moe/core/quant.py": [
+      "__future__",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "hetero_moe/core/router.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "hetero_moe/eval/__init__.py": [
+      "gate"
+    ],
+    "hetero_moe/eval/gate.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "hetero_moe/infer/__init__.py": [
+      "inference"
+    ],
+    "hetero_moe/infer/inference.py": [
+      "__future__",
+      "core.fusion",
+      "core.router",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "hetero_moe/train/__init__.py": [
+      "trainer"
+    ],
+    "hetero_moe/train/trainer.py": [
+      "__future__",
+      "core.fusion",
+      "core.losses",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/_primitives/aligners.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/_primitives/attention/__init__.py": [
+      "attn_pool"
+    ],
+    "research/_primitives/attention/attn_pool.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/_primitives/central_mechanism/__init__.py": [
+      "workspace"
+    ],
+    "research/_primitives/central_mechanism/workspace.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/_primitives/central_theory/__init__.py": [
+      "theory"
+    ],
+    "research/_primitives/central_theory/theory.py": [
+      "__future__",
+      "research._primitives.central_mechanism",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/_primitives/real_corpus/__init__.py": [
+      "corpus"
+    ],
+    "research/_primitives/real_corpus/corpus.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/_primitives/scale_hetero_loaders/__init__.py": [
+      "arm",
+      "encoders",
+      "entries",
+      "entry_encoder",
+      "eval",
+      "paths"
+    ],
+    "research/_primitives/scale_hetero_loaders/arm.py": [
+      "entry_encoder",
+      "eval",
+      "torch",
+      "torch.nn"
+    ],
+    "research/_primitives/scale_hetero_loaders/encoders.py": [
+      "glob",
+      "json",
+      "os",
+      "safetensors",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "research/_primitives/scale_hetero_loaders/entries.py": [
+      "gc",
+      "glob",
+      "json",
+      "numpy",
+      "safetensors",
+      "tabldm",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "research/_primitives/scale_hetero_loaders/entry_encoder.py": [
+      "gc",
+      "numpy",
+      "paths",
+      "tabldm",
+      "torch",
+      "torch.nn"
+    ],
+    "research/_primitives/scale_hetero_loaders/eval.py": [
+      "torch"
+    ],
+    "research/_primitives/scale_hetero_loaders/paths.py": [
+      "huggingface_hub",
+      "importlib.util",
+      "os",
+      "subprocess",
+      "sys"
+    ],
+    "research/_primitives/tabular_data.py": [
+      "__future__",
+      "csv",
+      "numpy",
+      "os",
+      "tempfile",
+      "torch",
+      "typing",
+      "urllib.request"
+    ],
+    "research/_primitives/testing.py": [
+      "__future__",
+      "os",
+      "pathlib",
+      "sys",
+      "traceback",
+      "typing"
+    ],
+    "research/aligner/v10_embedding/__init__.py": [
+      "aligner",
+      "fusion"
+    ],
+    "research/aligner/v10_embedding/aligner.py": [
+      "research._primitives.aligners"
+    ],
+    "research/aligner/v10_embedding/fusion.py": [
+      "__future__",
+      "aligner",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "research._primitives.attention",
+      "research._primitives.central_mechanism",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v10_embedding/tests/__init__.py": [],
+    "research/aligner/v10_embedding/tests/test_package.py": [
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_mechanism",
+      "research._primitives.testing",
+      "research.aligner.v10_embedding",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v13_mixture/__init__.py": [
+      "aligner",
+      "distill",
+      "student"
+    ],
+    "research/aligner/v13_mixture/aligner.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v13_mixture/distill.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v13_mixture/student.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v13_mixture/tests/__init__.py": [],
+    "research/aligner/v13_mixture/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v13_mixture",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v15_nested/__init__.py": [
+      "aligner"
+    ],
+    "research/aligner/v15_nested/aligner.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v15_nested/tests/__init__.py": [],
+    "research/aligner/v15_nested/tests/test_package.py": [
+      "os",
+      "research._primitives.attention",
+      "research._primitives.testing",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.aligner.v15_nested",
+      "research.routing_evolution.v8_central",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v41_capacity_audit/__init__.py": [
+      "audit"
+    ],
+    "research/aligner/v41_capacity_audit/audit.py": [
+      "__future__",
+      "typing"
+    ],
+    "research/aligner/v41_capacity_audit/tests/__init__.py": [],
+    "research/aligner/v41_capacity_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.aligner.v41_capacity_audit",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "research/aligner/v48_projection_space/__init__.py": [],
+    "research/aligner/v48_projection_space/mechanism.py": [
+      "__future__",
+      "torch"
+    ],
+    "research/aligner/v48_projection_space/space.py": [
+      "__future__",
+      "numpy"
+    ],
+    "research/aligner/v48_projection_space/tests/__init__.py": [],
+    "research/aligner/v48_projection_space/tests/test_package.py": [
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v48_projection_space.mechanism",
+      "research.aligner.v48_projection_space.space",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "research/aligner/v49_projection_space/__init__.py": [],
+    "research/aligner/v49_projection_space/data.py": [
+      "__future__",
+      "numpy"
+    ],
+    "research/aligner/v49_projection_space/mechanism.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v49_projection_space/tests/__init__.py": [],
+    "research/aligner/v49_projection_space/tests/test_package.py": [
+      "importlib",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v49_projection_space.data",
+      "research.aligner.v49_projection_space.mechanism",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v50_fusion_gain_audit/__init__.py": [],
+    "research/aligner/v50_fusion_gain_audit/mechanism.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v50_fusion_gain_audit/tests/__init__.py": [],
+    "research/aligner/v50_fusion_gain_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v49_projection_space.mechanism",
+      "research.aligner.v50_fusion_gain_audit.mechanism",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v51_arch_fusion_audit/__init__.py": [],
+    "research/aligner/v51_arch_fusion_audit/tests/__init__.py": [],
+    "research/aligner/v51_arch_fusion_audit/tests/test_package.py": [
+      "importlib.util",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v50_fusion_gain_audit.mechanism",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v52_independent_audit/__init__.py": [],
+    "research/aligner/v52_independent_audit/audit.py": [
+      "__future__",
+      "numpy",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v52_independent_audit/tests/__init__.py": [],
+    "research/aligner/v52_independent_audit/tests/test_package.py": [
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v52_independent_audit.audit",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v53_third_audit/__init__.py": [],
+    "research/aligner/v53_third_audit/audit.py": [
+      "__future__",
+      "numpy",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v53_third_audit/tests/__init__.py": [],
+    "research/aligner/v53_third_audit/tests/test_package.py": [
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v53_third_audit.audit",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v54_evaluator_swap/__init__.py": [],
+    "research/aligner/v54_evaluator_swap/audit.py": [
+      "__future__",
+      "math",
+      "os",
+      "research.aligner.v53_third_audit.audit",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v54_evaluator_swap/integrity.py": [
+      "__future__",
+      "typing"
+    ],
+    "research/aligner/v54_evaluator_swap/tests/__init__.py": [],
+    "research/aligner/v54_evaluator_swap/tests/test_package.py": [
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v54_evaluator_swap.audit",
+      "research.aligner.v54_evaluator_swap.integrity",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v55_hub_bandwidth/__init__.py": [
+      "measure"
+    ],
+    "research/aligner/v55_hub_bandwidth/measure.py": [
+      "__future__",
+      "datetime",
+      "importlib.util",
+      "json",
+      "math",
+      "os",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v55_hub_bandwidth/tests/test_package.py": [
+      "json",
+      "math",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v55_hub_bandwidth.measure",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v57_adaptive_dimension/__init__.py": [],
+    "research/aligner/v57_adaptive_dimension/operators.py": [
+      "__future__",
+      "math",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v57_adaptive_dimension/tests/__init__.py": [],
+    "research/aligner/v57_adaptive_dimension/tests/test_package.py": [
+      "math",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v57_adaptive_dimension.operators",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v58_entanglement_area/__init__.py": [],
+    "research/aligner/v58_entanglement_area/brane.py": [
+      "__future__",
+      "math",
+      "os",
+      "research.aligner.v57_adaptive_dimension.operators",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v58_entanglement_area/tests/__init__.py": [],
+    "research/aligner/v58_entanglement_area/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v58_entanglement_area.brane",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v59_token_area/__init__.py": [],
+    "research/aligner/v59_token_area/tests/__init__.py": [],
+    "research/aligner/v59_token_area/tests/test_package.py": [
+      "examples.run_v59_token_area",
+      "numpy",
+      "os",
+      "research.aligner.v59_token_area.token_area",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v59_token_area/token_area.py": [
+      "math",
+      "torch"
+    ],
+    "research/aligner/v60_token_locality/__init__.py": [],
+    "research/aligner/v60_token_locality/locality.py": [
+      "math",
+      "torch"
+    ],
+    "research/aligner/v60_token_locality/tests/__init__.py": [],
+    "research/aligner/v60_token_locality/tests/test_package.py": [
+      "examples.run_v60_token_locality",
+      "os",
+      "research.aligner.v60_token_locality.locality",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v61_delta_replication/__init__.py": [],
+    "research/aligner/v61_delta_replication/tests/__init__.py": [],
+    "research/aligner/v61_delta_replication/tests/test_package.py": [
+      "examples.run_v61_delta_replication",
+      "os",
+      "research.aligner.v60_token_locality.locality",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v62_dimension_projection_space/__init__.py": [
+      "fusion",
+      "model",
+      "projspace"
+    ],
+    "research/aligner/v62_dimension_projection_space/_audit_kit.py": [
+      "__future__",
+      "ast",
+      "numpy",
+      "os",
+      "pathlib",
+      "projspace",
+      "re",
+      "subprocess",
+      "sys",
+      "torch",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/build_modeling.py": [
+      "argparse",
+      "ast",
+      "pathlib",
+      "sys"
+    ],
+    "research/aligner/v62_dimension_projection_space/check_vit_v65.py": [
+      "PIL",
+      "numpy",
+      "os",
+      "time",
+      "torch",
+      "transformers",
+      "urllib.request"
+    ],
+    "research/aligner/v62_dimension_projection_space/cleanroom.py": [
+      "__future__",
+      "argparse",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "research.aligner.v62_dimension_projection_space.projspace",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "torch",
+      "traceback",
+      "transformers",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/extract_backbones_v63.py": [
+      "datasets",
+      "huggingface_hub",
+      "numpy",
+      "os",
+      "sys",
+      "time",
+      "torch",
+      "traceback",
+      "transformers"
+    ],
+    "research/aligner/v62_dimension_projection_space/extract_snli_ve_v65.py": [
+      "PIL",
+      "glob",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "time",
+      "torch",
+      "transformers",
+      "urllib.request",
+      "zipfile"
+    ],
+    "research/aligner/v62_dimension_projection_space/extract_test.py": [
+      "numpy",
+      "sys",
+      "torch",
+      "traceback",
+      "transformers"
+    ],
+    "research/aligner/v62_dimension_projection_space/extract_vit_only_v63.py": [
+      "datasets",
+      "huggingface_hub",
+      "numpy",
+      "os",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "research/aligner/v62_dimension_projection_space/extract_vsr_v66.py": [
+      "PIL",
+      "huggingface_hub",
+      "io",
+      "json",
+      "numpy",
+      "os",
+      "time",
+      "torch",
+      "transformers",
+      "urllib.request",
+      "zipfile"
+    ],
+    "research/aligner/v62_dimension_projection_space/feedback_head.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/fusion.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/hebbian_align.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/hyper_proj.py": [
+      "__future__",
+      "torch",
+      "torch.nn"
+    ],
+    "research/aligner/v62_dimension_projection_space/learned_optimizer.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/measure.py": [
+      "__future__",
+      "huggingface_hub",
+      "itertools",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/measure_v2.py": [
+      "__future__",
+      "huggingface_hub",
+      "itertools",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/memory_router.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_fusion.py": [
+      "__future__",
+      "moa_operators",
+      "os",
+      "torch",
+      "torch.nn"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_operators.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_operators_fast.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_operators_zerooom.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_triton_fast.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "triton",
+      "triton.language",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_triton_kernels.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "torch.nn.functional",
+      "triton",
+      "triton.language",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/moa_triton_zerooom.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "numpy",
+      "torch",
+      "triton",
+      "triton.language",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/modality_adapter.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/model.py": [
+      "__future__",
+      "dataclasses",
+      "fusion",
+      "projspace",
+      "torch",
+      "torch.nn",
+      "transformers",
+      "transformers.modeling_outputs",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/modeling_hetero_moe_projspace.py": [
+      "dataclasses",
+      "hebbian_align",
+      "hyper_proj",
+      "itertools",
+      "memory_router",
+      "modality_adapter",
+      "recurrent_gate",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers",
+      "transformers.modeling_outputs",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/projspace.py": [
+      "__future__",
+      "dataclasses",
+      "hebbian_align",
+      "hyper_proj",
+      "itertools",
+      "memory_router",
+      "modality_adapter",
+      "recurrent_gate",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/recurrent_gate.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/self_repair.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/aligner/v62_dimension_projection_space/slot_independence_audit.py": [
+      "argparse",
+      "importlib.util",
+      "numpy",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v62_dimension_projection_space/sparse_block_fusion.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/tests/__init__.py": [],
+    "research/aligner/v62_dimension_projection_space/tests/test_package.py": [
+      "json",
+      "math",
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v62_dimension_projection_space.fusion",
+      "research.aligner.v62_dimension_projection_space.model",
+      "research.aligner.v62_dimension_projection_space.projspace",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v62_dimension_projection_space/train_v2.py": [
+      "dataclasses",
+      "feedback_head",
+      "huggingface_hub",
+      "importlib.util",
+      "itertools",
+      "json",
+      "learned_optimizer",
+      "moa_fusion",
+      "numpy",
+      "os",
+      "pathlib",
+      "self_repair",
+      "sparse_block_fusion",
+      "subprocess",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing",
+      "urllib.request",
+      "vl_fusion"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual/check_layout.py": [
+      "ast",
+      "pathlib",
+      "sys"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual/motion.py": [
+      "matplotlib.patches",
+      "numpy"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual/plan.py": [],
+    "research/aligner/v62_dimension_projection_space/visual/render12345.py": [
+      "gc",
+      "json",
+      "matplotlib",
+      "matplotlib.patches",
+      "matplotlib.pyplot",
+      "motion",
+      "numpy",
+      "os",
+      "pathlib",
+      "style",
+      "sys"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual/render67.py": [
+      "gc",
+      "json",
+      "matplotlib",
+      "matplotlib.patches",
+      "matplotlib.pyplot",
+      "motion",
+      "numpy",
+      "os",
+      "pathlib",
+      "style",
+      "sys"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual/render_all.py": [
+      "fcntl",
+      "gc",
+      "os",
+      "shutil",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual/style.py": [
+      "math",
+      "matplotlib",
+      "matplotlib.colors",
+      "matplotlib.patches",
+      "matplotlib.patheffects",
+      "matplotlib.pyplot",
+      "os"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual3d/raster3d.py": [
+      "PIL",
+      "numpy"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual_dashboard/acts.py": [
+      "matplotlib.pyplot",
+      "numpy",
+      "style_dash"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual_dashboard/render_dashboard.py": [
+      "acts",
+      "json",
+      "matplotlib",
+      "matplotlib.pyplot",
+      "numpy",
+      "os",
+      "style_dash",
+      "sys"
+    ],
+    "research/aligner/v62_dimension_projection_space/visual_dashboard/style_dash.py": [
+      "matplotlib",
+      "matplotlib.pyplot",
+      "numpy",
+      "os"
+    ],
+    "research/aligner/v62_dimension_projection_space/vl_fusion.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v63_nine_routes/__init__.py": [],
+    "research/aligner/v63_nine_routes/audit/audit_v63.py": [
+      "__future__",
+      "argparse",
+      "datetime",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "torch"
+    ],
+    "research/aligner/v63_nine_routes/deploy/lite_backbones.py": [
+      "__future__",
+      "json"
+    ],
+    "research/aligner/v63_nine_routes/deploy/quantize_int4.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "numpy",
+      "os",
+      "torch",
+      "transformers"
+    ],
+    "research/aligner/v63_nine_routes/interpret/decode_slots.py": [
+      "__future__",
+      "anthropic",
+      "argparse",
+      "json",
+      "numpy",
+      "openai",
+      "os",
+      "torch"
+    ],
+    "research/aligner/v63_nine_routes/results/__init__.py": [],
+    "research/aligner/v63_nine_routes/robustness/modality_dropout.py": [
+      "__future__",
+      "argparse",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "torch"
+    ],
+    "research/aligner/v63_nine_routes/robustness/transfer_eval.py": [
+      "__future__",
+      "argparse",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "torch",
+      "torch.nn"
+    ],
+    "research/aligner/v63_nine_routes/routing/dynamic_router.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v63_nine_routes/routing/hard_router.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/aligner/v63_nine_routes/tests/__init__.py": [],
+    "research/aligner/v63_nine_routes/tests/test_package.py": [
+      "importlib.util",
+      "inspect",
+      "numpy",
+      "os",
+      "py_compile",
+      "research._primitives.testing",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v64_moa_proposer/__init__.py": [],
+    "research/aligner/v64_moa_proposer/results/__init__.py": [],
+    "research/aligner/v64_moa_proposer/tests/__init__.py": [],
+    "research/aligner/v64_moa_proposer/tests/test_package.py": [
+      "moa_fusion",
+      "moa_operators",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v65_snli_ve/__init__.py": [],
+    "research/aligner/v65_snli_ve/results/__init__.py": [],
+    "research/aligner/v65_snli_ve/tests/__init__.py": [],
+    "research/aligner/v65_snli_ve/tests/test_package.py": [
+      "_audit_kit",
+      "ast",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/aligner/v66_vsr_triton/__init__.py": [],
+    "research/aligner/v66_vsr_triton/results/__init__.py": [],
+    "research/aligner/v66_vsr_triton/tests/__init__.py": [],
+    "research/aligner/v66_vsr_triton/tests/test_package.py": [
+      "moa_triton_kernels",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/aligner/v67_three_branch/__init__.py": [],
+    "research/aligner/v67_three_branch/results/__init__.py": [],
+    "research/aligner/v67_three_branch/tests/__init__.py": [],
+    "research/aligner/v67_three_branch/tests/test_package.py": [
+      "_audit_kit",
+      "ast",
+      "moa_operators",
+      "moa_operators_zerooom",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "torch"
+    ],
+    "research/aligner/v68_arch_ablation/__init__.py": [],
+    "research/aligner/v68_arch_ablation/results/__init__.py": [],
+    "research/aligner/v68_arch_ablation/tests/__init__.py": [],
+    "research/aligner/v68_arch_ablation/tests/test_package.py": [
+      "_audit_kit",
+      "ast",
+      "moa_operators_zerooom",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "struct",
+      "sys"
+    ],
+    "research/aligner/v69_hetero_pm/__init__.py": [],
+    "research/aligner/v69_hetero_pm/results/__init__.py": [],
+    "research/aligner/v69_hetero_pm/tests/__init__.py": [],
+    "research/aligner/v69_hetero_pm/tests/test_package.py": [
+      "_audit_kit",
+      "fusion",
+      "os",
+      "projspace",
+      "research._primitives.testing",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "research/aligner/v70_vl_bypass/__init__.py": [],
+    "research/aligner/v70_vl_bypass/results/__init__.py": [],
+    "research/aligner/v70_vl_bypass/tests/__init__.py": [],
+    "research/aligner/v70_vl_bypass/tests/test_package.py": [
+      "_audit_kit",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "vl_fusion"
+    ],
+    "research/aligner/v71_slot_audit/__init__.py": [],
+    "research/aligner/v71_slot_audit/results/__init__.py": [],
+    "research/aligner/v71_slot_audit/tests/__init__.py": [],
+    "research/aligner/v71_slot_audit/tests/test_package.py": [
+      "_audit_kit",
+      "argparse",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "tempfile"
+    ],
+    "research/aligner/v72_audit_path/__init__.py": [],
+    "research/aligner/v72_audit_path/results/__init__.py": [],
+    "research/aligner/v72_audit_path/tests/__init__.py": [],
+    "research/aligner/v72_audit_path/tests/test_package.py": [
+      "_audit_kit",
+      "os",
+      "research._primitives.testing",
+      "subprocess",
+      "sys",
+      "tempfile"
+    ],
+    "research/aligner/v73_dim3/__init__.py": [],
+    "research/aligner/v73_dim3/results/__init__.py": [],
+    "research/aligner/v73_dim3/tests/__init__.py": [],
+    "research/aligner/v73_dim3/tests/test_package.py": [
+      "_audit_kit",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "tempfile"
+    ],
+    "research/aligner/v74_audit_pkg/__init__.py": [],
+    "research/aligner/v74_audit_pkg/results/__init__.py": [],
+    "research/aligner/v74_audit_pkg/tests/__init__.py": [],
+    "research/aligner/v74_audit_pkg/tests/test_package.py": [
+      "_audit_kit",
+      "os",
+      "research._primitives.testing",
+      "subprocess",
+      "sys",
+      "tempfile"
+    ],
+    "research/brain_domains/arch/cloud_bench.py": [
+      "__future__",
+      "csv",
+      "domain_ssm",
+      "fast_scan",
+      "math",
+      "os",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "torch.utils.checkpoint"
+    ],
+    "research/brain_domains/arch/decollapsed_interface.py": [
+      "__future__",
+      "hetero_moe.core.interface"
+    ],
+    "research/brain_domains/arch/domain_control.py": [
+      "__future__",
+      "fast_scan",
+      "json",
+      "math",
+      "statistics",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/arch/domain_ssm.py": [
+      "__future__",
+      "math",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/arch/fast_scan.py": [
+      "__future__",
+      "torch"
+    ],
+    "research/brain_domains/arch/ops_brain.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/arch/perf_compare.py": [
+      "__future__",
+      "cloud_bench",
+      "fast_scan",
+      "json",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.profiler"
+    ],
+    "research/brain_domains/arch/test_domain_ssm.py": [
+      "__future__",
+      "os",
+      "research.brain_domains.arch.domain_ssm",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/arch/test_ops_brain.py": [
+      "__future__",
+      "os",
+      "research.brain_domains.arch.ops_brain",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/arch/trace_nan.py": [
+      "__future__",
+      "domain_control_compiled",
+      "json",
+      "math",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/arch/verify_compile.py": [
+      "__future__",
+      "domain_control_compiled",
+      "fast_scan",
+      "json",
+      "math",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/data/build_4d_eeg.py": [
+      "__future__",
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/data/build_4d_eeg_train.py": [
+      "__future__",
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/data/build_domain_dataset.py": [
+      "__future__",
+      "collections",
+      "hashlib",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/data/build_domain_index.py": [
+      "__future__",
+      "collections",
+      "json",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/data/build_hierarchy.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/data/build_human_invasive_view.py": [
+      "__future__",
+      "gc",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/data/build_macaque_view.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/data/build_multi.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/data/build_omnibrain.py": [
+      "__future__",
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "resource",
+      "scipy.sparse",
+      "sys",
+      "time",
+      "traceback"
+    ],
+    "research/brain_domains/data/build_primate.py": [
+      "__future__",
+      "concurrent.futures",
+      "gc",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "resource",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/data/build_primate20.py": [
+      "gc",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/data/build_ragged.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "time"
+    ],
+    "research/brain_domains/data/build_region_map.py": [
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "re"
+    ],
+    "research/brain_domains/data/load_domain_dataset.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/data/load_omnibrain.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/data/load_primate.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/eval_brain_alignment.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "exp65_tier0_rsa_fix",
+      "exp73_decode200",
+      "inspect",
+      "interfaces",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp0_domain_signal.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sklearn.linear_model",
+      "sklearn.metrics",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "research/brain_domains/exp/exp100_cost.py": [
+      "exp98_posneg_control",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp100_group_ladder.py": [
+      "__future__",
+      "argparse",
+      "exp98_posneg_control",
+      "itertools",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp101_condition.py": [
+      "__future__",
+      "argparse",
+      "exp93b_contrastive",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp102_cache.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "exp102_train",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp102_diag.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "exp102_cache",
+      "exp102_train",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp102_diag2.py": [
+      "__future__",
+      "argparse",
+      "exp102_train",
+      "json",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp102_diag_align.py": [
+      "__future__",
+      "argparse",
+      "collections",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp102_diag_align2.py": [
+      "__future__",
+      "argparse",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp102_diag_cond.py": [
+      "__future__",
+      "argparse",
+      "exp102_train",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/brain_domains/exp/exp102_gen.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "csv",
+      "diffusers",
+      "exp101_condition",
+      "exp102_train",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/brain_domains/exp/exp102_probe_gen.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "diffusers",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "shutil",
+      "subprocess",
+      "sys",
+      "torch",
+      "traceback",
+      "transformers"
+    ],
+    "research/brain_domains/exp/exp102_train.py": [
+      "__future__",
+      "argparse",
+      "diffusers",
+      "importlib",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "research/brain_domains/exp/exp103_btb_regions.py": [
+      "__future__",
+      "argparse",
+      "h5py",
+      "io",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys",
+      "urllib.request",
+      "zipfile"
+    ],
+    "research/brain_domains/exp/exp103b_btb_regions.py": [
+      "__future__",
+      "argparse",
+      "collections",
+      "csv",
+      "io",
+      "json",
+      "pathlib",
+      "re",
+      "sys",
+      "zipfile"
+    ],
+    "research/brain_domains/exp/exp103c_btb_labels.py": [
+      "__future__",
+      "argparse",
+      "collections",
+      "csv",
+      "io",
+      "json",
+      "pathlib",
+      "re",
+      "sys",
+      "urllib.request",
+      "zipfile"
+    ],
+    "research/brain_domains/exp/exp103d_btb_bands.py": [
+      "__future__",
+      "argparse",
+      "collections",
+      "csv",
+      "io",
+      "json",
+      "pathlib",
+      "sys",
+      "urllib.request",
+      "zipfile"
+    ],
+    "research/brain_domains/exp/exp103d_show.py": [
+      "json",
+      "pathlib"
+    ],
+    "research/brain_domains/exp/exp105_conditions.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "exp101_condition",
+      "exp102_cache",
+      "exp102_gen",
+      "exp102_train",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp105_gen.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "csv",
+      "diffusers",
+      "exp101_condition",
+      "exp102_gen",
+      "exp102_train",
+      "exp93b_contrastive",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp105_train.py": [
+      "__future__",
+      "argparse",
+      "exp102_train",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "shutil",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/exp/exp106_ops_diag.py": [
+      "__future__",
+      "argparse",
+      "exp102_train",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/brain_domains/exp/exp10_linear_vs_nonlinear.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "research/brain_domains/exp/exp10b_contiguous.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "research/brain_domains/exp/exp11_decay_curve.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp11_full.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp12_region_vs_species.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp13_tau_fingerprint.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp14_multiregion_multiscale.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp14b_correct_null.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp15_binwidth_test.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp16_overlap_test.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp17_clean_cross_species.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp18_definitive.py": [
+      "__future__",
+      "collections",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp19_fixed_window.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp1_domain_conditioned.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "research/brain_domains/exp/exp20_var_poles.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp21_var_lowdim.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp22_matched_nwin.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp23_entanglement.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp24_schmidt_hrp.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp25_unbiased_entropy.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp26_mps_compression.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp27_schmidt_partition.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sklearn.metrics",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp28_depth_curve.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp29_dense_k.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp2_dynamics_modulation.py": [
+      "__future__",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/exp/exp2b_real_data.py": [
+      "__future__",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/exp/exp30_dimension_audit.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp31_probe_eeg_pt.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp32_axis_info.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp33_axis_info_v2.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sklearn.discriminant_analysis",
+      "sklearn.model_selection",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp34_decode_correct.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sklearn.linear_model",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp35_axis_ablation.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sklearn.linear_model",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp36_ablation_fast.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp37_parallel.py": [
+      "__future__",
+      "concurrent.futures",
+      "json",
+      "multiprocessing",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "threading",
+      "time"
+    ],
+    "research/brain_domains/exp/exp38_one_subject.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp39_tau_resolution.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp3_domain_fingerprint.py": [
+      "__future__",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp40_acf_proper.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy",
+      "scipy.optimize",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp41_var_vs_acf.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy",
+      "scipy.optimize",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp42_tau_vs_decode.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp43_tau_behavior.py": [
+      "__future__",
+      "h5py",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp44_robustness.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.cluster.hierarchy",
+      "scipy.spatial.distance",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp45_image_vs_concept.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp46_controlled.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp47_set_theory.py": [
+      "__future__",
+      "itertools",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp48_chain_decomp.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp49_tau_gauge.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp49b_tau_gauge_spike.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp4_which_param.py": [
+      "__future__",
+      "exp3_domain_fingerprint",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/brain_domains/exp/exp50_tau_gauge_eeg.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp51_fix_tau.py": [
+      "__future__",
+      "h5py",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp52_fix43_tau_int.py": [
+      "__future__",
+      "h5py",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp53_tau_long.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp54_tau_amplitude.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp55_cross_acf.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp56_beta.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp56b.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp57_models.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp58_twoscale.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.stats"
+    ],
+    "research/brain_domains/exp/exp59_ratematch.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.stats"
+    ],
+    "research/brain_domains/exp/exp5_l2_granularity.py": [
+      "__future__",
+      "exp3_domain_fingerprint",
+      "json",
+      "math",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp5b_l2_proper.py": [
+      "__future__",
+      "json",
+      "math",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp60_plateau.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp61_trunc.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp62_mouse.py": [
+      "__future__",
+      "glob",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "scipy.optimize",
+      "scipy.stats",
+      "time"
+    ],
+    "research/brain_domains/exp/exp64_tier0_diag.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp65_tier0_rsa_fix.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp66_align_text_check.py": [
+      "__future__",
+      "collections",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "scipy.stats",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp67_vit_encoding_r2.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp68p_probe.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp69_train_encoding.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.linalg",
+      "scipy.stats",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp6_cross_species.py": [
+      "__future__",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp6b_unit_confound.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp6c_matched_scale.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp70_scaling.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.stats",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp71_train_prior_window.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.linalg",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp72_singletrial.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.linalg",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp73_decode200.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.linalg",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp73a_reduction_audit.py": [
+      "numpy",
+      "scipy.linalg"
+    ],
+    "research/brain_domains/exp/exp73b_concept_overlap.py": [
+      "__future__",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp74_model_compare.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp75_layerwise_rsa.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "exp65_tier0_rsa_fix",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "registry",
+      "sys",
+      "time",
+      "torch",
+      "traceback",
+      "warnings"
+    ],
+    "research/brain_domains/exp/exp76_variant_structure.py": [
+      "__future__",
+      "argparse",
+      "assembler",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "interfaces",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "registry",
+      "sys",
+      "tempfile",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp77_variant_eval.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "eval_brain_alignment",
+      "exp80_eeg_tokenizer_train",
+      "interfaces",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "traceback",
+      "variants"
+    ],
+    "research/brain_domains/exp/exp78_pooling_axis.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "eval_brain_alignment",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp79_vq_readout_calib.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "eval_brain_alignment",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp7_variance_decomp.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp80_eeg_tokenizer_train.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp81_tokenizer_eval.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "exp80_eeg_tokenizer_train",
+      "exp86_assembled_train",
+      "exp87_shared_vocab",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp82_vq_dtype_probe.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp83_determinism_probe.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "domain_adapters",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp84_clean_metricb.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "eval_brain_alignment",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp85_split_membership.py": [
+      "__future__",
+      "argparse",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp86_assembled_train.py": [
+      "__future__",
+      "argparse",
+      "exp80_eeg_tokenizer_train",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp86b_extract_donors.py": [
+      "__future__",
+      "argparse",
+      "base_specs",
+      "braindecode.models",
+      "json",
+      "os",
+      "pathlib",
+      "registry",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp87_shared_vocab.py": [
+      "__future__",
+      "argparse",
+      "exp80_eeg_tokenizer_train",
+      "exp86_assembled_train",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp87b_image_codes.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp88_codebook_geometry.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp89_posaxis.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "exp73_decode200",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp89b_perchannel.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "exp89_posaxis",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/exp8_three_species_same_modality.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp8b_kurtosis_control.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp90_lateral.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "exp73_decode200",
+      "exp89_posaxis",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp90_primitives.py": [
+      "__future__",
+      "argparse",
+      "exp89_posaxis",
+      "exp93b_contrastive",
+      "exp94_trunk_ablation",
+      "json",
+      "math",
+      "numpy",
+      "ops_brain",
+      "os",
+      "pathlib",
+      "research.brain_domains.arch.ops_brain",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp90b_nlb_function.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sklearn.linear_model",
+      "sys",
+      "time",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp90c_interface.py": [
+      "__future__",
+      "argparse",
+      "exp89_posaxis",
+      "exp93b_contrastive",
+      "exp94_trunk_ablation",
+      "json",
+      "math",
+      "numpy",
+      "ops_brain",
+      "os",
+      "pathlib",
+      "research.brain_domains.arch.ops_brain",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp91a_readout.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "exp73_decode200",
+      "exp89_posaxis",
+      "exp90_lateral",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp92_branches.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "exp73_decode200",
+      "exp81_tokenizer_eval",
+      "exp89_posaxis",
+      "exp90_lateral",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp93a_level_audit.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "exp89_posaxis",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp93b_contrastive.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "exp89_posaxis",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp93c_dose_response.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "exp81_tokenizer_eval",
+      "exp89_posaxis",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp93d_level.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "exp73_decode200",
+      "exp80_eeg_tokenizer_train",
+      "exp81_tokenizer_eval",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp93e_window_sweep.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "exp89_posaxis",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp93f_readout_control.py": [
+      "__future__",
+      "argparse",
+      "exp81_tokenizer_eval",
+      "exp89_posaxis",
+      "exp93b_contrastive",
+      "exp93c_dose_response",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp94_trunk_ablation.py": [
+      "__future__",
+      "argparse",
+      "exp93b_contrastive",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp95_trunk_hybrid.py": [
+      "__future__",
+      "argparse",
+      "exp93b_contrastive",
+      "exp94_trunk_ablation",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp96_group_profile.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "exp81_tokenizer_eval",
+      "exp89_posaxis",
+      "exp93c_dose_response",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/exp/exp97a_transdiff_mouse.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "numpy",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp97b_transdiff_mouse.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "numpy",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp97c_aggregate.py": [
+      "hashlib",
+      "json",
+      "pathlib",
+      "runpy"
+    ],
+    "research/brain_domains/exp/exp97c_perband_labels.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "numpy",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp97c_worker.py": [
+      "hashlib",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib"
+    ],
+    "research/brain_domains/exp/exp98_aggregate.py": [
+      "__future__",
+      "argparse",
+      "importlib",
+      "json",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp98_bench.py": [
+      "json",
+      "numpy",
+      "time"
+    ],
+    "research/brain_domains/exp/exp98_extract.py": [
+      "__future__",
+      "argparse",
+      "fsspec",
+      "h5py",
+      "json",
+      "numpy",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/exp98_frames.py": [
+      "fsspec",
+      "h5py",
+      "json",
+      "numpy",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/exp98_posneg_control.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "numpy",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp98_probe.py": [
+      "fsspec",
+      "h5py",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/exp98_run_shard.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "shutil",
+      "subprocess",
+      "sys",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/exp98_scan.py": [
+      "fsspec",
+      "h5py",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/exp98_session_list.py": [
+      "json",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "research/brain_domains/exp/exp9_predictability_horizon.py": [
+      "__future__",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/exp9b_mouse_units.py": [
+      "__future__",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/exp/merge_alignment.py": [
+      "__future__",
+      "argparse",
+      "eval_brain_alignment",
+      "json",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/exp/nlb_extract_trial_labels.py": [
+      "__future__",
+      "argparse",
+      "h5py",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "traceback",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/probe_env.py": [
+      "json",
+      "platform",
+      "safetensors",
+      "subprocess",
+      "sys",
+      "torch"
+    ],
+    "research/brain_domains/exp/steinmetz_align_probe.py": [
+      "__future__",
+      "argparse",
+      "h5py",
+      "json",
+      "numpy",
+      "pandas",
+      "pathlib",
+      "time",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/steinmetz_extract.py": [
+      "__future__",
+      "argparse",
+      "collections",
+      "h5py",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys",
+      "time",
+      "urllib.request"
+    ],
+    "research/brain_domains/exp/train_illusionbrain_eeg.py": [
+      "__future__",
+      "argparse",
+      "exp73_decode200",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "random",
+      "re",
+      "struct",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "research/brain_domains/framework/scripts/build_sources.py": [
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/framework/scripts/clean_release.py": [
+      "huggingface_hub",
+      "os",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/framework/scripts/patch_framework_json2.py": [
+      "json",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/framework/scripts/publish_dataset.py": [
+      "huggingface_hub",
+      "os",
+      "pathlib",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/framework/scripts/unify_formats.py": [
+      "collections",
+      "pandas",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/framework/scripts/verify_framework.py": [
+      "__future__",
+      "json",
+      "pandas",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "research/brain_domains/framework/scripts/verify_publish.py": [
+      "huggingface_hub",
+      "os",
+      "pathlib"
+    ],
+    "research/brain_domains/lib/tau.py": [
+      "__future__",
+      "numpy",
+      "scipy.optimize"
+    ],
+    "research/brain_domains/models/assembler.py": [
+      "__future__",
+      "dataclasses",
+      "interfaces",
+      "json",
+      "provenance",
+      "re",
+      "registry",
+      "torch",
+      "types",
+      "typing"
+    ],
+    "research/brain_domains/models/base_specs.py": [],
+    "research/brain_domains/models/domain_adapters.py": [
+      "__future__",
+      "dataclasses",
+      "math",
+      "mne",
+      "numpy",
+      "scipy.signal"
+    ],
+    "research/brain_domains/models/gpu_cost_model.py": [
+      "__future__",
+      "argparse",
+      "dataclasses",
+      "json"
+    ],
+    "research/brain_domains/models/interfaces.py": [
+      "__future__",
+      "dataclasses",
+      "torch",
+      "typing"
+    ],
+    "research/brain_domains/models/probe_base_models.py": [
+      "__future__",
+      "argparse",
+      "braindecode",
+      "braindecode.models",
+      "json",
+      "pathlib",
+      "safetensors.torch",
+      "subprocess",
+      "sys",
+      "time",
+      "torch",
+      "traceback"
+    ],
+    "research/brain_domains/models/provenance.py": [
+      "__future__",
+      "dataclasses",
+      "json",
+      "typing"
+    ],
+    "research/brain_domains/models/registry.py": [
+      "__future__",
+      "base_specs",
+      "braindecode.models",
+      "dataclasses",
+      "domain_adapters",
+      "inspect",
+      "json",
+      "mne",
+      "numpy",
+      "os",
+      "pathlib",
+      "safetensors.torch",
+      "subprocess",
+      "sys",
+      "time",
+      "torch",
+      "traceback",
+      "typing"
+    ],
+    "research/brain_domains/models/variants.py": [
+      "__future__",
+      "dataclasses",
+      "numpy",
+      "re",
+      "torch"
+    ],
+    "research/brain_domains/results/analyze_floor.py": [
+      "json",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/results/bench_report.py": [
+      "__future__",
+      "json",
+      "pathlib"
+    ],
+    "research/brain_domains/results/check_cli_args.py": [
+      "__future__",
+      "ast",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/results/check_findings_consistency.py": [
+      "json",
+      "math",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "research/brain_domains/results/check_guards_selftest.py": [
+      "__future__",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/check_section_order.py": [
+      "__future__",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "research/brain_domains/results/check_terminology.py": [
+      "__future__",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "research/brain_domains/results/collect_alignment.py": [
+      "pathlib",
+      "subprocess",
+      "sys"
+    ],
+    "research/brain_domains/results/cross_validate_branches.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "subprocess",
+      "time"
+    ],
+    "research/brain_domains/results/exp98_posthoc_ladder.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/results/fetch_assembled.py": [
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/fetch_posaxis.py": [
+      "pathlib",
+      "subprocess",
+      "time"
+    ],
+    "research/brain_domains/results/fetch_results.py": [
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/finalize_alignment.py": [
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/lateral_ampcheck.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "re"
+    ],
+    "research/brain_domains/results/lateral_sitepairs.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "re"
+    ],
+    "research/brain_domains/results/merge_exp93a.py": [
+      "__future__",
+      "json",
+      "pathlib"
+    ],
+    "research/brain_domains/results/parse_assembled.py": [
+      "json",
+      "math",
+      "pathlib"
+    ],
+    "research/brain_domains/results/parse_assembled_from_logs.py": [
+      "json",
+      "pathlib",
+      "re",
+      "subprocess"
+    ],
+    "research/brain_domains/results/parse_exp100.py": [
+      "__future__",
+      "importlib",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp101.py": [
+      "__future__",
+      "importlib",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp102.py": [
+      "__future__",
+      "argparse",
+      "csv",
+      "exp102_gen",
+      "json",
+      "pathlib",
+      "sys",
+      "tempfile"
+    ],
+    "research/brain_domains/results/parse_exp105.py": [
+      "__future__",
+      "argparse",
+      "csv",
+      "exp101_condition",
+      "json",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/results/parse_exp90.py": [
+      "__future__",
+      "exp90_primitives",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp90b.py": [
+      "__future__",
+      "exp90b_nlb_function",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp90c.py": [
+      "__future__",
+      "importlib",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp93.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "math",
+      "matplotlib",
+      "matplotlib.pyplot",
+      "numpy",
+      "pathlib",
+      "subprocess",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp93_logs.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "re"
+    ],
+    "research/brain_domains/results/parse_exp93d_level.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp93f.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp94.py": [
+      "__future__",
+      "exp94_trunk_ablation",
+      "json",
+      "math",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp95.py": [
+      "__future__",
+      "exp95_trunk_hybrid",
+      "json",
+      "math",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp96.py": [
+      "__future__",
+      "exp96_group_profile",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp97a.py": [
+      "__future__",
+      "exp97a_transdiff_mouse",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp97b.py": [
+      "__future__",
+      "exp97b_transdiff_mouse",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp97c.py": [
+      "__future__",
+      "exp97c_perband_labels",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_exp98.py": [
+      "__future__",
+      "exp98_posneg_control",
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/parse_lateral_from_logs.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "re",
+      "subprocess"
+    ],
+    "research/brain_domains/results/parse_layerwise.py": [
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "sys"
+    ],
+    "research/brain_domains/results/parse_posaxis_from_logs.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "re",
+      "subprocess"
+    ],
+    "research/brain_domains/results/parse_readout_from_logs.py": [
+      "__future__",
+      "json",
+      "math",
+      "pathlib",
+      "re",
+      "subprocess"
+    ],
+    "research/brain_domains/results/parse_s1.py": [
+      "json",
+      "pathlib"
+    ],
+    "research/brain_domains/results/parse_structure.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "sys",
+      "variants"
+    ],
+    "research/brain_domains/results/plot_lateral.py": [
+      "__future__",
+      "json",
+      "matplotlib",
+      "matplotlib.pyplot",
+      "numpy",
+      "pathlib",
+      "re"
+    ],
+    "research/brain_domains/results/plot_posaxis.py": [
+      "__future__",
+      "json",
+      "matplotlib",
+      "matplotlib.patches",
+      "matplotlib.pyplot",
+      "numpy",
+      "pathlib",
+      "sys"
+    ],
+    "research/brain_domains/results/plot_readout.py": [
+      "__future__",
+      "json",
+      "matplotlib",
+      "matplotlib.pyplot",
+      "numpy",
+      "pathlib"
+    ],
+    "research/brain_domains/results/render_exp102_section.py": [
+      "__future__",
+      "argparse",
+      "csv",
+      "json",
+      "pathlib"
+    ],
+    "research/brain_domains/results/rerun_missing.py": [
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/brain_domains/results/scan_movable_components.py": [
+      "json",
+      "pathlib",
+      "re"
+    ],
+    "research/brain_domains/results/table_from_logs.py": [
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "sys"
+    ],
+    "research/brain_domains/results/variant_table_from_logs.py": [
+      "argparse",
+      "json",
+      "math",
+      "pathlib",
+      "re",
+      "subprocess",
+      "sys"
+    ],
+    "research/brain_domains/results/wait_jobs.py": [
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "research/central_diagnostics/v19_c1_analysis/__init__.py": [
+      "diagnostics"
+    ],
+    "research/central_diagnostics/v19_c1_analysis/diagnostics.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/central_diagnostics/v19_c1_analysis/tests/__init__.py": [],
+    "research/central_diagnostics/v19_c1_analysis/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_diagnostics.v19_c1_analysis",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/central_diagnostics/v20_c1_position/__init__.py": [
+      "position"
+    ],
+    "research/central_diagnostics/v20_c1_position/position.py": [
+      "__future__",
+      "enum",
+      "research._primitives.central_mechanism",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/central_diagnostics/v20_c1_position/tests/__init__.py": [],
+    "research/central_diagnostics/v20_c1_position/tests/test_package.py": [
+      "os",
+      "research._primitives.central_mechanism",
+      "research._primitives.testing",
+      "research.central_diagnostics.v20_c1_position",
+      "research.routing_evolution.v9_gate_central",
+      "sys",
+      "torch"
+    ],
+    "research/central_stability/v22_central_theory/__init__.py": [
+      "research._primitives.central_theory"
+    ],
+    "research/central_stability/v22_central_theory/tests/__init__.py": [],
+    "research/central_stability/v22_central_theory/tests/test_package.py": [
+      "math",
+      "os",
+      "research._primitives.central_theory",
+      "research._primitives.testing",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/central_stability/v30_gate_softplus/__init__.py": [
+      "research.central_stability.v30_gate_softplus.layer",
+      "research.central_stability.v30_gate_softplus.workspace"
+    ],
+    "research/central_stability/v30_gate_softplus/layer.py": [
+      "__future__",
+      "research.central_stability.v30_gate_softplus.workspace",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/central_stability/v30_gate_softplus/tests/__init__.py": [],
+    "research/central_stability/v30_gate_softplus/tests/test_package.py": [
+      "os",
+      "research._primitives.central_mechanism",
+      "research._primitives.testing",
+      "research.central_stability.v30_gate_softplus.workspace",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/central_stability/v30_gate_softplus/workspace.py": [
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/central_stability/v31_gate_gradient_scale/__init__.py": [
+      "research.central_stability.v31_gate_gradient_scale.layer",
+      "research.central_stability.v31_gate_gradient_scale.workspace"
+    ],
+    "research/central_stability/v31_gate_gradient_scale/layer.py": [
+      "__future__",
+      "research.central_stability.v31_gate_gradient_scale.workspace",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/central_stability/v31_gate_gradient_scale/tests/__init__.py": [],
+    "research/central_stability/v31_gate_gradient_scale/tests/test_package.py": [
+      "os",
+      "research._primitives.central_mechanism",
+      "research._primitives.testing",
+      "research.central_stability.v31_gate_gradient_scale.workspace",
+      "sys",
+      "torch"
+    ],
+    "research/central_stability/v31_gate_gradient_scale/workspace.py": [
+      "torch",
+      "torch.nn"
+    ],
+    "research/central_stability/v44_hub_modes_audit/__init__.py": [
+      "audit"
+    ],
+    "research/central_stability/v44_hub_modes_audit/audit.py": [
+      "__future__",
+      "statistics",
+      "torch",
+      "typing"
+    ],
+    "research/central_stability/v44_hub_modes_audit/tests/__init__.py": [],
+    "research/central_stability/v44_hub_modes_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v44_hub_modes_audit",
+      "sys"
+    ],
+    "research/central_stability/v47_heldout_audit/__init__.py": [
+      "heldout"
+    ],
+    "research/central_stability/v47_heldout_audit/heldout.py": [
+      "__future__",
+      "statistics",
+      "typing"
+    ],
+    "research/central_stability/v47_heldout_audit/tests/__init__.py": [],
+    "research/central_stability/v47_heldout_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v47_heldout_audit",
+      "sys"
+    ],
+    "research/corpus_scale/v25_corpus_central/__init__.py": [
+      "layer"
+    ],
+    "research/corpus_scale/v25_corpus_central/layer.py": [
+      "__future__",
+      "examples.run_v8_full",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "research._primitives.aligners",
+      "research._primitives.attention",
+      "research._primitives.central_theory",
+      "research._primitives.real_corpus",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/corpus_scale/v25_corpus_central/tests/__init__.py": [],
+    "research/corpus_scale/v25_corpus_central/tests/test_package.py": [
+      "math",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_theory",
+      "research._primitives.real_corpus",
+      "research._primitives.real_corpus.corpus",
+      "research._primitives.testing",
+      "research.corpus_scale.v25_corpus_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/corpus_scale/v26_real_corpus/__init__.py": [
+      "code_corpus",
+      "image_corpus",
+      "layer"
+    ],
+    "research/corpus_scale/v26_real_corpus/code_corpus.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/corpus_scale/v26_real_corpus/image_corpus.py": [
+      "__future__",
+      "numpy",
+      "typing"
+    ],
+    "research/corpus_scale/v26_real_corpus/layer.py": [
+      "__future__",
+      "code_corpus",
+      "examples.run_v8_full",
+      "image_corpus",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v25_corpus_central.layer",
+      "sys",
+      "torch",
+      "typing"
+    ],
+    "research/corpus_scale/v26_real_corpus/tests/__init__.py": [],
+    "research/corpus_scale/v26_real_corpus/tests/test_package.py": [
+      "inspect",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v26_real_corpus",
+      "research.corpus_scale.v26_real_corpus.code_corpus",
+      "research.corpus_scale.v26_real_corpus.image_corpus",
+      "sys",
+      "torch"
+    ],
+    "research/corpus_scale/v27_router_norm_fix/__init__.py": [
+      "layer",
+      "patches"
+    ],
+    "research/corpus_scale/v27_router_norm_fix/layer.py": [
+      "__future__",
+      "patches",
+      "research.corpus_scale.v25_corpus_central.layer",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/corpus_scale/v27_router_norm_fix/patches.py": [
+      "__future__",
+      "math",
+      "research._primitives.central_theory",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/corpus_scale/v27_router_norm_fix/tests/__init__.py": [],
+    "research/corpus_scale/v27_router_norm_fix/tests/test_package.py": [
+      "math",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.testing",
+      "research.corpus_scale.v27_router_norm_fix",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/corpus_scale/v28_architectural_fix/__init__.py": [
+      "adaptive_ema_variants",
+      "diagnostics",
+      "layer",
+      "router_norm_variants"
+    ],
+    "research/corpus_scale/v28_architectural_fix/adaptive_ema_variants.py": [
+      "__future__",
+      "research._primitives.central_theory",
+      "torch",
+      "torch.nn"
+    ],
+    "research/corpus_scale/v28_architectural_fix/diagnostics.py": [
+      "__future__",
+      "adaptive_ema_variants",
+      "router_norm_variants",
+      "torch.nn",
+      "typing"
+    ],
+    "research/corpus_scale/v28_architectural_fix/layer.py": [
+      "__future__",
+      "adaptive_ema_variants",
+      "research._primitives.aligners",
+      "research.corpus_scale.v25_corpus_central.layer",
+      "router_norm_variants",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/corpus_scale/v28_architectural_fix/router_norm_variants.py": [
+      "__future__",
+      "research._primitives.central_theory",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/corpus_scale/v28_architectural_fix/tests/__init__.py": [],
+    "research/corpus_scale/v28_architectural_fix/tests/test_package.py": [
+      "math",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.testing",
+      "research.corpus_scale.v28_architectural_fix",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/corpus_scale/v29_large_corpus/__init__.py": [
+      "code_corpus",
+      "image_corpus",
+      "layer",
+      "text_corpus"
+    ],
+    "research/corpus_scale/v29_large_corpus/code_corpus.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/corpus_scale/v29_large_corpus/image_corpus.py": [
+      "__future__",
+      "numpy",
+      "typing"
+    ],
+    "research/corpus_scale/v29_large_corpus/layer.py": [
+      "__future__",
+      "code_corpus",
+      "examples.run_v8_full",
+      "image_corpus",
+      "numpy",
+      "os",
+      "research.corpus_scale.v25_corpus_central.layer",
+      "sys",
+      "text_corpus",
+      "torch",
+      "typing"
+    ],
+    "research/corpus_scale/v29_large_corpus/tests/__init__.py": [],
+    "research/corpus_scale/v29_large_corpus/tests/test_package.py": [
+      "inspect",
+      "math",
+      "numpy",
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v29_large_corpus",
+      "research.corpus_scale.v29_large_corpus.code_corpus",
+      "research.corpus_scale.v29_large_corpus.image_corpus",
+      "research.corpus_scale.v29_large_corpus.text_corpus",
+      "sys",
+      "torch"
+    ],
+    "research/corpus_scale/v29_large_corpus/text_corpus.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/corpus_scale/v45_scale_boundary_audit/__init__.py": [
+      "boundary"
+    ],
+    "research/corpus_scale/v45_scale_boundary_audit/boundary.py": [
+      "__future__",
+      "typing"
+    ],
+    "research/corpus_scale/v45_scale_boundary_audit/tests/__init__.py": [],
+    "research/corpus_scale/v45_scale_boundary_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v45_scale_boundary_audit",
+      "sys"
+    ],
+    "research/distillation/v16_bert_student/__init__.py": [
+      "student"
+    ],
+    "research/distillation/v16_bert_student/student.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers",
+      "typing"
+    ],
+    "research/distillation/v16_bert_student/tests/__init__.py": [],
+    "research/distillation/v16_bert_student/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v16_bert_student",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/distillation/v17_multi_teacher/__init__.py": [
+      "distill"
+    ],
+    "research/distillation/v17_multi_teacher/distill.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/distillation/v17_multi_teacher/tests/__init__.py": [],
+    "research/distillation/v17_multi_teacher/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v17_multi_teacher",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/distillation/v18_real_corpus/__init__.py": [
+      "research._primitives.real_corpus"
+    ],
+    "research/distillation/v18_real_corpus/tests/__init__.py": [],
+    "research/distillation/v18_real_corpus/tests/test_package.py": [
+      "os",
+      "research._primitives.real_corpus",
+      "research._primitives.testing",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/distillation/v32_leakage_audit/__init__.py": [
+      "research.distillation.v32_leakage_audit.audit"
+    ],
+    "research/distillation/v32_leakage_audit/audit.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "statistics",
+      "typing"
+    ],
+    "research/distillation/v32_leakage_audit/tests/__init__.py": [],
+    "research/distillation/v32_leakage_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v32_leakage_audit",
+      "statistics",
+      "sys"
+    ],
+    "research/distillation/v40_dispatch/__init__.py": [
+      "dispatch"
+    ],
+    "research/distillation/v40_dispatch/dispatch.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/distillation/v40_dispatch/tests/__init__.py": [],
+    "research/distillation/v40_dispatch/tests/test_package.py": [
+      "inspect",
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v40_dispatch",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/multimodal/v21_multimodal/__init__.py": [
+      "student"
+    ],
+    "research/multimodal/v21_multimodal/student.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers",
+      "typing"
+    ],
+    "research/multimodal/v21_multimodal/tests/__init__.py": [],
+    "research/multimodal/v21_multimodal/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v21_multimodal",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/multimodal/v23_vqa/__init__.py": [
+      "dataset"
+    ],
+    "research/multimodal/v23_vqa/dataset.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/multimodal/v23_vqa/tests/__init__.py": [],
+    "research/multimodal/v23_vqa/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v23_vqa",
+      "sys",
+      "torch"
+    ],
+    "research/multimodal/v24_clip/__init__.py": [
+      "corpus",
+      "teacher"
+    ],
+    "research/multimodal/v24_clip/corpus.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/multimodal/v24_clip/teacher.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers",
+      "typing"
+    ],
+    "research/multimodal/v24_clip/tests/__init__.py": [],
+    "research/multimodal/v24_clip/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v24_clip",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/multimodal/v42_leakage_audit/__init__.py": [
+      "beta_scan"
+    ],
+    "research/multimodal/v42_leakage_audit/beta_scan.py": [
+      "__future__",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/multimodal/v42_leakage_audit/tests/__init__.py": [],
+    "research/multimodal/v42_leakage_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v42_leakage_audit",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/routing_evolution/v43_central_audit/__init__.py": [
+      "workspace_audit"
+    ],
+    "research/routing_evolution/v43_central_audit/tests/__init__.py": [],
+    "research/routing_evolution/v43_central_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.central_mechanism",
+      "research._primitives.testing",
+      "research.routing_evolution.v43_central_audit",
+      "sys",
+      "torch"
+    ],
+    "research/routing_evolution/v43_central_audit/workspace_audit.py": [
+      "__future__",
+      "torch",
+      "typing"
+    ],
+    "research/routing_evolution/v46_attn_path_audit/__init__.py": [
+      "path_audit"
+    ],
+    "research/routing_evolution/v46_attn_path_audit/path_audit.py": [
+      "__future__",
+      "statistics",
+      "typing"
+    ],
+    "research/routing_evolution/v46_attn_path_audit/tests/__init__.py": [],
+    "research/routing_evolution/v46_attn_path_audit/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v46_attn_path_audit",
+      "sys"
+    ],
+    "research/routing_evolution/v7_attention/__init__.py": [
+      "fusion",
+      "research._primitives.attention",
+      "trainer"
+    ],
+    "research/routing_evolution/v7_attention/fusion.py": [
+      "__future__",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "research._primitives.attention",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/routing_evolution/v7_attention/tests/__init__.py": [],
+    "research/routing_evolution/v7_attention/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v7_attention",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/routing_evolution/v7_attention/trainer.py": [
+      "__future__",
+      "fusion",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/routing_evolution/v8_central/__init__.py": [
+      "central",
+      "fusion",
+      "layer",
+      "trainer"
+    ],
+    "research/routing_evolution/v8_central/central.py": [
+      "__future__",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/routing_evolution/v8_central/fusion.py": [
+      "__future__",
+      "central",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "research._primitives.attention",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/routing_evolution/v8_central/layer.py": [
+      "__future__",
+      "central",
+      "fusion",
+      "research._primitives.attention",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/routing_evolution/v8_central/tests/__init__.py": [],
+    "research/routing_evolution/v8_central/tests/test_package.py": [
+      "os",
+      "research._primitives.attention",
+      "research._primitives.testing",
+      "research.routing_evolution.v8_central",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/routing_evolution/v8_central/trainer.py": [
+      "__future__",
+      "fusion",
+      "layer",
+      "torch",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/routing_evolution/v9_gate_central/__init__.py": [
+      "layer",
+      "research._primitives.central_mechanism"
+    ],
+    "research/routing_evolution/v9_gate_central/layer.py": [
+      "__future__",
+      "research._primitives.central_mechanism",
+      "torch",
+      "torch.nn",
+      "typing"
+    ],
+    "research/routing_evolution/v9_gate_central/tests/__init__.py": [],
+    "research/routing_evolution/v9_gate_central/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v9_gate_central",
+      "sys",
+      "torch"
+    ],
+    "research/scale_heterogeneous/v33_scale_hetero/__init__.py": [
+      "fusion",
+      "research._primitives.scale_hetero_loaders"
+    ],
+    "research/scale_heterogeneous/v33_scale_hetero/fusion.py": [
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/scale_heterogeneous/v33_scale_hetero/tests/__init__.py": [],
+    "research/scale_heterogeneous/v33_scale_hetero/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "sys",
+      "tempfile",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "research/scale_heterogeneous/v34_dmn_subconscious/__init__.py": [
+      "dmn",
+      "fusion",
+      "research._primitives.scale_hetero_loaders"
+    ],
+    "research/scale_heterogeneous/v34_dmn_subconscious/dmn.py": [
+      "torch",
+      "torch.nn"
+    ],
+    "research/scale_heterogeneous/v34_dmn_subconscious/fusion.py": [
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/scale_heterogeneous/v34_dmn_subconscious/tests/__init__.py": [],
+    "research/scale_heterogeneous/v34_dmn_subconscious/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v34_dmn_subconscious",
+      "sys",
+      "torch"
+    ],
+    "research/scale_heterogeneous/v35_container_entries/__init__.py": [
+      "entries",
+      "inject",
+      "paths"
+    ],
+    "research/scale_heterogeneous/v35_container_entries/entries.py": [
+      "gc",
+      "json",
+      "numpy",
+      "paths",
+      "safetensors",
+      "tabldm",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "research/scale_heterogeneous/v35_container_entries/inject.py": [
+      "torch",
+      "torch.nn"
+    ],
+    "research/scale_heterogeneous/v35_container_entries/paths.py": [
+      "research._primitives.scale_hetero_loaders.paths"
+    ],
+    "research/scale_heterogeneous/v35_container_entries/tests/__init__.py": [],
+    "research/scale_heterogeneous/v35_container_entries/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v35_container_entries",
+      "sys",
+      "tempfile",
+      "torch",
+      "torch.nn",
+      "types"
+    ],
+    "research/scale_heterogeneous/v36_alpha2_knn/__init__.py": [
+      "research._primitives.scale_hetero_loaders"
+    ],
+    "research/scale_heterogeneous/v36_alpha2_knn/tests/__init__.py": [],
+    "research/scale_heterogeneous/v36_alpha2_knn/tests/test_package.py": [
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research._primitives.scale_hetero_loaders.paths",
+      "research._primitives.testing",
+      "sys",
+      "tempfile",
+      "torch",
+      "torch.nn",
+      "types"
+    ],
+    "research/scale_heterogeneous/v37_b_selftrained_entry/__init__.py": [
+      "research._primitives.scale_hetero_loaders"
+    ],
+    "research/scale_heterogeneous/v37_b_selftrained_entry/tests/__init__.py": [],
+    "research/scale_heterogeneous/v37_b_selftrained_entry/tests/test_package.py": [
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research._primitives.testing",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "research/scale_heterogeneous/v38_g_adult_boundary/__init__.py": [
+      "data",
+      "paths",
+      "research._primitives.scale_hetero_loaders"
+    ],
+    "research/scale_heterogeneous/v38_g_adult_boundary/data/__init__.py": [],
+    "research/scale_heterogeneous/v38_g_adult_boundary/data/adult_loader.py": [
+      "research._primitives.tabular_data"
+    ],
+    "research/scale_heterogeneous/v38_g_adult_boundary/paths.py": [
+      "os",
+      "research._primitives.scale_hetero_loaders.paths",
+      "sys"
+    ],
+    "research/scale_heterogeneous/v38_g_adult_boundary/tests/__init__.py": [],
+    "research/scale_heterogeneous/v38_g_adult_boundary/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous",
+      "research.scale_heterogeneous.v38_g_adult_boundary",
+      "research.scale_heterogeneous.v38_g_adult_boundary.paths",
+      "sys",
+      "tempfile",
+      "torch",
+      "torch.nn"
+    ],
+    "research/scale_heterogeneous/v39_g2_interaction/__init__.py": [
+      "data",
+      "heads",
+      "paths",
+      "research._primitives.scale_hetero_loaders"
+    ],
+    "research/scale_heterogeneous/v39_g2_interaction/data/__init__.py": [],
+    "research/scale_heterogeneous/v39_g2_interaction/data/adult_loader.py": [
+      "research._primitives.tabular_data"
+    ],
+    "research/scale_heterogeneous/v39_g2_interaction/data/shoppers_loader.py": [
+      "csv",
+      "numpy",
+      "os",
+      "torch"
+    ],
+    "research/scale_heterogeneous/v39_g2_interaction/heads.py": [
+      "torch",
+      "torch.nn"
+    ],
+    "research/scale_heterogeneous/v39_g2_interaction/paths.py": [
+      "os",
+      "research._primitives.scale_hetero_loaders.paths",
+      "sys"
+    ],
+    "research/scale_heterogeneous/v39_g2_interaction/tests/__init__.py": [],
+    "research/scale_heterogeneous/v39_g2_interaction/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v39_g2_interaction",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "research/scale_heterogeneous/v56_capacity_allocation/__init__.py": [],
+    "research/scale_heterogeneous/v56_capacity_allocation/audit.py": [
+      "__future__",
+      "math",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "research/scale_heterogeneous/v56_capacity_allocation/tests/__init__.py": [],
+    "research/scale_heterogeneous/v56_capacity_allocation/tests/test_package.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v56_capacity_allocation.audit",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "research/weight_fusion/v75_weight_conjugation/__init__.py": [],
+    "research/weight_fusion/v75_weight_conjugation/g2_conjugation.py": [
+      "__future__",
+      "argparse",
+      "hashlib",
+      "huggingface_hub",
+      "importlib.util",
+      "itertools",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "typing",
+      "zlib"
+    ],
+    "research/weight_fusion/v75_weight_conjugation/results/__init__.py": [],
+    "research/weight_fusion/v75_weight_conjugation/tests/__init__.py": [],
+    "research/weight_fusion/v75_weight_conjugation/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v76_cross_layer_flow/__init__.py": [],
+    "research/weight_fusion/v76_cross_layer_flow/a1_forward.py": [
+      "__future__",
+      "argparse",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v76_cross_layer_flow/results/__init__.py": [],
+    "research/weight_fusion/v76_cross_layer_flow/tests/__init__.py": [],
+    "research/weight_fusion/v76_cross_layer_flow/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v77_true_model_flow/__init__.py": [],
+    "research/weight_fusion/v77_true_model_flow/results/__init__.py": [],
+    "research/weight_fusion/v77_true_model_flow/tests/__init__.py": [],
+    "research/weight_fusion/v77_true_model_flow/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v77_true_model_flow/true_model.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "huggingface_hub",
+      "importlib.util",
+      "io",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "pickle",
+      "requests",
+      "scipy.stats",
+      "shutil",
+      "sys",
+      "time",
+      "torch",
+      "transformers",
+      "typing"
+    ],
+    "research/weight_fusion/v78_s3_preflight/__init__.py": [],
+    "research/weight_fusion/v78_s3_preflight/results/__init__.py": [],
+    "research/weight_fusion/v78_s3_preflight/s3_preflight.py": [
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "scipy.stats",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v78_s3_preflight/tests/__init__.py": [],
+    "research/weight_fusion/v78_s3_preflight/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v79_align_source/__init__.py": [],
+    "research/weight_fusion/v79_align_source/results/__init__.py": [],
+    "research/weight_fusion/v79_align_source/s2_0_align.py": [
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v79_align_source/tests/__init__.py": [],
+    "research/weight_fusion/v79_align_source/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "torch"
+    ],
+    "research/weight_fusion/v80_inject_operator/__init__.py": [],
+    "research/weight_fusion/v80_inject_operator/results/__init__.py": [],
+    "research/weight_fusion/v80_inject_operator/results/run_lambda0p1_source.py": [
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v80_inject_operator/s2_lambda_calib.py": [
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v80_inject_operator/s2_operator.py": [
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v80_inject_operator/tests/__init__.py": [],
+    "research/weight_fusion/v80_inject_operator/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v81_s3_semantic/__init__.py": [],
+    "research/weight_fusion/v81_s3_semantic/results/__init__.py": [],
+    "research/weight_fusion/v81_s3_semantic/s3_ceiling_diag.py": [
+      "collections",
+      "gc",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "statistics",
+      "sys",
+      "torch"
+    ],
+    "research/weight_fusion/v81_s3_semantic/s3_flow.py": [
+      "PIL",
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "io",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "pickle",
+      "requests",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v81_s3_semantic/s3_slot_similarity.py": [
+      "gc",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/weight_fusion/v81_s3_semantic/tests/__init__.py": [],
+    "research/weight_fusion/v81_s3_semantic/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v82_s4_pipe/__init__.py": [],
+    "research/weight_fusion/v82_s4_pipe/bydirection_diag.py": [
+      "collections",
+      "json",
+      "numpy",
+      "pathlib",
+      "sys"
+    ],
+    "research/weight_fusion/v82_s4_pipe/carrier_probe.py": [
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/weight_fusion/v82_s4_pipe/pipe_probe.py": [
+      "importlib.util",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/weight_fusion/v82_s4_pipe/pipe_probe2.py": [
+      "importlib.util",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch",
+      "transformers"
+    ],
+    "research/weight_fusion/v82_s4_pipe/pipe_probe3.py": [
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "research/weight_fusion/v82_s4_pipe/pipe_probe4.py": [
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "research/weight_fusion/v82_s4_pipe/readout_diag.py": [
+      "collections",
+      "json",
+      "numpy",
+      "pathlib"
+    ],
+    "research/weight_fusion/v82_s4_pipe/results/__init__.py": [],
+    "research/weight_fusion/v82_s4_pipe/s4_pipe.py": [
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "transformers",
+      "typing"
+    ],
+    "research/weight_fusion/v82_s4_pipe/summarize_v82.py": [
+      "collections",
+      "json",
+      "pathlib",
+      "statistics",
+      "sys"
+    ],
+    "research/weight_fusion/v82_s4_pipe/tests/__init__.py": [],
+    "research/weight_fusion/v82_s4_pipe/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research.weight_fusion.v82_s4_pipe.s4_pipe",
+      "sys"
+    ],
+    "research/weight_fusion/v83_s4_aligned_pipe/__init__.py": [],
+    "research/weight_fusion/v83_s4_aligned_pipe/diag_mvo_readout.py": [
+      "__future__",
+      "collections",
+      "importlib.util",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "torch"
+    ],
+    "research/weight_fusion/v83_s4_aligned_pipe/results/__init__.py": [],
+    "research/weight_fusion/v83_s4_aligned_pipe/s4_aligned_pipe.py": [
+      "__future__",
+      "argparse",
+      "gc",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "sys",
+      "time",
+      "torch",
+      "typing"
+    ],
+    "research/weight_fusion/v83_s4_aligned_pipe/tests/__init__.py": [],
+    "research/weight_fusion/v83_s4_aligned_pipe/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v83_s4_aligned_pipe.s4_aligned_pipe",
+      "sys",
+      "torch"
+    ],
+    "research/weight_fusion/v84_inherent_flaw_remediation/__init__.py": [],
+    "research/weight_fusion/v84_inherent_flaw_remediation/audit_remediation.py": [
+      "__future__",
+      "hashlib",
+      "hetero_moe",
+      "json",
+      "math",
+      "numpy",
+      "pathlib",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "research/weight_fusion/v84_inherent_flaw_remediation/results/__init__.py": [],
+    "research/weight_fusion/v84_inherent_flaw_remediation/tests/__init__.py": [],
+    "research/weight_fusion/v84_inherent_flaw_remediation/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "research/weight_fusion/v85_true_model_downstream_gate/__init__.py": [],
+    "research/weight_fusion/v85_true_model_downstream_gate/results/__init__.py": [],
+    "research/weight_fusion/v85_true_model_downstream_gate/tests/__init__.py": [],
+    "research/weight_fusion/v85_true_model_downstream_gate/tests/test_package.py": [
+      "hashlib",
+      "json",
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v85_true_model_downstream_gate.true_downstream_gate",
+      "sys"
+    ],
+    "research/weight_fusion/v85_true_model_downstream_gate/true_downstream_gate.py": [
+      "__future__",
+      "hashlib",
+      "hetero_moe",
+      "json",
+      "math",
+      "numpy",
+      "os",
+      "pathlib",
+      "re",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers",
+      "typing"
+    ],
+    "archive/negative_findings/v12_compose/__init__.py": [
+      "fusion"
+    ],
+    "archive/negative_findings/v12_compose/fusion.py": [
+      "__future__",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding.aligner",
+      "research.aligner.v10_embedding.fusion",
+      "typing"
+    ],
+    "archive/negative_findings/v12_compose/tests/__init__.py": [],
+    "archive/negative_findings/v12_compose/tests/test_package.py": [
+      "archive.negative_findings.v12_compose",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_mechanism",
+      "research._primitives.testing",
+      "research.aligner.v10_embedding",
+      "research.routing_evolution.v8_central",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "archive/negative_findings/v23b_hard_vqa/__init__.py": [
+      "hard_dataset"
+    ],
+    "archive/negative_findings/v23b_hard_vqa/hard_dataset.py": [
+      "__future__",
+      "math",
+      "torch",
+      "typing"
+    ],
+    "archive/negative_findings/v23b_hard_vqa/tests/__init__.py": [],
+    "archive/negative_findings/v23b_hard_vqa/tests/test_package.py": [
+      "archive.negative_findings.v23b_hard_vqa",
+      "collections",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "torch"
+    ],
+    "archive/pre_baseline/v5_alpha/__init__.py": [
+      "embedding_fusion",
+      "infonce",
+      "rerank_fusion",
+      "rerank_losses",
+      "seq_losses",
+      "seq_router",
+      "span_router"
+    ],
+    "archive/pre_baseline/v5_alpha/embedding_fusion.py": [
+      "__future__",
+      "archive.pre_baseline.v5_alpha.span_router",
+      "hetero_moe.core.fusion",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "seq_router",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "archive/pre_baseline/v5_alpha/infonce.py": [
+      "__future__",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "archive/pre_baseline/v5_alpha/rerank_fusion.py": [
+      "__future__",
+      "hetero_moe.core.fusion",
+      "hetero_moe.core.quant",
+      "span_router",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "typing"
+    ],
+    "archive/pre_baseline/v5_alpha/rerank_losses.py": [
+      "__future__",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "archive/pre_baseline/v5_alpha/seq_losses.py": [
+      "__future__",
+      "torch"
+    ],
+    "archive/pre_baseline/v5_alpha/seq_router.py": [
+      "__future__",
+      "torch"
+    ],
+    "archive/pre_baseline/v5_alpha/span_router.py": [
+      "__future__",
+      "torch"
+    ],
+    "archive/pre_baseline/v5_alpha/tests/__init__.py": [],
+    "archive/pre_baseline/v5_alpha/tests/test_package.py": [
+      "archive.pre_baseline.v5_alpha",
+      "os",
+      "research._primitives.testing",
+      "sys",
+      "torch"
+    ],
+    "tools/_v47_apply_measured.py": [
+      "json",
+      "pathlib",
+      "sys"
+    ],
+    "tools/_v47_apply_natively_split.py": [
+      "json",
+      "pathlib",
+      "sys"
+    ],
+    "tools/_v47_merge_metrics.py": [
+      "json",
+      "pathlib",
+      "statistics"
+    ],
+    "tools/ablation_v84_exp4_exp5_replication.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "research.weight_fusion.v84_inherent_flaw_remediation.audit_remediation",
+      "sys",
+      "typing"
+    ],
+    "tools/analyse_v60_d1.py": [
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v60_token_locality.locality",
+      "sys",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "tools/apply_v50_paper_patch.py": [
+      "huggingface_hub",
+      "io",
+      "json",
+      "os",
+      "re",
+      "sys",
+      "tempfile"
+    ],
+    "tools/audit_leakage_chain.py": [
+      "__future__",
+      "argparse",
+      "glob",
+      "json",
+      "os",
+      "pathlib",
+      "typing"
+    ],
+    "tools/calibrate_v58_tau.py": [
+      "json",
+      "math",
+      "os",
+      "research.aligner.v57_adaptive_dimension.operators",
+      "research.aligner.v58_entanglement_area.brane",
+      "sys",
+      "torch"
+    ],
+    "tools/check_artifacts.py": [
+      "__future__",
+      "argparse",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "os",
+      "subprocess",
+      "sys",
+      "typing"
+    ],
+    "tools/check_doc_consistency.py": [
+      "__future__",
+      "argparse",
+      "hashlib",
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "sys",
+      "tools.current_status",
+      "typing"
+    ],
+    "tools/check_self_containment.py": [
+      "ast",
+      "pathlib",
+      "re",
+      "sys",
+      "typing"
+    ],
+    "tools/current_status.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "re",
+      "sys",
+      "tools.check_self_containment",
+      "tools.validate_generations",
+      "typing"
+    ],
+    "tools/diag_v61_centered_parity.py": [
+      "json",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v60_token_locality.locality",
+      "research.aligner.v61_delta_replication",
+      "sys",
+      "torch"
+    ],
+    "tools/eval_gate.py": [
+      "__future__",
+      "argparse",
+      "hetero_moe",
+      "json",
+      "pathlib",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "tools/exp102_chain.py": [
+      "__future__",
+      "huggingface_hub",
+      "huggingface_hub._jobs_api",
+      "json",
+      "os",
+      "pathlib",
+      "re",
+      "shutil",
+      "socket",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "tools/exp105_chain.py": [
+      "__future__",
+      "exp102_chain",
+      "huggingface_hub",
+      "json",
+      "os",
+      "pathlib",
+      "shutil",
+      "subprocess",
+      "sys",
+      "threading",
+      "time",
+      "warnings"
+    ],
+    "tools/extract_generation_manifest.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "re",
+      "sys",
+      "typing"
+    ],
+    "tools/extract_paper_figs.py": [
+      "argparse",
+      "numpy",
+      "os",
+      "pymupdf",
+      "pypdf",
+      "pypdf.generic"
+    ],
+    "tools/freeze_protocol.py": [
+      "__future__",
+      "argparse",
+      "hashlib",
+      "json",
+      "os",
+      "research.aligner.v54_evaluator_swap.audit",
+      "sys"
+    ],
+    "tools/hf_job_deliver.py": [
+      "__future__",
+      "argparse",
+      "base64",
+      "gzip",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "time"
+    ],
+    "tools/make_arxiv_package.py": [
+      "argparse",
+      "os",
+      "shutil",
+      "subprocess",
+      "tarfile",
+      "tempfile"
+    ],
+    "tools/manifest_worksheet.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "sys",
+      "typing"
+    ],
+    "tools/run_v58_tests_remote.py": [
+      "json",
+      "os",
+      "subprocess",
+      "sys"
+    ],
+    "tools/run_v59_tests_remote.py": [
+      "json",
+      "os",
+      "subprocess",
+      "sys"
+    ],
+    "tools/run_v60_tests_remote.py": [
+      "json",
+      "os",
+      "subprocess",
+      "sys"
+    ],
+    "tools/run_v61_tests_remote.py": [
+      "json",
+      "os",
+      "subprocess",
+      "sys"
+    ],
+    "tools/validate_generations.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "re",
+      "subprocess",
+      "sys",
+      "typing"
+    ],
+    "tools/verify_v54_run.py": [
+      "__future__",
+      "argparse",
+      "examples.run_v54_evaluator_swap",
+      "hashlib",
+      "huggingface_hub",
+      "json",
+      "os",
+      "research.aligner.v54_evaluator_swap.audit",
+      "research.aligner.v54_evaluator_swap.integrity",
+      "sys",
+      "tempfile"
+    ],
+    "examples/compare_v9_v30_v31.py": [
+      "datetime",
+      "examples.run_v8_full",
+      "experiment_env",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_mechanism",
+      "research.aligner.v10_embedding",
+      "research.central_stability.v22_central_theory",
+      "research.central_stability.v30_gate_softplus.workspace",
+      "research.central_stability.v31_gate_gradient_scale.workspace",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/diagnose_v29_gate_regression.py": [
+      "datetime",
+      "examples.run_v8_full",
+      "experiment_env",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.central_stability.v22_central_theory",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/experiment_env.py": [
+      "__future__",
+      "datetime",
+      "platform",
+      "subprocess",
+      "sys",
+      "torch"
+    ],
+    "examples/run_cross_arch_fusion.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "os",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_diversity_fusion.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.infonce",
+      "os",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/run_diversity_fusion_real.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "os",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_e2e_simulation.py": [
+      "hetero_moe.core.fusion",
+      "hetero_moe.core.quant",
+      "hetero_moe.infer.inference",
+      "hetero_moe.train.trainer",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "examples/run_rerank_span_example.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.span_router",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/run_v10_aligner.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.routing_evolution.v8_central",
+      "research.routing_evolution.v9_gate_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v12_compose.py": [
+      "archive.negative_findings.v12_compose",
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v13_distill.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v14_aligner_compare.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v15_mom_compare.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.aligner.v15_nested",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v16_bert_distill.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.distillation.v16_bert_student",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v17_multi_teacher.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.aligner.v15_nested",
+      "research.distillation.v16_bert_student",
+      "research.distillation.v17_multi_teacher",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v18_wiki_distill.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.real_corpus",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.distillation.v16_bert_student",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v19_c1_revisit.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.central_diagnostics.v19_c1_analysis",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v20_h5_compare.py": [
+      "examples.run_v8_full",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.central_diagnostics.v20_c1_position",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v21_multimodal_distill.py": [
+      "PIL",
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.real_corpus",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.multimodal.v21_multimodal",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v22_theory_compare.py": [
+      "examples.run_v8_full",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_theory",
+      "research.aligner.v10_embedding",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "typing"
+    ],
+    "examples/run_v23_vqa_distill.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "random",
+      "research._primitives.attention",
+      "research.aligner.v10_embedding",
+      "research.multimodal.v21_multimodal",
+      "research.multimodal.v23_vqa",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v23_vqa_hard.py": [
+      "archive.negative_findings.v23b_hard_vqa.hard_dataset",
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "random",
+      "research.multimodal.v21_multimodal",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v24_clip_distill.py": [
+      "numpy",
+      "os",
+      "random",
+      "research.multimodal.v21_multimodal",
+      "research.multimodal.v24_clip",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "traceback",
+      "transformers"
+    ],
+    "examples/run_v25_corpus_central.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v25_corpus_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback",
+      "typing"
+    ],
+    "examples/run_v26_real_corpus.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v25_corpus_central",
+      "research.corpus_scale.v26_real_corpus",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v27_router_norm_fix.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v25_corpus_central",
+      "research.corpus_scale.v26_real_corpus",
+      "research.corpus_scale.v27_router_norm_fix",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v28_architectural_fix.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v25_corpus_central",
+      "research.corpus_scale.v26_real_corpus",
+      "research.corpus_scale.v28_architectural_fix",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v29_large_corpus_v26.py": [
+      "datetime",
+      "examples.run_v8_full",
+      "experiment_env",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v25_corpus_central",
+      "research.corpus_scale.v29_large_corpus",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v29_large_corpus_v27.py": [
+      "datetime",
+      "examples.run_v8_full",
+      "experiment_env",
+      "numpy",
+      "os",
+      "research.corpus_scale.v25_corpus_central",
+      "research.corpus_scale.v27_router_norm_fix",
+      "research.corpus_scale.v29_large_corpus",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v29_large_corpus_v28.py": [
+      "datetime",
+      "examples.run_v8_full",
+      "experiment_env",
+      "numpy",
+      "os",
+      "research.corpus_scale.v25_corpus_central",
+      "research.corpus_scale.v28_architectural_fix",
+      "research.corpus_scale.v29_large_corpus",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v32_beta_scan.py": [
+      "contextlib",
+      "examples.run_v16_bert_distill",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "research.aligner.v10_embedding.fusion",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v32_detailed_analysis.py": [],
+    "examples/run_v32_representation_transfer.py": [
+      "contextlib",
+      "examples.run_v16_bert_distill",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "research.aligner.v10_embedding.fusion",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/run_v32_super_deterministic.py": [
+      "contextlib",
+      "examples.run_v16_bert_distill",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "research.aligner.v10_embedding.fusion",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v32_variance_isolation.py": [
+      "contextlib",
+      "examples.run_v16_bert_distill",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "research.aligner.v10_embedding.fusion",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v33_one_big_many_small.py": [
+      "gc",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v34_dmn_subconscious.py": [
+      "gc",
+      "os",
+      "research.scale_heterogeneous.v34_dmn_subconscious",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v35_container_entries.py": [
+      "gc",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.scale_heterogeneous.v35_container_entries",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v36_alpha2_knn.py": [
+      "gc",
+      "os",
+      "research.scale_heterogeneous.v36_alpha2_knn",
+      "statistics",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v37_b_selftrained_entry.py": [
+      "gc",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "statistics",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "examples/run_v38_g_adult_boundary.py": [
+      "gc",
+      "numpy",
+      "os",
+      "research.scale_heterogeneous.v38_g_adult_boundary",
+      "statistics",
+      "sys",
+      "tabldm",
+      "time",
+      "torch",
+      "torch.nn",
+      "transformers"
+    ],
+    "examples/run_v39_g2_interaction.py": [
+      "gc",
+      "numpy",
+      "os",
+      "research.scale_heterogeneous.v39_g2_interaction",
+      "research.scale_heterogeneous.v39_g2_interaction.paths",
+      "statistics",
+      "sys",
+      "tabldm",
+      "time",
+      "torch",
+      "torch.nn",
+      "transformers"
+    ],
+    "examples/run_v40_dispatch.py": [
+      "examples.run_v17_multi_teacher",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "research.distillation.v16_bert_student",
+      "research.distillation.v40_dispatch",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v41_capacity_audit.py": [
+      "examples.run_v13_distill",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "research.aligner.v10_embedding",
+      "research.aligner.v13_mixture",
+      "research.aligner.v15_nested",
+      "research.aligner.v41_capacity_audit",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v42_leakage_audit.py": [
+      "examples.run_v21_multimodal_distill",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "research.multimodal.v21_multimodal",
+      "research.multimodal.v42_leakage_audit",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/run_v43_central_audit.py": [
+      "examples.run_v8_full",
+      "examples.run_v9_gate_layer",
+      "json",
+      "numpy",
+      "os",
+      "research.routing_evolution.v43_central_audit",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v44_hub_modes_audit.py": [
+      "examples.run_v22_theory_compare",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "research.central_stability.v44_hub_modes_audit",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v45_scale_boundary_audit.py": [
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.real_corpus",
+      "research.corpus_scale.v26_real_corpus",
+      "research.corpus_scale.v29_large_corpus",
+      "research.corpus_scale.v45_scale_boundary_audit",
+      "run_v26_real_corpus",
+      "run_v29_large_corpus_v26",
+      "statistics",
+      "sys"
+    ],
+    "examples/run_v46_attn_path_audit.py": [
+      "examples.run_v7_cross_arch",
+      "json",
+      "numpy",
+      "os",
+      "research.routing_evolution.v46_attn_path_audit",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v47_central_heldout.py": [
+      "examples.compare_v9_v30_v31",
+      "examples.run_v12_compose",
+      "examples.run_v20_h5_compare",
+      "examples.run_v8_full",
+      "json",
+      "numpy",
+      "os",
+      "research.aligner.v10_embedding",
+      "research.central_stability.v47_heldout_audit",
+      "research.routing_evolution.v7_attention",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v47_scale_hetero_heldout.py": [
+      "gc",
+      "json",
+      "os",
+      "research.central_stability.v47_heldout_audit",
+      "research.scale_heterogeneous.v34_dmn_subconscious",
+      "research.scale_heterogeneous.v35_container_entries",
+      "statistics",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v48_projection_space.py": [
+      "gc",
+      "json",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v48_projection_space.mechanism",
+      "research.aligner.v48_projection_space.space",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v49_projection_space.py": [
+      "gc",
+      "json",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v48_projection_space.space",
+      "research.aligner.v49_projection_space.data",
+      "research.aligner.v49_projection_space.mechanism",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v50_fusion_gain_audit.py": [
+      "gc",
+      "huggingface_hub",
+      "json",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v49_projection_space.data",
+      "research.aligner.v49_projection_space.mechanism",
+      "research.aligner.v50_fusion_gain_audit.mechanism",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v51_arch_fusion_audit.py": [
+      "gc",
+      "huggingface_hub",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "research.aligner.v49_projection_space.mechanism",
+      "research.aligner.v50_fusion_gain_audit.mechanism",
+      "research.routing_evolution.v7_attention.trainer",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v52_independent_audit.py": [
+      "gc",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v52_independent_audit.audit",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v53_third_audit.py": [
+      "gc",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v53_third_audit.audit",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v54_evaluator_swap.py": [
+      "gc",
+      "hashlib",
+      "huggingface_hub",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v54_evaluator_swap.audit",
+      "research.aligner.v54_evaluator_swap.integrity",
+      "research.scale_heterogeneous.v33_scale_hetero",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "time",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v56_capacity_allocation.py": [
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "research.scale_heterogeneous.v39_g2_interaction",
+      "research.scale_heterogeneous.v39_g2_interaction.paths",
+      "research.scale_heterogeneous.v56_capacity_allocation.audit",
+      "statistics",
+      "sys",
+      "tabldm",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "examples/run_v57_adaptive_dimension.py": [
+      "json",
+      "numpy",
+      "os",
+      "research.aligner.v57_adaptive_dimension.operators",
+      "sys",
+      "time",
+      "torch"
+    ],
+    "examples/run_v58_entanglement_area.py": [
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v58_entanglement_area.brane",
+      "sys",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "examples/run_v59_token_area.py": [
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v59_token_area.token_area",
+      "sys",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "examples/run_v5_1_metric_verification.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.infonce",
+      "archive.pre_baseline.v5_alpha.seq_losses",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "examples/run_v5_1_per_token_experiment.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.seq_router",
+      "hetero_moe.core.fusion",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v5_1_robustness.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "hetero_moe.core.fusion",
+      "hetero_moe.core.quant",
+      "os",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional"
+    ],
+    "examples/run_v5_alpha_verification.py": [
+      "importlib",
+      "os",
+      "sys"
+    ],
+    "examples/run_v60_token_locality.py": [
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v60_token_locality.locality",
+      "sys",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "examples/run_v61_delta_replication.py": [
+      "gc",
+      "json",
+      "numpy",
+      "os",
+      "research._primitives.scale_hetero_loaders",
+      "research.aligner.v60_token_locality.locality",
+      "research.aligner.v61_delta_replication",
+      "sys",
+      "time",
+      "torch",
+      "transformers"
+    ],
+    "examples/run_v6_cross_modal_fusion.py": [
+      "PIL",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v7_cross_arch.py": [
+      "PIL",
+      "numpy",
+      "os",
+      "research.routing_evolution.v7_attention",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v7_same_arch_multitask.py": [
+      "os",
+      "research.routing_evolution.v7_attention",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/run_v8_1_c1_ablation.py": [
+      "PIL",
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v8_full.py": [
+      "PIL",
+      "datetime",
+      "experiment_env",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research.routing_evolution.v7_attention",
+      "research.routing_evolution.v8_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional",
+      "transformers"
+    ],
+    "examples/run_v9_gate_layer.py": [
+      "examples.run_v8_full",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_mechanism",
+      "research.routing_evolution.v7_attention",
+      "research.routing_evolution.v8_central",
+      "research.routing_evolution.v9_gate_central",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn.functional",
+      "traceback"
+    ],
+    "examples/verify_spec_prototype.py": [
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "examples/verify_v29_temperature_noise.py": [
+      "datetime",
+      "examples.run_v8_full",
+      "experiment_env",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "numpy",
+      "os",
+      "research._primitives.attention",
+      "research._primitives.central_theory",
+      "research.aligner.v10_embedding",
+      "statistics",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "tests/test_7_1_comparative.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.infonce",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_7_2_isolation.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.infonce",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_7_3_convergence.py": [
+      "archive.pre_baseline.v5_alpha.embedding_fusion",
+      "archive.pre_baseline.v5_alpha.infonce",
+      "archive.pre_baseline.v5_alpha.seq_losses",
+      "math",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "tests/test_audit_regressions.py": [
+      "__future__",
+      "hetero_moe",
+      "hetero_moe.core.losses",
+      "hetero_moe.core.quant",
+      "hetero_moe.core.router",
+      "pytest",
+      "torch"
+    ],
+    "tests/test_brain_domains_core.py": [
+      "__future__",
+      "numpy",
+      "pathlib",
+      "research.brain_domains.arch.decollapsed_interface",
+      "research.brain_domains.arch.domain_ssm",
+      "research.brain_domains.arch.fast_scan",
+      "research.brain_domains.exp.exp106_ops_diag",
+      "sys",
+      "torch"
+    ],
+    "tests/test_doc_consistency.py": [
+      "__future__",
+      "pathlib",
+      "pytest",
+      "sys",
+      "tools.check_doc_consistency",
+      "tools.current_status"
+    ],
+    "tests/test_eval_gate_regressions.py": [
+      "__future__",
+      "hetero_moe",
+      "hetero_moe.eval.gate",
+      "math",
+      "pytest",
+      "torch"
+    ],
+    "tests/test_fusion.py": [
+      "hetero_moe.core.fusion",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "tests/test_losses.py": [
+      "hetero_moe.core.losses",
+      "hetero_moe.core.router",
+      "math",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_past_subpackage_bugfixes.py": [
+      "__future__",
+      "ast",
+      "hashlib",
+      "importlib.util",
+      "json",
+      "numpy",
+      "os",
+      "pathlib",
+      "research._primitives.aligners",
+      "research._primitives.central_mechanism.workspace",
+      "research._primitives.central_theory.theory",
+      "research._primitives.real_corpus.corpus",
+      "research._primitives.scale_hetero_loaders.arm",
+      "research._primitives.scale_hetero_loaders.encoders",
+      "research._primitives.scale_hetero_loaders.entries",
+      "research._primitives.scale_hetero_loaders.eval",
+      "research._primitives.scale_hetero_loaders.paths",
+      "research._primitives.tabular_data",
+      "research.aligner.v52_independent_audit.audit",
+      "research.aligner.v53_third_audit.audit",
+      "research.aligner.v57_adaptive_dimension.operators",
+      "research.aligner.v58_entanglement_area.brane",
+      "research.aligner.v62_dimension_projection_space",
+      "research.aligner.v62_dimension_projection_space.feedback_head",
+      "research.aligner.v62_dimension_projection_space.hebbian_align",
+      "research.aligner.v62_dimension_projection_space.hyper_proj",
+      "research.aligner.v62_dimension_projection_space.learned_optimizer",
+      "research.aligner.v62_dimension_projection_space.memory_router",
+      "research.aligner.v62_dimension_projection_space.moa_fusion",
+      "research.aligner.v62_dimension_projection_space.moa_operators",
+      "research.aligner.v62_dimension_projection_space.moa_operators_zerooom",
+      "research.aligner.v62_dimension_projection_space.moa_triton_kernels",
+      "research.aligner.v62_dimension_projection_space.model",
+      "research.aligner.v62_dimension_projection_space.projspace",
+      "research.aligner.v62_dimension_projection_space.self_repair",
+      "research.aligner.v62_dimension_projection_space.slot_independence_audit",
+      "research.aligner.v62_dimension_projection_space.sparse_block_fusion",
+      "research.aligner.v62_dimension_projection_space.visual3d.raster3d",
+      "research.aligner.v63_nine_routes.interpret.decode_slots",
+      "subprocess",
+      "sys",
+      "time",
+      "torch",
+      "torch.nn"
+    ],
+    "tests/test_quant.py": [
+      "hetero_moe.core.quant",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_rerank_span.py": [
+      "archive.pre_baseline.v5_alpha.rerank_fusion",
+      "archive.pre_baseline.v5_alpha.rerank_losses",
+      "archive.pre_baseline.v5_alpha.span_router",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.nn.functional"
+    ],
+    "tests/test_router.py": [
+      "hetero_moe.core.router",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_seq_router.py": [
+      "archive.pre_baseline.v5_alpha.seq_router",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_span_router.py": [
+      "archive.pre_baseline.v5_alpha.span_router",
+      "os",
+      "sys",
+      "torch"
+    ],
+    "tests/test_train_infer.py": [
+      "hetero_moe.core.fusion",
+      "hetero_moe.core.router",
+      "hetero_moe.infer.inference",
+      "hetero_moe.train.trainer",
+      "os",
+      "sys",
+      "torch",
+      "torch.nn"
+    ],
+    "tests/test_v10_embedding.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v10_embedding.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v12_compose.py": [
+      "archive.negative_findings.v12_compose.tests.test_package",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "tests/test_v13_mixture.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v13_mixture.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v15_nested.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v15_nested.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v16_bert_student.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v16_bert_student.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v17_multi_teacher.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v17_multi_teacher.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v18_real_corpus.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v18_real_corpus.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v19_c1_analysis.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_diagnostics.v19_c1_analysis.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v20_c1_position.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_diagnostics.v20_c1_position.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v21_multimodal.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v21_multimodal.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v22_central_theory.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v22_central_theory.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v23_vqa.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v23_vqa.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v23_vqa_hard.py": [
+      "archive.negative_findings.v23b_hard_vqa.tests.test_package",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "tests/test_v24_clip.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v24_clip.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v25_corpus_central.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v25_corpus_central.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v26_real_corpus.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v26_real_corpus.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v27_router_norm_fix.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v27_router_norm_fix.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v28_architectural_fix.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v28_architectural_fix.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v29_large_corpus.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v29_large_corpus.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v30_gate_softplus.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v30_gate_softplus.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v31_gate_gradient_scale.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v31_gate_gradient_scale.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v32_leakage_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v32_leakage_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v33_scale_hetero.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v33_scale_hetero.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v34_dmn_subconscious.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v34_dmn_subconscious.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v35_container_entries.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v35_container_entries.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v36_alpha2_knn.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v36_alpha2_knn.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v37_b_selftrained_entry.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v37_b_selftrained_entry.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v38_g_adult_boundary.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v38_g_adult_boundary.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v39_g2_interaction.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v39_g2_interaction.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v40_dispatch.py": [
+      "os",
+      "research._primitives.testing",
+      "research.distillation.v40_dispatch.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v41_capacity_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v41_capacity_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v42_leakage_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.multimodal.v42_leakage_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v43_central_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v43_central_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v44_hub_modes_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v44_hub_modes_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v45_scale_boundary_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.corpus_scale.v45_scale_boundary_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v46_attn_path_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v46_attn_path_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v47_heldout_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.central_stability.v47_heldout_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v48_projection_space.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v48_projection_space.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v49_projection_space.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v49_projection_space.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v50_fusion_gain_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v50_fusion_gain_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v51_arch_fusion_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v51_arch_fusion_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v52_independent_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v52_independent_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v53_third_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v53_third_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v54_evaluator_swap.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v54_evaluator_swap.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v55_hub_bandwidth.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v55_hub_bandwidth.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v56_capacity_allocation.py": [
+      "os",
+      "research._primitives.testing",
+      "research.scale_heterogeneous.v56_capacity_allocation.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v57_adaptive_dimension.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v57_adaptive_dimension.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v58_entanglement_area.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v58_entanglement_area.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v59_token_area.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v59_token_area.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v5_alpha.py": [
+      "archive.pre_baseline.v5_alpha.tests.test_package",
+      "os",
+      "research._primitives.testing",
+      "sys"
+    ],
+    "tests/test_v5_core_remediation.py": [
+      "__future__",
+      "hashlib",
+      "hetero_moe",
+      "numpy",
+      "os",
+      "pathlib",
+      "research.aligner.v62_dimension_projection_space",
+      "research.aligner.v62_dimension_projection_space.fusion",
+      "research.aligner.v62_dimension_projection_space.measure_v2",
+      "research.aligner.v62_dimension_projection_space.projspace",
+      "sys",
+      "tempfile",
+      "tools",
+      "torch",
+      "torch.nn"
+    ],
+    "tests/test_v60_token_locality.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v60_token_locality.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v61_delta_replication.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v61_delta_replication.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v62_dimension_projection_space.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v62_dimension_projection_space.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v63_nine_routes.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v63_nine_routes.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v64_moa_proposer.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v64_moa_proposer.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v65_snli_ve.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v65_snli_ve.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v66_vsr_triton.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v66_vsr_triton.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v67_three_branch.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v67_three_branch.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v68_arch_ablation.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v68_arch_ablation.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v69_hetero_pm.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v69_hetero_pm.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v70_vl_bypass.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v70_vl_bypass.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v71_slot_audit.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v71_slot_audit.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v72_audit_path.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v72_audit_path.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v73_dim3.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v73_dim3.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v74_audit_pkg.py": [
+      "os",
+      "research._primitives.testing",
+      "research.aligner.v74_audit_pkg.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v75_weight_conjugation.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v75_weight_conjugation.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v76_cross_layer_flow.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v76_cross_layer_flow.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v77_true_model_flow.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v77_true_model_flow.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v78_s3_preflight.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v78_s3_preflight.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v79_align_source.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v79_align_source.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v7_attention.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v7_attention.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v80_inject_operator.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v80_inject_operator.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v81_s3_semantic.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v81_s3_semantic.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v82_s4_pipe.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v82_s4_pipe.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v83_s4_aligned_pipe.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v83_s4_aligned_pipe.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v84_inherent_flaw_remediation.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v84_inherent_flaw_remediation.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v85_true_model_downstream_gate.py": [
+      "os",
+      "research._primitives.testing",
+      "research.weight_fusion.v85_true_model_downstream_gate.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v8_central.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v8_central.tests.test_package",
+      "sys"
+    ],
+    "tests/test_v9_gate_central.py": [
+      "os",
+      "research._primitives.testing",
+      "research.routing_evolution.v9_gate_central.tests.test_package",
+      "sys"
+    ]
+  }
+}

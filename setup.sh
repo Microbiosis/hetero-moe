@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# 异构 Mixture-of-Experts (Hetero-MoE) v4.0 — 可复现环境引导脚本 (幂等, 可重复执行)
+# 异构 Mixture-of-Experts (Hetero-MoE) v5.1 — 可复现环境引导脚本 (幂等, 可重复执行)
 # ----------------------------------------------------------------------------
 # 设计目标: 即使 rootfs 被重置, 只要 /workspace/hetero-moe 源码在,
 #           执行本脚本即可一键重建完整可运行环境。
@@ -9,7 +9,7 @@
 # ============================================================================
 set -euo pipefail
 
-PROJECT_DIR="/workspace/hetero-moe"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="python3"
 
 c_ok()   { printf "  \033[32m✓\033[0m %s\n" "$1"; }
@@ -69,8 +69,8 @@ cd "$PROJECT_DIR"
 $PYTHON -c "import hetero_moe as hf; print('  全局 import OK:', hf.__version__)"
 # 规范 §7 基线复现
 c_do "运行 §7 基线 + 量化测试子集 ..."
-$PYTHON examples/verify_spec_prototype.py >/dev/null 2>&1 && c_ok "§7 基线通过"
-$PYTHON tests/test_quant.py >/dev/null 2>&1 && c_ok "quant 测试通过"
+$PYTHON -m examples.core.verify_spec_prototype >/dev/null 2>&1 && c_ok "§7 基线通过"
+PYTHONPATH="$PROJECT_DIR/src" $PYTHON tests/core/test_quant.py >/dev/null 2>&1 && c_ok "quant 测试通过"
 
 echo ""
 echo "================================================================"

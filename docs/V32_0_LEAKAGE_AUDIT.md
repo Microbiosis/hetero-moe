@@ -1,11 +1,11 @@
 # V32.0 — 目标泄漏审计 (target-leakage audit)
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威规范: [`research/distillation/v32_leakage_audit/SPEC.md`](../research/distillation/v32_leakage_audit/SPEC.md)
-> 机器可读声明: [`research/distillation/v32_leakage_audit/MANIFEST.json`](../research/distillation/v32_leakage_audit/MANIFEST.json)
-> 指标快照: [`research/distillation/v32_leakage_audit/results/metrics.json`](../research/distillation/v32_leakage_audit/results/metrics.json)
-> 权威测试: [`research/distillation/v32_leakage_audit/tests/test_package.py`](../research/distillation/v32_leakage_audit/tests/test_package.py)
-> 原始证据: `research/distillation/v32_leakage_audit/results/v32_*.json`（四份，随包分发）
+> 权威规范: [`src/research/distillation/v32_leakage_audit/SPEC.md`](../src/research/distillation/v32_leakage_audit/SPEC.md)
+> 机器可读声明: [`src/research/distillation/v32_leakage_audit/MANIFEST.json`](../src/research/distillation/v32_leakage_audit/MANIFEST.json)
+> 指标快照: [`src/research/distillation/v32_leakage_audit/results/metrics.json`](../src/research/distillation/v32_leakage_audit/results/metrics.json)
+> 权威测试: [`src/research/distillation/v32_leakage_audit/tests/test_package.py`](../src/research/distillation/v32_leakage_audit/tests/test_package.py)
+> 原始证据: `src/research/distillation/v32_leakage_audit/results/v32_*.json`（四份，随包分发）
 
 原因: 让每一代成为**自包含独立子包**——规范、指标快照、原始证据与测试同处一目录,
 整目录拷走即可独立阅读与复核。规范见
@@ -24,6 +24,6 @@
 ## 复核方式
 
 ```bash
-python research/distillation/v32_leakage_audit/tests/test_package.py
+python src/research/distillation/v32_leakage_audit/tests/test_package.py
 python -c "from research.distillation.v32_leakage_audit import leakage_verdict; print(leakage_verdict())"
 ```

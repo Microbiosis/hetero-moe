@@ -1,0 +1,72 @@
+{
+  "grad_checks": {
+    "v33_CrossModalFusionLayer": {
+      "non_residual_grad_linf_detach=True": 0.0,
+      "non_residual_grad_linf_detach=False": 4.2e-05
+    },
+    "v34_FusionLayer": {
+      "non_residual_grad_linf_detach=True": 0.0,
+      "non_residual_grad_linf_detach=False": 4.2e-05
+    },
+    "v7_CrossArchAttnFFNFusionLayer": {
+      "ffn_grad_l1_detach=True": 0.0,
+      "ffn_grad_l1_detach=False": 0.001085
+    },
+    "v8_CentralAugmentedFusionLayer": {
+      "ffn_grad_l1_detach=True": 0.0,
+      "ffn_grad_l1_detach=False": 0.001127
+    },
+    "v10_AlignedFusionLayer": {
+      "ffn_grad_l1_detach=True": 0.0,
+      "ffn_grad_l1_detach=False": 0.001321
+    },
+    "v25_RealCorpusTheoryLayer": {
+      "ffn_grad_l1_detach=True": 0.0,
+      "ffn_grad_l1_detach=False": 0.002512
+    }
+  },
+  "v33_trainable_projector_5seeds": {
+    "detach_True": {
+      "tr": [
+        0.061766,
+        0.10574,
+        0.094769,
+        0.184941,
+        0.048853
+      ],
+      "ho": [
+        0.13877,
+        0.214488,
+        0.203477,
+        0.425207,
+        0.101926
+      ]
+    },
+    "detach_False": {
+      "tr": [
+        0.061767,
+        0.105739,
+        0.09476,
+        0.184939,
+        0.048848
+      ],
+      "ho": [
+        0.138779,
+        0.214476,
+        0.20348,
+        0.425225,
+        0.101933
+      ]
+    }
+  },
+  "summary": {
+    "detach_True": {
+      "tr_mean": 0.099214,
+      "ho_mean": 0.216774
+    },
+    "detach_False": {
+      "tr_mean": 0.099211,
+      "ho_mean": 0.216779
+    }
+  }
+}

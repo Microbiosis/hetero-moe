@@ -1,10 +1,10 @@
 # V55.0 — 中枢带宽: 融合算子的秩判据 (扩展文档)
 
 > **本文件是薄指针 (thin pointer), 非权威副本.**
-> 权威正文: [`research/aligner/v55_hub_bandwidth/SPEC.md`](../research/aligner/v55_hub_bandwidth/SPEC.md)
-> 机器可读声明: [`research/aligner/v55_hub_bandwidth/MANIFEST.json`](../research/aligner/v55_hub_bandwidth/MANIFEST.json)
-> 实测快照: [`research/aligner/v55_hub_bandwidth/results/metrics.json`](../research/aligner/v55_hub_bandwidth/results/metrics.json)
-> 复现: `python research/aligner/v55_hub_bandwidth/measure.py` (CPU ~40s, 不加载底座权重)
+> 权威正文: [`src/research/aligner/v55_hub_bandwidth/SPEC.md`](../src/research/aligner/v55_hub_bandwidth/SPEC.md)
+> 机器可读声明: [`src/research/aligner/v55_hub_bandwidth/MANIFEST.json`](../src/research/aligner/v55_hub_bandwidth/MANIFEST.json)
+> 实测快照: [`src/research/aligner/v55_hub_bandwidth/results/metrics.json`](../src/research/aligner/v55_hub_bandwidth/results/metrics.json)
+> 复现: `python src/research/aligner/v55_hub_bandwidth/measure.py` (CPU ~40s, 不加载底座权重)
 
 原因: 让每一代成为**自包含独立子包**——规范、指标快照、测试与代码同处一目录.
 规范见 [`docs/GENERATION_MANIFEST_SCHEMA.md`](GENERATION_MANIFEST_SCHEMA.md).
