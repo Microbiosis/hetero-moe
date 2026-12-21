@@ -8,7 +8,7 @@
 > **实验环境**: Docker 容器（hostname=941507f22847）运行在 WSL2 上；Debian 12；Python 3.11.2；PyTorch 2.13.0+cpu；CPU only（32 核 AMD Ryzen 9 8945HX）；小规模张量 D≤128；5 seeds 取均值
 > **复现命令**:
 >   - `python3 tests/test_v25_corpus_central.py` (单元测试 10 项)
->   - `python3 examples/run_v25_corpus_central.py` (端到端 4 mode × 5 seeds, 训练集 + held-out)
+>   - `python3 src/examples/research_lines/corpus_scale/run_v25_corpus_central.py` (端到端 4 mode × 5 seeds, 训练集 + held-out)
 > **核心结论**:
 >   - **真实 Wikipedia 文本 + 完整 v22 TheoryLayer 完全跑通**
 >   - **排序保持**: adaptive-ema > gate ≈ router-norm > broadcast (训练集 + held-out 一致)

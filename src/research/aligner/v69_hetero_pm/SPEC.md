@@ -85,7 +85,7 @@ PM_RECONCILE=1 PM_TARGET=1024 python train_v2.py
 ## 5. 复现
 
 ```bash
-python research/aligner/v69_hetero_pm/tests/test_package.py     # 7/7，本地 CPU
+python src/research/aligner/v69_hetero_pm/tests/test_package.py     # 7/7，本地 CPU
 ```
 
 ---

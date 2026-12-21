@@ -125,7 +125,7 @@ def eval_loss(head: EvaluatorHead, out: torch.Tensor, target: torch.Tensor,
 
     if head.evaluator == "gauss_nll":
         err = ((q["pred"] - target) ** 2).mean(dim=(1, 2))       # [n]
-        lv = q["logvar"]
+        lv = q["logvar"].clamp(min=-20.0, max=20.0)
         loss = (0.5 * (torch.exp(-lv) * err + lv)).mean()
         with torch.no_grad():
             mse = float(F.mse_loss(q["pred"], target))

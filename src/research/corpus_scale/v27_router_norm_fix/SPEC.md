@@ -8,7 +8,7 @@
 > **实验环境**: Docker 容器（hostname=941507f22847）运行在 WSL2 上；Debian 12；Python 3.11.2；PyTorch 2.13.0+cpu；CPU only（32 核 AMD Ryzen 9 8945HX）；小规模张量 D≤128；5 seeds 取均值
 > **复现命令**:
 >   - `python3 tests/test_v27_router_norm_fix.py` (单元测试 12 项)
->   - `python3 examples/run_v27_router_norm_fix.py` (端到端 5 patch × 4 mode × 5 seeds = 80 run)
+>   - `python3 src/examples/research_lines/corpus_scale/run_v27_router_norm_fix.py` (端到端 5 patch × 4 mode × 5 seeds = 80 run)
 > **核心结论**: **4 个补丁均让 held-out 退步加剧** — **负面发现**:
 >   - **所有 4 mode 的最佳 patch 都是 'none' (即 v22 默认 patch 已是局部最优)**
 >   - noise / warmup / dropout / l2 都对 router-norm / adaptive-ema 帮倒忙

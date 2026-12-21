@@ -3,7 +3,7 @@
 > **日期**: 2026-10-27
 > **状态**: ✅ 实现完成 · 冒烟通过 (9/9 单测) · ⏳ 全网格待跑 (HF Space t4-small)
 > **前置**: v53 第三审 (审计链收口) + v53 的血缘更正
-> **复现**: `bash run.sh v54` / `bash run.sh v54-smoke` / `python tools/check_artifacts.py research/aligner/v54_evaluator_swap`
+> **复现**: `bash run.sh v54` / `bash run.sh v54-smoke` / `python src/tools/artifacts/check_artifacts.py research/aligner/v54_evaluator_swap`
 > **一句话**: 前六代的结论都建立在一个有缺陷的评价器上; 本代**不缩小实验**, 只把评价器从
 > 一个变成三个, 数据/种子/臂/探针/抬升全部 import 同一份代码, 三档配对。
 
@@ -143,7 +143,7 @@ v54 起:
 bash run.sh v54-smoke                      # 不需模型权重, ~1min
 bash run.sh v54                            # 全网格 (180 格)
 V54_DEVICE=cuda V54_MAX_MINUTES=120 bash run.sh v54   # HF Space t4-small
-python tools/check_artifacts.py research/aligner/v54_evaluator_swap   # 血缘自检
+python src/tools/artifacts/check_artifacts.py research/aligner/v54_evaluator_swap   # 血缘自检
 python tests/test_v54_evaluator_swap.py    # 9 项单测
 ```
 
@@ -207,7 +207,7 @@ CE 档的**冻结随机臂**拿到 `mse = 0.1389`, 恰等于 `predict_mean` 基�
 runner 开跑前对拍, 不一致**直接拒绝执行**; 唯一出口是显式 `V54_ALLOW_DEVIATION=1`,
 且偏离会写进产物 (`protocol_check.diff`), 不会静默。
 
-锁自身的 `sha256 = 559ec41467efeb3a`。核对: `python tools/freeze_protocol.py --check`。
+锁自身的 `sha256 = 559ec41467efeb3a`。核对: `python src/tools/governance/freeze_protocol.py --check`。
 
 ### 8.2 配对指纹 `init_sha` (产物级证据)
 

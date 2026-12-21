@@ -47,7 +47,7 @@ v74 又加了一条 `/kaggle/working/v62pkg` 候选与"直接下载算子文件"
 ## 3. 复现
 
 ```bash
-python research/aligner/v72_audit_path/tests/test_package.py     # 4/4，本地 CPU
+python src/research/aligner/v72_audit_path/tests/test_package.py     # 4/4，本地 CPU
 ```
 
 ---

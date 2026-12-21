@@ -4,7 +4,7 @@
 > **日期**: 2026-11-17
 > **状态**: ✅ **`S2_OPERATOR_READY`**（先导运行 λ=0.1 → 证伪 C4 ⇒ S2-1 标定 λ*=0.03 ⇒ 闸门重跑六项全过；退出码 0）
 > **归属**: weight_fusion 线第 6 代，parent = 79.0
-> **协议来源**: [`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md) §2.3 / §2.5 / §4 + [`docs/A1_DESIGN.md`](../../docs/A1_DESIGN.md) §8
+> **协议来源**: [`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md) §2.3 / §2.5 / §4 + [`docs/A1_DESIGN.md`](../../../../docs/A1_DESIGN.md) §8
 > **一句话**: 把 S3 的注入算子**真做出来**（保留共享空间载体、不学任何映射），在真模型层边界用 `forward_pre_hook` 注入，四臂在全部 84 个块上跑通，且零注入的「打断 → 续跑」与原前向**逐位等价**；但 **「注入没把 B 搞坏」被证伪**（λ=0.1 在 Qwen 第 3/6/12 层把最终输出改 55–80%），并查出一个 **λ 范数口径歧义**（块 Frobenius vs 逐 token RMS，差 √D≈30 倍）⇒ S3 开跑前须重新预登记 λ。
 
 ---
@@ -136,7 +136,7 @@
 
 ### 4.3 S2-1：注入强度 λ 的标定（候选集与选择规则跑前写死）
 
-协议：[`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md) §2.3 修订记录第 6 条；实现：[`s2_lambda_calib.py`](s2_lambda_calib.py)；快照：`results/lambda_calibration.json`（裁决 `CALIB_LAMBDA_SELECTED`，1338 s）。
+协议：[`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md) §2.3 修订记录第 6 条；实现：[`s2_lambda_calib.py`](s2_lambda_calib.py)；快照：`results/lambda_calibration.json`（裁决 `CALIB_LAMBDA_SELECTED`，1338 s）。
 
 - **候选 λ**：{0.01, 0.02, 0.03, 0.04, 0.05}（块 Frobenius 口径，即读法甲）
 - **标定块**：全部 **84 块**（与 S3 同网格），每块只跑 arm1（arm2/arm3 的内容无关性已由 §4.1 实测覆盖）

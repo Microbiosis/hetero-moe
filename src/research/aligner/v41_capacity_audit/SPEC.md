@@ -5,7 +5,7 @@
 
 > **日期**: 2026-10-10
 > **状态**: ✅ Verified (8/8 单元测试 PASS, 6 臂 × 5 seeds = 30 run)
-> **复现命令**: `python3 examples/run_v41_capacity_audit.py` (CPU 约 11 分钟)
+> **复现命令**: `python3 src/examples/research_lines/aligner/run_v41_capacity_audit.py` (CPU 约 11 分钟)
 > **审计对象**: v13 的对齐器阶梯主张,以及 **E2** 这个自 v14 起挂账的未闭项
 > **一句话**: **E2 结清 —— 容量混杂被排除。** 在参数量**严格相等**的条件下,
 > mixture 比 attn 好 **36.5%**,5/5 配对种子全胜。

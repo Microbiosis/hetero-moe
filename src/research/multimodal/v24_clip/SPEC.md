@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-31
 > **状态**: ✅✅ Verified (单测 8/8 PASS + 端到端 3 mode × 3 seeds 跑通)
-> **复现命令**: `python3 tests/test_v24_clip.py` + (端到端) `python3 examples/run_v24_clip_distill.py`
+> **复现命令**: `python3 tests/test_v24_clip.py` + (端到端) `python3 src/examples/research_lines/multimodal/run_v24_clip_distill.py`
 > **核心结论**: CLIP 预训练教师 + 真实颜色图数据集 pipeline 完整跑通 (单测 8/8; 端到端 9 run 均可执行); 验证 v23b 失败的根因是"从零学 image-text 对齐"而非"toy 数据集"
 
 ---

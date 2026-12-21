@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v16_bert_distill.py`
+> **复现命令**: `python3 src/examples/research_lines/distillation/run_v16_bert_distill.py`
 > **核心结论**: 真实 BERT 学生蒸馏后 (0.135) 比 v13 教师 (0.257) 还优 47.5%
 
 ---

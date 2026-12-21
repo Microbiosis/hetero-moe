@@ -4,7 +4,7 @@
 
 | 入口 | 位置 |
 |---|---|
-| 复现脚本 | [`tools/ablation_v84_exp4_exp5_replication.py`](../../../tools/ablation_v84_exp4_exp5_replication.py) |
+| 复现脚本 | [`tools/ablation_v84_exp4_exp5_replication.py`](../../../tools/research_support/ablation_v84_exp4_exp5_replication.py) |
 | 原始输出 | [`results/ablation_exp4_exp5_replication.json`](results/ablation_exp4_exp5_replication.json) |
 | 权威主脚本 | [`audit_remediation.py`](audit_remediation.py)（Exp4 / Exp5）· [`MANIFEST.json`](MANIFEST.json) |
 
@@ -68,7 +68,7 @@
 ## 4. 复现命令
 
 ```bash
-python research/weight_fusion/v84_inherent_flaw_remediation/audit_remediation.py
-python tools/ablation_v84_exp4_exp5_replication.py
-python research/weight_fusion/v84_inherent_flaw_remediation/tests/test_package.py
+python src/research/weight_fusion/v84_inherent_flaw_remediation/audit_remediation.py
+python src/tools/research_support/ablation_v84_exp4_exp5_replication.py
+python src/research/weight_fusion/v84_inherent_flaw_remediation/tests/test_package.py
 ```

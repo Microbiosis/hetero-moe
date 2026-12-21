@@ -36,14 +36,18 @@ from .image_corpus import LargeImageCorpus
 
 def _encode_code_from_strings(code_strings, llama_tok, llama):
     """用 llama tokenizer + llama model 把 code strings → hidden states."""
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    src_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    if src_root not in sys.path:
+        sys.path.insert(0, src_root)
     from examples.research_lines.routing_evolution.run_v8_full import encode_code
     return encode_code(code_strings, llama_tok, llama)
 
 
 def _encode_image_from_array(img_array, vit_proc, vit):
     """用 ViT processor + ViT model 把 HxWx3 uint8 numpy → hidden states."""
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    src_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    if src_root not in sys.path:
+        sys.path.insert(0, src_root)
     from examples.research_lines.routing_evolution.run_v8_full import encode_image
     return encode_image(img_array, vit_proc, vit)
 

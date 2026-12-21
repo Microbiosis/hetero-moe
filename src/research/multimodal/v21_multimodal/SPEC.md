@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v21_multimodal_distill.py`
+> **复现命令**: `python3 src/examples/research_lines/multimodal/run_v21_multimodal_distill.py`
 > **核心结论**: **多模态学生蒸馏后 (0.1578) 比 v13 mixture 教师 (0.3190) 还优 50.5%**
 
 ---

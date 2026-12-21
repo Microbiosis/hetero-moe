@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ⚠️ 部分更正 (见下方 §7)
-> **复现命令**: `python3 examples/run_v19_c1_revisit.py`
+> **复现命令**: `python3 src/examples/research_lines/central_diagnostics/run_v19_c1_revisit.py`
 > **核心结论**: **H3 确认, H4 原为空转** — 长训练 (500 步) 改善 C-1; 「大容量也能改善」这句在
 > 2026-10-11 之前**没有实测支撑** (对照臂与 `c1-100` 逐位同构), 修复后**尚未重测**。
 

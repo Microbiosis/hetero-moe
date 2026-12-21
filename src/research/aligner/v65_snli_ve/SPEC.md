@@ -128,7 +128,7 @@ N_CLS=3 CACHE_SUFFIX=_v65 LOCAL_CACHE=/kaggle/working/cache_v65 python train_v2.
 ## 7. 复现
 
 ```bash
-python research/aligner/v65_snli_ve/tests/test_package.py     # 10/10，本地 CPU
+python src/research/aligner/v65_snli_ve/tests/test_package.py     # 10/10，本地 CPU
 ```
 
 ---

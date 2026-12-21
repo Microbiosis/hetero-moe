@@ -4,7 +4,7 @@
 > **日期**: 2026-10-31
 > **状态**: ✅ Verified（测量 + 算子 + 端到端训练 + 完整打包）
 > **归属**: aligner 线，接 v48 → v49 → v50 → v51 → v52 → v53 → v57 → v58 → v59 → v60 → v61
-> **复现**: `python research/aligner/v62_dimension_projection_space/measure.py` / `pytest tests/test_package.py`
+> **复现**: `python src/research/aligner/v62_dimension_projection_space/measure.py` / `pytest tests/test_package.py`
 > **一句话**: v48–v57 六代都在问「D_shared 该多大」，答案一直是「不是它」。
 > 本代换问法：**空间 = Σ_s S_s**，每个功能槽一个子空间，三条正交的轴（槽 / 模型 / 对齐）。
 
@@ -317,13 +317,13 @@ v62 换成真实分类任务（交叉熵 + 真实标签），路由与专家才�
 
 ```bash
 # 测量（需 huggingface_hub；权重切片来自 redmingwei/backbone-slices，约 295MB）
-python research/aligner/v62_dimension_projection_space/measure.py
+python src/research/aligner/v62_dimension_projection_space/measure.py
 
 # 权威测试
-python research/aligner/v62_dimension_projection_space/tests/test_package.py
+python src/research/aligner/v62_dimension_projection_space/tests/test_package.py
 
 # 净室验证：干净 clone + 只从 Hub 下载，检验「别人拿到能不能用」
-python research/aligner/v62_dimension_projection_space/cleanroom.py --json /tmp/cr.json
+python src/research/aligner/v62_dimension_projection_space/cleanroom.py --json /tmp/cr.json
 ```
 
 加载打包模型（`trust_remote_code=True` 需要 Hub 上的 `modeling_hetero_moe_projspace.py`）：

@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v17_multi_teacher.py`
+> **复现命令**: `python3 src/examples/research_lines/distillation/run_v17_multi_teacher.py`
 > **核心结论**: **多教师蒸馏全部退步** (0.33 → 0.34-0.38) — 蒸馏组合有天花板
 
 ---

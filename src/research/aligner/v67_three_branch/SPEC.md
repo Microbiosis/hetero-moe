@@ -84,7 +84,7 @@ commit `c496d6d` 的实测记录：
 ## 6. 复现
 
 ```bash
-python research/aligner/v67_three_branch/tests/test_package.py     # 6/6，本地 CPU
+python src/research/aligner/v67_three_branch/tests/test_package.py     # 6/6，本地 CPU
 ```
 
 ---

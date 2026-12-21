@@ -105,3 +105,17 @@
   - `v81`：`fetch_vit_images` 按类顺序存储致 ViT 臂 train `{0,1}` / test `{2,3}`（0% 准确率）；`L620/723` 将 320 个 seed 级样本误标为 64 个块级中位数；
   - `v82`：`aggregate()` 未刷新 `provenance_sha256` 致快照哈希（`49082c12`）滞后磁盘源码（`d103d05f`）；token 级 `probe_lam` 直接套用样本级 `pooled_r2_multi`（40× 过度正则）；续跑与 `aggregate` 重复键去重策略冲突（首 vs 末）；
   - `v83`：`P5a` 中 `arm1` 经 Procrustes 对齐目标第 0 层 Q-K 接收锥而 `arm3` 未对齐（混杂“接收锥对齐”与“Q 槽语义内容”），叠加 `v84` Exp 2 揭示的 `P5d` 标签覆盖循环论证与 $O(256)$ 欠定性。
+
+---
+
+## 五、2026-12-21 既存子包定向修复补充（零新建子包）
+
+在不改动 SHA256 锁定文件（`v62/measure.py`、`v75–v85` 等）的前提下，已原位修复以下既存缺陷并由 `tests/regressions/test_past_subpackage_bugfixes.py::test_wave_2026_12_21_existing_subpackage_fixes` 回归锁死：
+
+- **`v17_multi_teacher/distill.py`**：`len(teacher_names)` → `len(self.teacher_names)`，修复传入生成器时触发 `TypeError`。
+- **`v24_clip/teacher.py`**：冻结参数后补调 `self.model.eval()`，避免推理编码误留训练态。
+- **`v26_real_corpus/layer.py` 与 `v29_large_corpus/layer.py`**：`sys.path` 注入由上溯 2 层修正为上溯 4 层到达 `src/` 根，修复 `_encode_code_from_strings` / `_encode_image_from_array` 导入失效。
+- **`v54_evaluator_swap/audit.py`**：`gauss_nll` 对 `logvar` 增设 `clamp(min=-20.0, max=20.0)`，防极端值致 `exp(-lv)` 溢出 `inf/nan`（正常误差区间无损）。
+- **`run_v38_g_adult_boundary.py` 与 `run_v39_g2_interaction.py`**：`knn_acc` 改为严格在留出集 `te_idx` 上评估；`run_v39` 改用 `fuse(h_base[te_idx], cin_all[te_idx], mode)`，修复 `concat` 模式硬算加法的缺陷。
+- **`v46_attn_path_audit/{SPEC.md,results/metrics.json}`**：勘误逐 seed held-out 通路差为 `raw.json` 真值 `+68.6 / +65.0 / +74.4 / +78.4 / +70.6`，移除与 `70.6% < 82.7%` 矛盾的“样本外更强”表述。
+- **治理回归与文档卫生**：更新 `tests/governance/test_doc_consistency.py` 包计数断言（`80/77 → 88/85`）；修复 12 个文档中的 23 处真实断链与 57 个文档中的迁移后失效 `python (tools|examples|research|archive)/...` 命令（残留真实断链 **0**、残留旧命令 **0**）。

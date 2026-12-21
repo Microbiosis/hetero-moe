@@ -59,7 +59,7 @@ D3 (跨底座一致性) 全部是**相对比较**, 与类别数无关。`tools/c
 ## 5. 复现检查
 
 ```bash
-python tools/check_artifacts.py research/aligner/v53_third_audit --cells /tmp/v53_bucket
+python src/tools/artifacts/check_artifacts.py research/aligner/v53_third_audit --cells /tmp/v53_bucket
 ```
 
 （`--cells` 指向从桶 `redmingwei/hetero-moe-jobs/v53-v53_artifacts/cells/` 下载的目录；

@@ -5,7 +5,7 @@
 
 > **日期**: 2026-09-02
 > **状态**: ✅✅ Verified (单测 12/12 PASS, 端到端 3 mode × 5 seeds)
-> **复现命令**: `python3 tests/test_v9_gate_central.py` + (端到端) `python3 examples/run_v9_gate_layer.py`
+> **复现命令**: `python3 tests/test_v9_gate_central.py` + (端到端) `python3 src/examples/research_lines/routing_evolution/run_v9_gate_layer.py`
 > **核心结论**: `v9_gate_central` 是路线 A 的**唯一**中枢模块, 收服了 v8 broadcast 模式, 提供 BroadcastWorkspace + GateStyleWorkspace + make_workspace 工厂 + 修正 A/B 函数式 patch + 根因诊断工具
 
 ---

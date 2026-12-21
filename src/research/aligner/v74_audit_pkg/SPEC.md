@@ -82,7 +82,7 @@ e67722a v74 _BASE 统一到 930f2f7     ← 本代
 ## 4. 复现
 
 ```bash
-python research/aligner/v74_audit_pkg/tests/test_package.py     # 5/5，本地 CPU
+python src/research/aligner/v74_audit_pkg/tests/test_package.py     # 5/5，本地 CPU
 ```
 
 ---

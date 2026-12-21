@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v10_aligner.py`
+> **复现命令**: `python3 src/examples/research_lines/aligner/run_v10_aligner.py`
 > **核心结论**: **attn < mean < linear**, 语义对齐器显著优于线性 P_m
 
 ---

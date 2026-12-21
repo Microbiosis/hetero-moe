@@ -83,7 +83,7 @@ python slot_independence_audit.py --ckpt <v65.5.pt> --cache <cache-v65 目录> -
 ## 5. 复现
 
 ```bash
-python research/aligner/v71_slot_audit/tests/test_package.py     # 7/7，本地 CPU
+python src/research/aligner/v71_slot_audit/tests/test_package.py     # 7/7，本地 CPU
 ```
 
 ---

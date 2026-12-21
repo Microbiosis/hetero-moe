@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v13_distill.py`
+> **复现命令**: `python3 src/examples/research_lines/aligner/run_v13_distill.py`
 > **核心结论**: **学生蒸馏后 (0.3164) 比教师 (0.3302) 还好 4.2%** — 嵌合成功
 
 ---

@@ -3,7 +3,7 @@
 > **日期**: 2026-10-27
 > **归属**: scale_heterogeneous（容器范式），v39 的直接后继
 > **状态**: 🚧 待跑（HF Space `cpu-upgrade`）
-> **复现**: `V56_DEVICE=cpu python examples/run_v56_capacity_allocation.py`
+> **复现**: `V56_DEVICE=cpu python src/examples/research_lines/scale_heterogeneous/run_v56_capacity_allocation.py`
 
 ## 0. 要回答的问题
 

@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v12_compose.py`
+> **复现命令**: `python3 src/examples/research_lines/routing_evolution/run_v12_compose.py`
 > **核心结论**: **v12 ≈ v10**, 主贡献来自 attn aligner (改善 ~72% vs v9)
 
 ---

@@ -5,7 +5,7 @@
 
 > **日期**: 2026-10-10
 > **状态**: ✅ Verified (10/10 单元测试 PASS, 11 β_h × 5 seeds = 55 学生 run + 5 教师 run)
-> **复现命令**: `python3 examples/run_v42_leakage_audit.py` (CPU 约 24 分钟)
+> **复现命令**: `python3 src/examples/research_lines/multimodal/run_v42_leakage_audit.py` (CPU 约 24 分钟)
 > **审计对象**: `v21_multimodal` 的 **+50.5%** 主张
 > **一句话**: **该裕度全部来自泄漏。** 把损失里的直接目标项关掉(β_h=0),
 > 学生从优于教师 **49.8%** 变为**略差于教师 0.5%**。

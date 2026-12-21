@@ -5,7 +5,7 @@
 
 > **日期**: 2026-10-10
 > **状态**: ✅ Verified (8/8 单元测试 PASS, 4 模式 × 5 seeds = 20 run)
-> **复现命令**: `python3 examples/run_v44_hub_modes_audit.py` (CPU 约 8 分钟)
+> **复现命令**: `python3 src/examples/research_lines/central_stability/run_v44_hub_modes_audit.py` (CPU 约 8 分钟)
 > **审计对象**: `v22_central_theory` 的四模式比较 —— **`paper.tex` 主表的依据**
 > **一句话**: **主表结论不成立。** in-sample 最优是 router-norm 而非 adaptive-ema;
 > adaptive-ema 的样本外优势塌到 +0.3%(3/5),而 router-norm 是唯一 5/5 全胜的模式。

@@ -106,7 +106,7 @@ def train_arm(h_base, X, y, c_frozen, tr_idx, te_idx,
         cin_all = c_frozen if c_frozen is not None else E(X)
         h_all = h_base + P(cin_all)
         acc = (head(h_all[te_idx]).argmax(1) == y[te_idx]).float().mean().item()
-        return acc, knn_acc(h_all, y)
+        return acc, knn_acc(h_all[te_idx], y[te_idx])
 
 
 def main():

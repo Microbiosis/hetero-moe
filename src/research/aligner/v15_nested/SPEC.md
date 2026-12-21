@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v15_mom_compare.py`
+> **复现命令**: `python3 src/examples/research_lines/aligner/run_v15_mom_compare.py`
 > **核心结论**: **`mixture < mom < attn` 部分成立** — 嵌套 (mom) 比 attn 改善但**不比 mixture 更优**, 表达能力到达瓶颈
 
 ---

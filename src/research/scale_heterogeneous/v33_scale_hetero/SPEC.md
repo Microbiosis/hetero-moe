@@ -11,7 +11,7 @@
 > **复测说明**: 2026-10-10 修复数据广播错配后重跑; 原 +25.6% / +25.0% 已失效
 > **路由分布**: 大 **35.6%** / 小1 **40.0%** / 小2 **24.4%**(共 90 tokens)
 > **路由复测说明**: 原 35.6% / 40.0% / 24.4% 已失效; 定性结论『大模型未被碾压』仍成立(35.6% 仍是主力之一)
-> **复现命令**: `bash run.sh v33` (或 `V33_BIG_LAYERS=1 python3 examples/run_v33_one_big_many_small.py`)
+> **复现命令**: `bash run.sh v33` (或 `V33_BIG_LAYERS=1 python3 src/examples/research_lines/scale_heterogeneous/run_v33_one_big_many_small.py`)
 
 ---
 

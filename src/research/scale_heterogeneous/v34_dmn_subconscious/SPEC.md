@@ -9,7 +9,7 @@
 > **核心原理**: 显式路由(意识层)之外, 加 DMN 联想层做跨专家×跨时刻创造性联想, 双管注入
 > **实验结果**: 5/5 PASS, v34 相对 v33 融合损失降低 **+6.8%**, 增益 vs 单大 +26.3%
 > **复测说明**: 2026-10-10 修复数据广播错配后重跑; 原 +6.8% 已失效
-> **复现命令**: `bash run.sh v34` (三臂; 另见 `python3 examples/run_v34_dmn_subconscious.py`)
+> **复现命令**: `bash run.sh v34` (三臂; 另见 `python3 src/examples/research_lines/scale_heterogeneous/run_v34_dmn_subconscious.py`)
 
 ---
 

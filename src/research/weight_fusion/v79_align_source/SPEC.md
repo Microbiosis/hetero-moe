@@ -4,7 +4,7 @@
 > **日期**: 2026-11-17
 > **状态**: ❌ **ALIGN_SOURCE_NOT_FOUND**（四项判据只过两项；机器裁决负结果，退出码 1 属契约内）
 > **归属**: weight_fusion 线第 5 代，parent = 78.0
-> **协议来源**: [`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md) §2.3 风险条 S2-0 + [`docs/A1_DESIGN.md`](../../docs/A1_DESIGN.md) §12
+> **协议来源**: [`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md) §2.3 风险条 S2-0 + [`docs/A1_DESIGN.md`](../../../../docs/A1_DESIGN.md) §12
 > **一句话**: S3 的注入算子需要一个跨模型槽对齐映射；四个候选来源在**留出集**上没有一个能超过「什么都不做」⇒ 这个对象在真模型激活上不存在可用的版本。
 
 ---
@@ -22,7 +22,7 @@
 
 ## 1. 问题与候选
 
-S3 的注入算子（[`docs/A1_DESIGN.md`](../../docs/A1_DESIGN.md) §1.1）需要
+S3 的注入算子（[`docs/A1_DESIGN.md`](../../../../docs/A1_DESIGN.md) §1.1）需要
 
 ```text
 z  = P_A · a_s^{l}          （源模型第 l 层槽 s 激活的共享空间表示）
@@ -97,9 +97,9 @@ z~ = align[s|A→B] · z       （← **本代要找的就是这个映射**）
 
 ## 6. 对 S3 的后果（协议必须先修订）
 
-- [`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md) §2.3 的注入算子形式「`z~ = align[s|A→B] · z`」**不能按原文开跑**：不存在可用的 align 对象。
+- [`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md) §2.3 的注入算子形式「`z~ = align[s|A→B] · z`」**不能按原文开跑**：不存在可用的 align 对象。
 - 开跑前检查清单第 3 条（`align[s|A→B]` 的来源已定死并记 sha256）**当前无法满足**。
-- ⇒ **S3 的注入算子口径已于 2026-11-17 拍板**：**保留共享空间载体、不学任何学出来的映射**（最终公式与修订记录见 [`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md) §2.3）⇒ 本代留下的块级映射工程件**该协议不采用**（只备查）。
+- ⇒ **S3 的注入算子口径已于 2026-11-17 拍板**：**保留共享空间载体、不学任何学出来的映射**（最终公式与修订记录见 [`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md) §2.3）⇒ 本代留下的块级映射工程件**该协议不采用**（只备查）。
 - 本代同时留下一件**工程件**：块级 ridge 映射 64 张（`results/align_maps.pt`，sha256 已记入快照），**明确标注是 post_hoc 依据、不是本代裁决产物**；S3 若采用，必须在自己的留出集上重新验证。
 
 ---
@@ -108,8 +108,8 @@ z~ = align[s|A→B] · z       （← **本代要找的就是这个映射**）
 
 ```powershell
 cd E:\hetero-moe
-python research/weight_fusion/v79_align_source/s2_0_align.py
-python research/weight_fusion/v79_align_source/tests/test_package.py
+python src/research/weight_fusion/v79_align_source/s2_0_align.py
+python src/research/weight_fusion/v79_align_source/tests/test_package.py
 ```
 
 - 复用真模型权重（约 1.0 GB）与语料缓存，另需切片（`~/.cache/hetero-moe/backbone-slices`，本机已缓存）。

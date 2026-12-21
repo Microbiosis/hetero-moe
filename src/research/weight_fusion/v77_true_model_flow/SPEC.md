@@ -5,7 +5,7 @@
 > **状态**: ⚠️ **S1B_FAIL（5 项判据过 4 项）** —— 机制层全过；唯一未过的 B5 是**对照测量**，
 > 属**功效不足（不可判定）**，不是否证  
 > **归属**: weight_fusion 线第 3 代（v75 → v76 之后），parent = 76.0  
-> **协议来源**: [`docs/A1_DESIGN.md`](../../docs/A1_DESIGN.md) §3.2 / §8（S3 的硬前提）+ [`docs/MAINLINE_ROUTE.md`](../../docs/MAINLINE_ROUTE.md) §4.8  
+> **协议来源**: [`docs/A1_DESIGN.md`](../../../../docs/A1_DESIGN.md) §3.2 / §8（S3 的硬前提）+ [`docs/MAINLINE_ROUTE.md`](../../../../docs/MAINLINE_ROUTE.md) §4.8  
 > **一句话**: 在**真模型**上把「层边界打断 → 注入 → 续跑」跑通并逐位验真，同时**正面确证**了 v76 的证伪（随机输入那条路测不了语义），但「槽身份可分辨」这个对照测量**功效不足**。
 
 ---
@@ -152,8 +152,8 @@ S3 的线性探针 R² 会主要读那几维 ⇒ **探针读数必须控制有�
 
 ```powershell
 cd E:\hetero-moe
-python research/weight_fusion/v77_true_model_flow/tests/test_package.py
-python research/weight_fusion/v77_true_model_flow/true_model.py
+python src/research/weight_fusion/v77_true_model_flow/tests/test_package.py
+python src/research/weight_fusion/v77_true_model_flow/true_model.py
 ```
 
 - 原料：三个底座 ~1.3 GB（本机 `hf_hub` 客户端读大文件会被掐断，脚本改用 `requests` 直取到

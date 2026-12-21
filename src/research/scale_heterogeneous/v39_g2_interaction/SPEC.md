@@ -173,7 +173,7 @@ concat 保留两侧独立维度, 经 MLP 可表达跨模态**交互** → 能解
 bash run.sh v39                                     # adult + concat (默认)
 bash run.sh v39add                                  # adult + add   (复现 v38 旧框架)
 V39_DATASET=shoppers bash run.sh v39                # 第二数据集
-V39_DATASET=shoppers V39_FUSION=add python3 examples/run_v39_g2_interaction.py
+V39_DATASET=shoppers V39_FUSION=add python3 src/examples/research_lines/scale_heterogeneous/run_v39_g2_interaction.py
 # 环境变量: V39_DATASET(adult|shoppers) V39_FUSION(add|concat)
 #           V39_N(512) V39_STEPS(500) V39_SEEDS(5) V39_BIG_LAYERS(1)
 ```

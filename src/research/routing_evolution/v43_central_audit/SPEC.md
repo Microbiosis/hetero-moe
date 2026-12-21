@@ -5,7 +5,7 @@
 
 > **日期**: 2026-10-10
 > **状态**: ✅ Verified (8/8 单元测试 PASS, 3 臂 × 5 seeds = 15 run)
-> **复现命令**: `python3 examples/run_v43_central_audit.py` (CPU 约 15 分钟)
+> **复现命令**: `python3 src/examples/research_lines/routing_evolution/run_v43_central_audit.py` (CPU 约 15 分钟)
 > **审计对象**: `v9_gate_central` —— `neurips_2025.tex` **整篇**建立在它上面
 > **一句话**: **容量方向相反(排除),结构论证成立(保住),但 +44.5% 是 in-sample 数字,在 held-out 上塌到噪声内。**
 

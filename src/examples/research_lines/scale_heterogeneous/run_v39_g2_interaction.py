@@ -112,7 +112,7 @@ def train_arm(h_base, X, y, c_frozen, tr_idx, te_idx,
         cin_all = P(c_frozen if c_frozen is not None else E(X))
         acc = (logits_of(head, h_base[te_idx], cin_all[te_idx], mode).argmax(1) == y[te_idx]) \
             .float().mean().item()
-        knn = knn_acc(h_base + cin_all, y)
+        knn = knn_acc(fuse(h_base[te_idx], cin_all[te_idx], mode), y[te_idx])
     return acc, knn
 
 

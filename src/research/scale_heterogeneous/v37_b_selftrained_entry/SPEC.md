@@ -106,7 +106,7 @@ k-NN 佐证与留出集准确率一致 (β ≈ 0.80, α2 ≈ 0.56).
 
 ```bash
 bash run.sh v37              # 默认 300 步 / split-1234 / 5 seeds
-V37_BIG_LAYERS=1 V37_STEPS=500 V37_SPLIT=4242 python3 examples/run_v37_b_selftrained_entry.py
+V37_BIG_LAYERS=1 V37_STEPS=500 V37_SPLIT=4242 python3 src/examples/research_lines/scale_heterogeneous/run_v37_b_selftrained_entry.py
 # V37_N(128) V37_STEPS(300) V37_SEEDS(5) V37_SPLIT(1234) V37_BIG_LAYERS(1)
 ```
 

@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS)
-> **复现命令**: `python3 examples/run_v18_wiki_distill.py`
+> **复现命令**: `python3 src/examples/research_lines/distillation/run_v18_wiki_distill.py`
 > **核心结论**: 真实 Wikipedia 蒸馏路线**可行**: 学生能学到教师的"概念方向"
 
 ---

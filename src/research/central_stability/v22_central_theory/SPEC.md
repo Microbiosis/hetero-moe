@@ -8,7 +8,7 @@
 > **实验环境**: Docker 容器（hostname=941507f22847）运行在 WSL2 上；Debian 12；Python 3.11.2；PyTorch 2.13.0+cpu；CPU only（32 核 AMD Ryzen 9 8945HX）；小规模张量 D≤128；5 seeds 取均值
 > **复现命令**:
 >   - `python3 tests/test_v22_central_theory.py` (单元测试 14 项)
->   - `python3 examples/run_v22_theory_compare.py` (端到端 4 mode × 5 seeds)
+>   - `python3 src/examples/research_lines/central_stability/run_v22_theory_compare.py` (端到端 4 mode × 5 seeds)
 > **核心结论**:
 >   - 完整实现修复了 v22.0 简化层的不稳定问题
 >   - 4 模式 fuse MSE 都收敛到 ~0.30 量级 (从 1000-7000 量级下降 ~10000 倍)

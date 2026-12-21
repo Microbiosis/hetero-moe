@@ -65,7 +65,7 @@ y = 1 iff (职业 ∈ 高薪集 {Exec-managerial, Prof-specialty, Tech-support})
 > C/D/E 从 ~0.77 → **0.997 (adult) / 0.88-0.93 (shoppers)**, 而 A/B 几乎不变
 > (抬升量: C/D/E +0.22~+0.43; A/B −0.01~+0.05)。这说明 v38 测到的"三者等价"
 > 实为"三者都学不动"。**修正后"自训练>被动不成立"的方向仍然成立, 但理由变为
-> "任务饱和到天花板, 无区分空间"**(见 [`V39_0_SPEC.md`](V39_0_SPEC.md) §4)。
+> "任务饱和到天花板, 无区分空间"**(见 [`V39_0_SPEC.md`](../../../../docs/V39_0_SPEC.md) §4)。
 >
 > 本规范作为 γ 的历史记录保留, 但 §3/§4 的数字与结论应结合上述更正阅读。
 
@@ -127,7 +127,7 @@ V38 界定了 V37 结论的适用范围: **"自训练预测编码入口优于被
 
 ```bash
 bash run.sh v38              # 默认 N=512 / 300 步 / 5 seeds
-V38_BIG_LAYERS=1 V38_STEPS=800 python3 examples/run_v38_g_adult_boundary.py
+V38_BIG_LAYERS=1 V38_STEPS=800 python3 src/examples/research_lines/scale_heterogeneous/run_v38_g_adult_boundary.py
 # V38_N(512) V38_STEPS(300) V38_SEEDS(5) V38_BIG_LAYERS(1)
 ```
 

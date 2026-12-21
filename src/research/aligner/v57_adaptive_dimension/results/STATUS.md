@@ -29,4 +29,4 @@ V57_CACHE=/app/v56_repr.npz bash run.sh v57     # 在 HF Space 上
 ```
 
 落桶后应把 `metrics.json` 放回本目录，并重跑
-`python tools/check_artifacts.py research/aligner/v57_adaptive_dimension`。
+`python src/tools/artifacts/check_artifacts.py research/aligner/v57_adaptive_dimension`。

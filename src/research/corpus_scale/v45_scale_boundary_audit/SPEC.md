@@ -5,7 +5,7 @@
 
 > **日期**: 2026-10-10
 > **状态**: ✅ Verified (7/7 单元测试 PASS, 2 规模 × 2 模式 × 5 seeds = 20 run)
-> **复现命令**: `python3 examples/run_v45_scale_boundary_audit.py` (CPU 约 15 分钟)
+> **复现命令**: `python3 src/examples/research_lines/scale_heterogeneous/run_v45_scale_boundary_audit.py` (CPU 约 15 分钟)
 > **审计对象**: `paper.tex` 的**理论主张**
 > **一句话**: **摘要与论文自己的主表方向相反;而且边界在样本外读数下不稳健。**
 

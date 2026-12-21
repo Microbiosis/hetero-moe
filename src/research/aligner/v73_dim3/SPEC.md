@@ -79,7 +79,7 @@ v73 自己留下的定位候选是：脚本自身目录 + 写死的 `/kaggle/wor
 ## 5. 复现
 
 ```bash
-python research/aligner/v73_dim3/tests/test_package.py     # 7/7，本地 CPU
+python src/research/aligner/v73_dim3/tests/test_package.py     # 7/7，本地 CPU
 ```
 
 ---

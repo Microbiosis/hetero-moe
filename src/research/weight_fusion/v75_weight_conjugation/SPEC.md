@@ -211,8 +211,8 @@ v62 §2 把三类配对混在一起：同槽 attention、异槽 attention、同�
 
 ````powershell
 cd E:\hetero-moe
-python research/weight_fusion/v75_weight_conjugation/tests/test_package.py
-python research/weight_fusion/v75_weight_conjugation/g2_conjugation.py --out research/weight_fusion/v75_weight_conjugation/results/metrics.json
+python src/research/weight_fusion/v75_weight_conjugation/tests/test_package.py
+python src/research/weight_fusion/v75_weight_conjugation/g2_conjugation.py --out research/weight_fusion/v75_weight_conjugation/results/metrics.json
 ````
 
 - **原料**：权重切片缓存 `%USERPROFILE%\.cache\hetero-moe\backbone-slices\`（`qwen.pt` / `vit.pt` / `bert.pt`）；缺失时自动从私有仓库 `redmingwei/backbone-slices` 下载（需 HF token；xet 后端会 CAS 报错 ⇒ 单次进程设 `HF_HUB_DISABLE_XET=1`，不改全局）。

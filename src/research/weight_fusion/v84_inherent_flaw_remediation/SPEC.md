@@ -29,8 +29,8 @@
 ## 4. 可复现入口
 
 ```bash
-python research/weight_fusion/v84_inherent_flaw_remediation/audit_remediation.py
-python tools/ablation_v84_exp4_exp5_replication.py
-python research/weight_fusion/v84_inherent_flaw_remediation/tests/test_package.py
-python -m pytest tests/test_v5_core_remediation.py tests/test_past_subpackage_bugfixes.py -v
+python src/research/weight_fusion/v84_inherent_flaw_remediation/audit_remediation.py
+python src/tools/research_support/ablation_v84_exp4_exp5_replication.py
+python src/research/weight_fusion/v84_inherent_flaw_remediation/tests/test_package.py
+python -m pytest tests/core/test_v5_core_remediation.py tests/regressions/test_past_subpackage_bugfixes.py -v
 ```

@@ -6,7 +6,7 @@
 > **日期**: 2026-10-10
 > **版本定位**: 独立顶层版本包 (原为 v17 子版本 v17b/17.1, 当日提升为 v40/40.0)
 > **状态**: ✅ Verified (12/12 单元测试 PASS, 8 arm × 5 seed = 40 run)
-> **复现命令**: `python3 examples/run_v40_dispatch.py`
+> **复现命令**: `python3 src/examples/research_lines/distillation/run_v40_dispatch.py`
 > **一句话结论**: **v17 的归因只对了伤害、没说出增益** ——
 > 无泄漏分派消除了加权和的损害(中位数 0.3344 → 0.3195), 但**没有超过单教师**;
 > 而教师侧明明存在 13% 的互补 headroom, **没有任何形式能把它传给学生**。

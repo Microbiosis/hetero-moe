@@ -96,7 +96,7 @@ USE_MOA=1 python train_v2.py        # 接融合内核进训练
 ## 6. 复现
 
 ```bash
-python research/aligner/v66_vsr_triton/tests/test_package.py     # 8/8，本地 CPU
+python src/research/aligner/v66_vsr_triton/tests/test_package.py     # 8/8，本地 CPU
 ```
 
 ---

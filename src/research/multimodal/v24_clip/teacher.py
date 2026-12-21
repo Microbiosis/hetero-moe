@@ -36,6 +36,7 @@ class CLIPTeacher(nn.Module):
         self.processor = CLIPProcessor.from_pretrained(model_name, cache_dir=cache_dir)
         for p in self.model.parameters():
             p.requires_grad = False
+        self.model.eval()
         # 隐藏维度
         self.text_dim = self.model.config.projection_dim   # 512
         self.vision_dim = self.model.config.vision_config.hidden_size   # 768

@@ -24,9 +24,9 @@ def test_collect_status_matches_v85_metrics_and_inventory():
     assert status["v85"]["latent_next_state"]["perplexity"] == pytest.approx(11.64776252490814)
     assert status["v85"]["engineering"]["passed"] is True
     assert status["test_files"] == len(list((ROOT / "tests").rglob("test_*.py")))
-    # 计数随新增世代包更新：v86_ladder_retask 之后为 80 / 77
-    assert status["generation_packages"] == 80
-    assert status["research_packages"] == 77
+    # 计数随新增世代包更新：v94_paper_aligned_g3_merge 之后为 88 / 85
+    assert status["generation_packages"] == 88
+    assert status["research_packages"] == 85
 
 
 def test_current_status_markdown_is_present_and_canonical():

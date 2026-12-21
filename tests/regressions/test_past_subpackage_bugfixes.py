@@ -717,3 +717,50 @@ def test_track_b_metadata_consistency_and_errata_invariants():
     errata = (ROOT / "docs/PAST_SUBPACKAGES_ERRATA.md").read_text(encoding="utf-8")
     for marker in ("链 1", "链 6", "V8Trainer", "load_adult_crossmodal", "V2_collapse", "BERT->Qwen"):
         assert marker in errata, f"missing {marker} in PAST_SUBPACKAGES_ERRATA.md"
+
+
+def test_wave_2026_12_21_existing_subpackage_fixes():
+    """24. 既存子包定向修复回归锁: v17 生成器、v24 eval()、v26/v29 sys.path、v54 logvar 限幅、v38/v39 留出 k-NN 与 concat、v46 数字对齐。"""
+    import json
+    import math
+    from research.distillation.v17_multi_teacher.distill import MultiTeacherDistiller
+    from research.aligner.v54_evaluator_swap.audit import EvaluatorHead, eval_loss
+
+    # (a) v17 MultiTeacherDistiller 支持生成器传入 teacher_names
+    d17 = MultiTeacherDistiller(n for n in ("t1", "t2", "t3"))
+    assert len(d17.weights) == 3 and abs(sum(d17.weights.values()) - 1.0) < 1e-6
+
+    # (b) v24 CLIPTeacher 在冻结后显式调用 .eval()
+    v24_src = (ROOT / "src/research/multimodal/v24_clip/teacher.py").read_text(encoding="utf-8")
+    assert "self.model.eval()" in v24_src
+
+    # (c) v26 / v29 layer.py 向上回溯 4 层到达 src/ 根
+    for rel in (
+        "src/research/corpus_scale/v26_real_corpus/layer.py",
+        "src/research/corpus_scale/v29_large_corpus/layer.py",
+    ):
+        txt = (ROOT / rel).read_text(encoding="utf-8")
+        assert txt.count("os.path.dirname(") >= 8, rel
+
+    # (d) v54 gauss_nll 对极端 logvar 限幅，避免 exp(-lv) 溢出为 inf/nan
+    head = EvaluatorHead("gauss_nll", d_shared=12)
+    with torch.no_grad():
+        head.logvar_head.weight.zero_()
+        head.logvar_head.bias.fill_(-1000.0)
+    loss, info = eval_loss(head, torch.randn(2, 4, 12), torch.zeros(2, 4, 12), torch.zeros(2, dtype=torch.long))
+    assert torch.isfinite(loss) and math.isfinite(info["loss"])
+
+    # (e) v38/v39 runner 使用留出集 te_idx 评估 k-NN，且 v39 尊重 mode (add/concat)
+    v38_src = (ROOT / "src/examples/research_lines/scale_heterogeneous/run_v38_g_adult_boundary.py").read_text(encoding="utf-8")
+    v39_src = (ROOT / "src/examples/research_lines/scale_heterogeneous/run_v39_g2_interaction.py").read_text(encoding="utf-8")
+    assert "knn_acc(h_all[te_idx], y[te_idx])" in v38_src
+    assert "knn_acc(fuse(h_base[te_idx], cin_all[te_idx], mode), y[te_idx])" in v39_src
+
+    # (f) v46 SPEC.md 逐 seed 数字与 raw.json 完全一致，metrics.json 不再宣称“样本外更强”
+    raw46 = json.loads((ROOT / "src/research/routing_evolution/v46_attn_path_audit/results/raw.json").read_text(encoding="utf-8"))
+    spec46 = (ROOT / "src/research/routing_evolution/v46_attn_path_audit/SPEC.md").read_text(encoding="utf-8")
+    met46 = json.loads((ROOT / "src/research/routing_evolution/v46_attn_path_audit/results/metrics.json").read_text(encoding="utf-8"))
+    expected_seq = " / ".join(f"+{v}" for v in raw46["verdicts"]["heldout"]["gap"]["per_sample"])
+    assert expected_seq in spec46
+    assert "且在样本外更强地成立" not in met46["verdict"]["conclusion"]
+    assert "样本外略微收敛" in met46["verdict"]["conclusion"]

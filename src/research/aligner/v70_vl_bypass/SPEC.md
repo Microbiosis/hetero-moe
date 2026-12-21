@@ -80,7 +80,7 @@ USE_VL=1 python train_v2.py
 ## 5. 复现
 
 ```bash
-python research/aligner/v70_vl_bypass/tests/test_package.py     # 7/7，本地 CPU
+python src/research/aligner/v70_vl_bypass/tests/test_package.py     # 7/7，本地 CPU
 ```
 
 ---

@@ -123,7 +123,7 @@ USE_MOA=1 MOA_MODE=sparse_router MOA_STEPS=1 python train_v2.py
 ## 5. 复现
 
 ```bash
-python research/aligner/v64_moa_proposer/tests/test_package.py     # 9/9，本地 CPU
+python src/research/aligner/v64_moa_proposer/tests/test_package.py     # 9/9，本地 CPU
 ```
 
 实现文件在 v62 包内（`moa_operators.py` / `moa_fusion.py`），它们用**平铺 import**（`from moa_operators import ...`），因此测试必须把 v62 包目录加入 `sys.path` 后按普通模块导入——走包内相对导入会 `ModuleNotFoundError`（实测）。

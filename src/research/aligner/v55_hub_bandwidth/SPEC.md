@@ -278,8 +278,8 @@ def bottleneck_fusion(h, P, C, A, experts, top_k):
 
 ```bash
 bash run.sh v55                                              # 实测 + 落盘 (CPU ~30s)
-V55_SEED=1 python3 research/aligner/v55_hub_bandwidth/measure.py
-python3 research/aligner/v55_hub_bandwidth/measure.py --check  # 秩与定理上界对拍 (<1s, CI 用)
+V55_SEED=1 python3 src/research/aligner/v55_hub_bandwidth/measure.py
+python3 src/research/aligner/v55_hub_bandwidth/measure.py --check  # 秩与定理上界对拍 (<1s, CI 用)
 python3 tests/test_v55_hub_bandwidth.py                        # 7 项单测 (小尺寸 D=32, ~5s)
 ```
 

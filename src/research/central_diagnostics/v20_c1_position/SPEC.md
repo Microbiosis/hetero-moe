@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-26
 > **状态**: ✅ Verified (5/5 PASS, 简化层实现)
-> **复现命令**: `python3 examples/run_v20_h5_compare.py`
+> **复现命令**: `python3 src/examples/research_lines/central_diagnostics/run_v20_h5_compare.py`
 > **核心结论**: **所有 broadcast 位置都显著优于无中枢**; 具体位置 (ffn/attn/both/signal) 受简化层稳定性影响, 难以分高低
 
 ---

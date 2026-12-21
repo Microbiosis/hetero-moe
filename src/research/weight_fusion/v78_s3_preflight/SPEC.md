@@ -4,7 +4,7 @@
 > **日期**: 2026-11-16  
 > **状态**: ✅ **PREFLIGHT_DIAGNOSED**（D1/D2/D3 三项诊断全部达成；本代**不产生任何 P1a/P1b/P2/P3 判据**）  
 > **归属**: weight_fusion 线第 4 代，parent = 77.0  
-> **协议来源**: [`docs/A1_DESIGN.md`](../../docs/A1_DESIGN.md) §3.2 / §8 / §11 + [`docs/MAINLINE_ROUTE.md`](../../docs/MAINLINE_ROUTE.md) §4.9  
+> **协议来源**: [`docs/A1_DESIGN.md`](../../../../docs/A1_DESIGN.md) §3.2 / §8 / §11 + [`docs/MAINLINE_ROUTE.md`](../../../../docs/MAINLINE_ROUTE.md) §4.9  
 > **一句话**：v77 留下三类缺陷/未知（token 级有效秩塌陷、B5 功效不足、O 槽不成立），本代把它们的**根因**查清楚，并据此给出 S3 的**可预登记口径**；顺带**订正了 v77 的一条过强推论**。
 
 ---
@@ -136,7 +136,7 @@ v77 的 `falsified` 第 2 条写的是：
 | ViT | **进首代** | 以「自跨层臂 + 槽特异性对照」参与，**不进跨模型配对统计**（输入不同源） |
 | 探针单位 | **token 级 + 逐维标准化** | token 级特征 + 逐维标准化 + 去 BOS；按样本留出读数 |
 
-**S3 的正式预登记协议正本**：[`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md)。本节只记拍板结果与其去向，口径细节不复述。
+**S3 的正式预登记协议正本**：[`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md)。本节只记拍板结果与其去向，口径细节不复述。
 
 ⚠️ **本节更正一处本代自己的初稿判断**：初稿写「加 ViT（推荐，因 ViT 已健康且能 ×3 块数）」——那只**解除了 ViT 的「层栈健康」限制**（v77 B4：最大范数比 3.52、有效秩 83–273），**没有解除「输入同源」限制**：ViT 只吃图像、Qwen/BERT 只吃文本 ⇒ ViT 无法直接进入「同样本上 Q 槽↔Q 槽」的跨模型配对。拍板「进首代」后的落地口径见 S3_PROTOCOL §2.2。
 
@@ -165,8 +165,8 @@ v77 的 `falsified` 第 2 条写的是：
 
 ```powershell
 cd E:\hetero-moe
-python research/weight_fusion/v78_s3_preflight/tests/test_package.py
-python research/weight_fusion/v78_s3_preflight/s3_preflight.py
+python src/research/weight_fusion/v78_s3_preflight/tests/test_package.py
+python src/research/weight_fusion/v78_s3_preflight/s3_preflight.py
 ```
 
 - 复用 v77 的真模型与语料缓存（约 1.3 GB 权重 + `agnews_128.json`）；本机 CPU 跑约 6 分钟。

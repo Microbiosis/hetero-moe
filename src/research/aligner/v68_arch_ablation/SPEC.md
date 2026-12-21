@@ -74,7 +74,7 @@ commit `0b95cdf` 记录：`d_state=16` 时显存仅 **4.6MB**。
 ## 5. 复现
 
 ```bash
-python research/aligner/v68_arch_ablation/tests/test_package.py     # 6/6，本地 CPU
+python src/research/aligner/v68_arch_ablation/tests/test_package.py     # 6/6，本地 CPU
 ```
 
 ---

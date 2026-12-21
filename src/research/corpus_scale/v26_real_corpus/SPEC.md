@@ -8,7 +8,7 @@
 > **实验环境**: Docker 容器（hostname=941507f22847）运行在 WSL2 上；Debian 12；Python 3.11.2；PyTorch 2.13.0+cpu；CPU only（32 核 AMD Ryzen 9 8945HX）；小规模张量 D≤128；5 seeds 取均值
 > **复现命令**:
 >   - `python3 tests/test_v26_real_corpus.py` (单元测试 11 项)
->   - `python3 examples/run_v26_real_corpus.py` (端到端 4 mode × 5 seeds)
+>   - `python3 src/examples/research_lines/corpus_scale/run_v26_real_corpus.py` (端到端 4 mode × 5 seeds)
 > **核心结论**:
 >   - **fully-real-corpus 集成成功**: text + code + image 全部用真实语料
 >   - **关键新发现**: 训练集 gate 最佳 (+11.1%)，但 held-out 上 router-norm / adaptive-ema 退步（-5.1% / -6.6%）

@@ -8,5 +8,5 @@
 | 入口 | 位置 |
 |---|---|
 | 权威正文 | [`src/research/weight_fusion/v84_inherent_flaw_remediation/ABLATION_AUDIT.md`](../src/research/weight_fusion/v84_inherent_flaw_remediation/ABLATION_AUDIT.md) |
-| 复现脚本 | [`src/tools/ablation_v84_exp4_exp5_replication.py`](../src/tools/ablation_v84_exp4_exp5_replication.py) |
+| 复现脚本 | [`src/tools/ablation_v84_exp4_exp5_replication.py`](../src/tools/research_support/ablation_v84_exp4_exp5_replication.py) |
 | 原始输出 | [`src/research/weight_fusion/v84_inherent_flaw_remediation/results/ablation_exp4_exp5_replication.json`](../src/research/weight_fusion/v84_inherent_flaw_remediation/results/ablation_exp4_exp5_replication.json) |

@@ -127,7 +127,7 @@ USE_HYPER=1 USE_FAST=1        # B1 元投影 + 快速权重
 ## 6. 复现
 
 ```bash
-python research/aligner/v63_nine_routes/tests/test_package.py     # 8/8，本地 CPU
+python src/research/aligner/v63_nine_routes/tests/test_package.py     # 8/8，本地 CPU
 ```
 
 本代测试**不触碰 v62 权重**（需 GPU + 已训练 ckpt），只验证机制语义。

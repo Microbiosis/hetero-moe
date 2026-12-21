@@ -384,9 +384,9 @@ class GateStyleCentral:
 ```bash
 # 在 hetero_moe 工作区中
 cd /workspace/hetero-moe
-python3 examples/run_v9_gate_layer.py  # v9 gate 验证
-python3 examples/run_v22_theory_compare.py  # v22 四模式对比
-python3 examples/run_v29_large_corpus_v26.py  # v29 大语料验证
+python3 src/examples/research_lines/routing_evolution/run_v9_gate_layer.py  # v9 gate 验证
+python3 src/examples/research_lines/central_stability/run_v22_theory_compare.py  # v22 四模式对比
+python3 src/examples/research_lines/corpus_scale/run_v29_large_corpus_v26.py  # v29 大语料验证
 ```
 
 ---

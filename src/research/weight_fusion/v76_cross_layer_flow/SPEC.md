@@ -4,7 +4,7 @@
 > **日期**: 2026-11-13
 > **状态**: ✅ **S1 PASS（五项机械自检全过）**，但同时**证伪了设计稿的两条前提**（§4）
 > **归属**: weight_fusion 线第 2 代（v75 之后），parent = 75.0
-> **协议来源**: [`docs/A1_DESIGN.md`](../../docs/A1_DESIGN.md) §1 / §3.1 / §8
+> **协议来源**: [`docs/A1_DESIGN.md`](../../../../docs/A1_DESIGN.md) §1 / §3.1 / §8
 > **一句话**: A1 要让信息流从模型 A 的第 l 层流到模型 B 的第 j 层 —— 这一步先证明「算图层面真的能这么干」，顺带证明「随机输入这条路测不了语义」。
 
 ---
@@ -128,8 +128,8 @@
 
 ```powershell
 cd E:\hetero-moe
-python research/weight_fusion/v76_cross_layer_flow/tests/test_package.py
-python research/weight_fusion/v76_cross_layer_flow/a1_forward.py
+python src/research/weight_fusion/v76_cross_layer_flow/tests/test_package.py
+python src/research/weight_fusion/v76_cross_layer_flow/a1_forward.py
 ```
 
 - 原料：`%USERPROFILE%\.cache\hetero-moe\backbone-slices\`（缺失时自动从私有仓库 `redmingwei/backbone-slices` 下载；xet 后端需单次进程设 `HF_HUB_DISABLE_XET=1`）。

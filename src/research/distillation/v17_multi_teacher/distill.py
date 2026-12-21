@@ -32,7 +32,7 @@ class MultiTeacherDistiller(nn.Module):
         super().__init__()
         self.teacher_names = list(teacher_names)
         if weights is None:
-            weights = {n: 1.0 / len(teacher_names) for n in self.teacher_names}
+            weights = {n: 1.0 / len(self.teacher_names) for n in self.teacher_names}
         self.weights = weights
 
     def forward(

@@ -5,7 +5,7 @@
 
 > **日期**: 2026-08-30
 > **状态**: ✅ Verified (单测 8/8 PASS, 端到端 3/3 seeds)
-> **复现命令**: `python3 examples/run_v23_vqa_distill.py`
+> **复现命令**: `python3 src/examples/research_lines/multimodal/run_v23_vqa_distill.py`
 > **核心结论**: 多模态嵌合 pipeline 跑通; toy 任务太简单未显出 multimodal 优势
 
 ---

@@ -4,7 +4,7 @@
 > **日期**: 2026-11-18
 > **状态**: ✅ **已跑完并裁决 `S4PIPE_FAIL`**（退出码 1，契约内；结果见 §4；跑前修订记录于 §0.1；可行性探针结果见 §1.2，**不参与任何裁决**）
 > **归属**: weight_fusion 线第 8 代，parent = 81.0
-> **上游正本**: [`docs/S3_PROTOCOL.md`](../../docs/S3_PROTOCOL.md)（S3 协议）、[`research/weight_fusion/v81_s3_semantic/SPEC.md`](../v81_s3_semantic/SPEC.md)（S3 结果：`S3_FAIL`）
+> **上游正本**: [`docs/S3_PROTOCOL.md`](../../../../docs/S3_PROTOCOL.md)（S3 协议）、[`research/weight_fusion/v81_s3_semantic/SPEC.md`](../v81_s3_semantic/SPEC.md)（S3 结果：`S3_FAIL`）
 > **一句话**: S3 查清了「信息流分不清」的根因 —— **同层内 Q 槽与 O 槽高度可互换**（BERT L0/L1 的 R²(a_Q→a_O) = 0.44/0.45），倒进同一个残差流容器必然分不清；本代不再指望信息自发流，改为**显式修管道**：在目标模型的正文**之前**开 K 个专属位置，把源信息写进去并让模型把它们当真 token，**按通道编号**区分槽身份 ⇒ 把「分不清」从容器问题变成可证伪的管道问题。
 
 ---
